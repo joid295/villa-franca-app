@@ -1,5 +1,5 @@
 /* Hoy — Dashboard: el cielo marca la hora; debajo, solo lo que pide una acción y un resumen del día. */
-import { h, llenar, toast, conBoton, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana, mapaVilla } from '../ui.js';
+import { h, llenar, icono, toast, conBoton, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana, mapaVilla, glifoVF } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
 
@@ -7,9 +7,18 @@ export default async function hoy(ctx) {
   const nombre = (ctx.perfil.nombre || '').split(' ')[0];
   const frase_estado = h('p', { class: 'estado-linea' }), cuerpo = h('div', { class: 'hoy-grid' });
   const ocup = h('div');
+  const heroe = h('section', { class: 'heroe' }, glifoVF(), h('span', { class: 'et' }, 'Cobrado hoy'), h('div', { class: 'monto' }), h('p', { class: 'det' }, 'Aún no hay cobros hoy'), h('div', { class: 'semana' }));
+  const atajos = h('nav', { class: 'atajos', 'aria-label': 'Atajos' },
+    ctx.puede('vender') ? h('a', { class: 'a1', href: '#/pedido' }, h('i', null, icono('pedido')), 'Pedido') : null,
+    ctx.puede('vender') ? h('a', { class: 'a2', href: '#/cuentas' }, h('i', null, icono('cuentas')), 'Cobrar') : null,
+    ctx.puede('hospedaje') ? h('a', { class: 'a3', href: '#/reservas/nueva' }, h('i', null, icono('reservas')), 'Reservar') : null,
+    ctx.puede('preparar_cocina') || ctx.puede('preparar_barra') ? h('a', { class: 'a4', href: '#/cocina' }, h('i', null, icono('cocina')), 'Cocina') : (ctx.puede('hospedaje') ? h('a', { class: 'a4', href: '#/encasa' }, h('i', null, icono('hospedaje')), 'En casa') : null));
+  function pintarHeroe(total, e, tr) { const [en, de] = total.toFixed(2).split('.'); llenar(heroe.querySelector('.monto'), '$' + en, h('small', null, '.' + de)); heroe.querySelector('.det').textContent = total > 0 ? 'Efectivo ' + dinero(e) + ' · Transferencia ' + dinero(tr) : 'Aún no hay cobros hoy'; }
+  pintarHeroe(0, 0, 0);
   const raiz = h('div', null,
-    h('header', { class: 'saludo' }, h('div', { class: 'fecha' }, fechaLarga()), h('h1', null, saludoHora() + ', ', h('em', null, nombre)), frase_estado),
-    h('main', { class: 'pagina ancha sube' }, ctx.puede('vender') ? h('a', { class: 'btn bloque', href: '#/pedido' }, 'Tomar un pedido') : null, ocup, cuerpo));
+    h('header', { class: 'cab-hoy' }, h('span', { class: 'avatar' }, (nombre[0] || 'V').toUpperCase()), h('div', { class: 'quien' }, h('span', null, saludoHora()), h('b', null, nombre)), frase_estado),
+    heroe, atajos,
+    h('main', { class: 'pagina ancha sube' }, ocup, cuerpo));
   if (ctx.puede('hospedaje')) cargarOcupacion();
   async function cargarOcupacion() {
     try {
@@ -19,8 +28,18 @@ export default async function hoy(ctx) {
         if (b) return ['', 'Bloqueada']; if (((ctx.resumen() || {}).limpieza || []).some((l) => l.id === a.id)) return ['limpia', 'Por limpiar']; if (!r) return ['', 'Libre hoy'];
         if (r.estado === 'En casa') return [ecFecha(r.salida) === hoyF ? 'sale' : 'casa', ecFecha(r.salida) === hoyF ? 'Sale hoy · ' + nom : 'En casa · ' + nom];
         return ecFecha(r.llegada) === hoyF ? ['llega', 'Llega hoy · ' + nom] : ['', 'Reservada · ' + nom]; };
-      llenar(ocup, h('div', { class: 'divisor' }, h('h2', null, 'La villa ahora')), h('div', { class: 'mapa' }, mapaVilla(), d.alpinas.map((a) => { const [k, tx] = est(a); const c = cabana(); return h('a', { class: 'alp ' + k, href: '#/reservas' }, c, h('b', null, a.nombre), h('span', null, tx)); })));
+      llenar(ocup, h('section', { class: 'villa' }, h('div', { class: 'cab-v' }, h('h2', null, 'Las alpinas'), h('span', null, 'esta noche')), h('div', { class: 'cabanas' }, d.alpinas.map((a) => { const [k, tx] = est(a); return h('a', { class: 'alp ' + k, href: '#/reservas' }, cabana(), h('b', null, a.nombre), h('span', null, tx)); }))));
+      pintarSemana(d);
     } catch (e) { /* sin permiso o sin red: no se muestra */ }
+  }
+
+  async function pintarSemana() {
+    try {
+      const hoyD = new Date(); const dow = (hoyD.getDay() + 6) % 7; const lun = new Date(hoyD); lun.setDate(hoyD.getDate() - dow); const dom = new Date(lun); dom.setDate(lun.getDate() + 6);
+      const f = (x) => ecFecha(x.getTime()); const sem = await rpc('reservas_rango', { p_desde: f(lun), p_hasta: f(dom) });
+      const dias = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+      llenar(heroe.querySelector('.semana'), dias.map((l, n) => { const dia = new Date(lun); dia.setDate(lun.getDate() + n); const ds = f(dia); const ocu = new Set(); (sem.reservas || []).forEach((r) => { if (!['Confirmada', 'En casa', 'Pendiente de anticipo'].includes(r.estado)) return; if (ecFecha(r.llegada) <= ds && ds < ecFecha(r.salida)) (r.alpinas || []).forEach((y) => ocu.add(y.id)); }); return h('div', { class: 'dia' + (n === dow ? ' hoy' : ''), title: ocu.size + ' de 4 alpinas' }, h('i', { style: '--n:' + (ocu.size / 4) }), h('b', null, l)); }));
+    } catch (e) { /* sin permiso */ }
   }
 
   function pintar(r) {
@@ -35,9 +54,7 @@ export default async function hoy(ctx) {
     if (acc.length) sec.push(h('section', null, h('div', { class: 'divisor' }, h('h2', null, 'Requiere acción')), acc));
     else if (ctx.puede('vender') || ctx.puede('preparar_cocina')) sec.push(h('div', { class: 'todo-bien', style: 'margin-top:16px' }, h('b', null, 'Nada pendiente'), h('span', { class: 'm' }, 'Cuando entre un pedido o un pago, aparecerá aquí.')));
     if (r.cuentas) sec.push(h('a', { class: 'tarjeta tarjeta-enlace', href: '#/cuentas', style: 'margin-top:16px' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, 'Por cobrar'), h('span', { class: 'm' }, r.cuentas.abiertas + (r.cuentas.abiertas === 1 ? ' cuenta abierta' : ' cuentas abiertas'))), h('p', { class: 'grande', style: 'margin-top:8px' }, dinero(r.cuentas.porCobrar))));
-    if (r.cobradoHoy) { const e = Number(r.cobradoHoy.efectivo), tr = Number(r.cobradoHoy.transferencia);
-      sec.push(h('div', { class: 'tarjeta destacada' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, 'Cobrado hoy'), h('b', { class: 'grande', style: 'font-size:var(--t-xl)' }, dinero(e + tr))),
-        h('div', { class: 'cifras', style: 'grid-template-columns:1fr 1fr' }, h('div', { class: 'cifra' }, h('b', { style: 'font-size:1.2rem' }, dinero(e)), h('span', null, 'Efectivo')), h('div', { class: 'cifra' }, h('b', { style: 'font-size:1.2rem' }, dinero(tr)), h('span', null, 'Transferencia'))))); }
+    if (r.cobradoHoy) { const e = Number(r.cobradoHoy.efectivo), tr = Number(r.cobradoHoy.transferencia); pintarHeroe(e + tr, e, tr); }
     if (r.llegadasHoy) {
       const ir = (x) => () => { try { sessionStorage.setItem('vf_abrir', x.id); } catch (e) { /* ignorar */ } };
       const filaR = (x, accion) => h('a', { class: 'fila fila-enlace', href: '#/reservas', onClick: ir(x) }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, x.nombre), h('div', { class: 's' }, (x.alpinas || 'Sin alpina') + ' · ' + x.hora)), h('span', { class: 'etiqueta ' + (accion === 'Check-in' ? 'farol' : accion === 'Check-out' ? 'farol' : 'ok') }, accion));

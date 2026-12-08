@@ -147,6 +147,8 @@ const MAPA = `<svg class="terreno" viewBox="0 0 400 400" preserveAspectRatio="xM
 <g fill="#fff" stroke="#3a2312" stroke-width="1.5"><circle cx="90" cy="258" r="4"/><circle cx="250" cy="270" r="4"/><circle cx="152" cy="378" r="4"/><circle cx="360" cy="150" r="4"/></g><g fill="#f08a1c"><circle cx="90" cy="258" r="1.6"/><circle cx="250" cy="270" r="1.6"/><circle cx="152" cy="378" r="1.6"/><circle cx="360" cy="150" r="1.6"/></g>
 <g font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13" fill="#3a2312" text-anchor="middle"><text x="86" y="364">Restaurante</text><text x="205" y="364">Fogata</text><text x="318" y="372">Piscina</text></g></svg>`;
 export function mapaVilla() { const t = document.createElement('template'); t.innerHTML = MAPA; return t.content.firstChild; }
+const GLIFO = '<svg class="glifo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 98 94H2z" /><path d="M50 38 74 84H26z" class="hueco"/></svg>';
+export function glifoVF() { const t = document.createElement('template'); t.innerHTML = GLIFO; return t.content.firstChild; }
 export function cabana() { const t = document.createElement('template'); t.innerHTML = CASITA; return t.content.firstChild; }
 
 /* Movimiento con propósito: cada animación confirma una acción, orienta o llama la atención. Respeta "reducir movimiento". */
