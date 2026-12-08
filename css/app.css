@@ -998,3 +998,4 @@ nav.inferior a[aria-current="page"] { color: var(--acento) !important; backgroun
 .acc-limpia { flex: 1 1 100%; display: flex; gap: 4px; margin-left: -10px; } .acc-limpia:empty { display: none; } .acc-limpia .xs { margin-left: 10px; }
 .cab-acc .btn { white-space: nowrap; }
 .pagina > .cab:has(.cab-acc) { flex-wrap: nowrap; } .cab-acc { flex: none; } .cab-acc .btn.fantasma { padding: 0 8px; } .cab-acc .btn { padding-inline: 12px; }
+.mb-fila { flex-wrap: nowrap; } .mb-den { grid-template-columns: auto 2.5ch auto; flex: none; border: 0; padding: 0; } .mb-resumen { margin: 0; padding-top: 10px; font-size: 1.05rem; } .mb-total { font-weight: 800; }
