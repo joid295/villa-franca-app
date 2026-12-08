@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.0 · 8 dic · diseño Bosque de noche';
+const VERSION = '2.1 · 8 dic · proporciones y vista por rol';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -72,7 +72,7 @@ function pintarMenu(ruta) {
   })), h('div', { class: 'quien' }, h('b', null, estado.perfil ? estado.perfil.nombre : ''), h('span', null, estado.perfil ? estado.perfil.roles.join(', ') : '')));
   document.body.append(nav);
   /* Pedido siempre a mano: botón flotante fuera de Hoy, Pedido, Cocina, Más y la cuenta abierta */
-  if (vender() && !/^\/(pedido|cocina|mas|carta|cuenta\/|reservas\/nueva|alpina\/)/.test(ruta) && ruta !== '/') document.body.append(h('a', { class: 'fab', href: '#/pedido', 'aria-label': 'Tomar un pedido' }, icono('pedido'), h('span', null, 'Pedido')));
+  if (vender() && ruta === '/cuentas') document.body.append(h('a', { class: 'fab', href: '#/pedido', 'aria-label': 'Tomar un pedido' }, icono('pedido'), h('span', null, 'Pedido')));
 }
 
 function pintarPestanas(pagina, ruta) {
