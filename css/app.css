@@ -403,3 +403,34 @@ body.oscuro { background-image: none; }
 .mono { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font: 400 var(--t-l) var(--display); color: var(--sobre-noche); background: var(--noche-2); } .mono.c1 { background: var(--farol); color: var(--sobre-farol); } .mono.c2 { background: var(--noche-2); } .mono.c3 { background: var(--oro); color: #2c1706; } .mono.c4 { background: #6b3a1c; }
 .btn { box-shadow: inset 0 1px 0 rgba(255, 240, 200, .25), 0 2px 0 var(--farol-fuerte); } .btn:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 240, 200, .25); } .btn.sec, .btn.fantasma, .btn.peligro { box-shadow: none; }
 body { background-color: var(--fondo); } body.oscuro { background-color: var(--fondo); }
+
+/* 12. Pulido de legibilidad: nada montado, nada apagado, nada apretado */
+.escena .fecha { text-transform: none; }
+.escena h1 { font-size: clamp(1.75rem, 7.2vw, 2.5rem); overflow-wrap: anywhere; }
+.escena > .dentro { align-items: center; padding-right: 0; }
+.escena .sello { width: 64px; height: 64px; } .escena .sello img { width: 46px; }
+.escena .voz { max-width: 22ch; }
+@media (min-width: 900px) { .escena .voz { max-width: none; } .escena .sello { width: 96px; height: 96px; } .escena .sello img { width: 72px; } }
+.escena { padding-bottom: clamp(110px, 30vw, 150px); }
+/* Menú lateral legible también en la cocina oscura */
+body.oscuro nav.inferior .marca, body.oscuro nav.inferior .quien { color: #f3ead3; } body.oscuro nav.inferior .quien span, body.oscuro nav.inferior .marca span { color: #b2b79c; }
+body.oscuro nav.inferior a { color: #b9c4a8; } body.oscuro nav.inferior a[aria-current="page"] { color: var(--oro-claro); }
+/* Pedido: lugares a todo el ancho y texto alineado */
+.ubic .etiqueta { padding-left: 0; background: none; border: 0; font-weight: 700; } .ubic { display: flex; flex-direction: column; justify-content: space-between; gap: var(--e2); }
+@media (min-width: 900px) { .ubicaciones { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .pagina:has(.ubicaciones) { max-width: 1040px; } }
+/* Nueva reserva: dos fechas alineadas */
+.dos { align-items: end; } .campo label { white-space: nowrap; } input[type="date"].entrada { min-height: 48px; font-size: var(--t-m); padding-right: 10px; }
+/* Verificar: texto con aire, acciones abajo */
+.fila:has(.acciones-v) { flex-wrap: wrap; row-gap: var(--e3); } .fila .acciones-v { flex-basis: 100%; display: flex; gap: var(--e3); align-items: center; } .acciones-v .btn { flex: 1; min-height: 46px; } .acciones-v .btn.peligro { flex: 0 0 auto; }
+.fila .cuerpo .s { overflow-wrap: anywhere; }
+/* Calendario: colores distintos por estado y leyenda ordenada */
+.bar.casa, i.k.casa { background: var(--farol); color: var(--sobre-farol); } .bar.pend, i.k.pend { background: var(--oro); color: #2a1704; }
+.leyenda { flex-wrap: wrap; row-gap: var(--e2); column-gap: var(--e4); margin: var(--e3) 0 var(--e5); }
+.cal-et { width: 88px; } .proximas { margin-top: var(--e5); } .proximas .fila { width: 100%; text-align: left; font: inherit; color: inherit; }
+/* Cocina: ticket con encabezado limpio */
+.pedido header, .pedido .cab-p { display: flex; align-items: center; gap: var(--e3); flex-wrap: wrap; } .pedido header .xs, .pedido .cab-p .xs { padding: 2px 10px; border: 1px solid var(--linea-fuerte); border-radius: 99px; color: var(--suave); } .pedido .tiempo { margin-left: auto; }
+.kds-col { min-width: 0; } .pedido { margin-bottom: var(--e3); }
+.proximas .lista { background: var(--superficie); } .proximas button.fila { appearance: none; background: transparent; border: 0; border-top: 1px solid var(--linea); border-radius: 0; box-shadow: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e3) var(--e4); min-height: 64px; } .proximas button.fila:first-child { border-top: 0; } .proximas button.fila:hover { background: var(--superficie-2); }
+.bar { font-size: var(--t-xs); }
+@media (min-width: 900px) { .hoy-grid > .divisor { grid-column: 1 / -1; } .hoy-grid { align-items: stretch; } .hoy-grid > .tarjeta, .hoy-grid > .accion { align-self: start; } }
+@media (min-width: 900px) { .hoy-grid { display: block; columns: 2; column-gap: var(--e4); } .hoy-grid > * { break-inside: avoid; margin: 0 0 var(--e4) !important; display: block; } }

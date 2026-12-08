@@ -27,8 +27,8 @@ export default async function nueva(ctx, [alpina, fecha]) {
   function pintarFechas() {
     const noches = Math.max(0, (Date.parse(e.salida) - Date.parse(e.llegada)) / 864e5);
     llenar(zonaFechas, h('div', { class: 'tarjeta' }, h('h2', null, 'Fechas'),
-      h('div', { class: 'dos' }, h('div', { class: 'campo' }, h('label', { for: 'f1' }, 'Llegada (desde las 15:00)'), h('input', { class: 'entrada', id: 'f1', type: 'date', min: hoy, value: e.llegada, onChange: (ev) => { e.llegada = ev.target.value || e.llegada; if (e.salida <= e.llegada) e.salida = suma(e.llegada, 1); pintarFechas(); disponibilidad(); } })),
-        h('div', { class: 'campo' }, h('label', { for: 'f2' }, 'Salida (hasta las 11:00)'), h('input', { class: 'entrada', id: 'f2', type: 'date', min: suma(e.llegada, 1), value: e.salida, onChange: (ev) => { e.salida = ev.target.value || e.salida; pintarFechas(); disponibilidad(); } }))),
+      h('div', { class: 'dos' }, h('div', { class: 'campo' }, h('label', { for: 'f1' }, 'Llegada'), h('input', { class: 'entrada', id: 'f1', type: 'date', min: hoy, value: e.llegada, onChange: (ev) => { e.llegada = ev.target.value || e.llegada; if (e.salida <= e.llegada) e.salida = suma(e.llegada, 1); pintarFechas(); disponibilidad(); } })),
+        h('div', { class: 'campo' }, h('label', { for: 'f2' }, 'Salida'), h('input', { class: 'entrada', id: 'f2', type: 'date', min: suma(e.llegada, 1), value: e.salida, onChange: (ev) => { e.salida = ev.target.value || e.salida; pintarFechas(); disponibilidad(); } }))),
       h('p', { class: 'm', style: 'margin-top:8px' }, noches + (noches === 1 ? ' noche' : ' noches'))));
   }
   const paso = (v, min, max, f) => h('div', { class: 'paso' }, h('button', { type: 'button', 'aria-label': 'Menos', onClick: () => f(Math.max(min, v - 1)) }, '−'), h('output', null, v), h('button', { type: 'button', 'aria-label': 'Más', onClick: () => f(Math.min(max, v + 1)) }, '+'));

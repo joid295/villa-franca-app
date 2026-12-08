@@ -55,7 +55,7 @@ export function fase() { const hr = new Date().getHours(); return hr < 5 ? 'noch
 export const dinero = (n) => '$' + (Number(n) || 0).toFixed(2);
 export const entero = (n) => String(Math.round(Number(n) || 0));
 export function saludoHora() { const hr = new Date().getHours(); return hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches'; }
-export const fechaLarga = () => new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' });
+export const fechaLarga = () => { const t = new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
 export const inicial = (n) => (String(n || '?').trim()[0] || '?').toUpperCase();
 
 export function toast(texto, tipo) {

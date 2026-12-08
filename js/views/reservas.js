@@ -33,14 +33,16 @@ export default async function reservas(ctx) {
       d.bloqueos.filter((b) => b.alpina === a.id).forEach((b) => { const i0 = Math.max(0, aDia(b.desde) - aDia(inicio)), i1 = Math.min(DIAS, aDia(b.hasta) - aDia(inicio) + 1); if (i1 > i0) bar.push(h('button', { class: 'bar bloq', type: 'button', style: `left:${i0 / DIAS * 100}%;width:calc(${(i1 - i0) / DIAS * 100}% - 2px)`, 'aria-label': 'Bloqueada: ' + b.motivo, onClick: () => detalleBloqueo(b, a) }, 'Bloqueada · ' + b.motivo)); });
       d.reservas.filter((r) => r.alpinas && r.alpinas.some((x) => x.id === a.id)).forEach((r) => {
         const i0 = aDia(ecFecha(r.llegada)) - aDia(inicio) + .5, i1 = aDia(ecFecha(r.salida)) - aDia(inicio) + .5, x0 = Math.max(0, i0), x1 = Math.min(DIAS, i1);
-        if (x1 > x0) bar.push(h('button', { class: 'bar ' + (COLOR[r.estado] || 'conf'), type: 'button', style: `left:calc(${x0 / DIAS * 100}% + 2px);width:calc(${(x1 - x0) / DIAS * 100}% - 4px)`, 'aria-label': r.cliente + ', ' + r.estado, onClick: () => detalle(r) }, r.cliente));
+        if (x1 > x0) bar.push(h('button', { class: 'bar ' + (COLOR[r.estado] || 'conf'), type: 'button', style: `left:calc(${x0 / DIAS * 100}% + 2px);width:calc(${(x1 - x0) / DIAS * 100}% - 4px)`, 'aria-label': r.cliente + ', ' + r.estado, onClick: () => detalle(r) }, r.cliente.split(' ')[0]));
       });
       return h('div', { class: 'cal-fila' }, h('div', { class: 'cal-et' }, h('b', null, a.nombre), h('span', { class: 'xs' }, a.tipo)),
         h('div', { class: 'cal-dias' }, dias.map((f) => h('button', { class: 'cal-c' + (f === hoy ? ' hoy' : ''), type: 'button', 'aria-label': 'Reservar ' + a.nombre + ' el ' + corto(f), onClick: () => ctx.ir('/reservas/nueva/' + a.id + '/' + f) })), bar));
     });
     llenar(zona, h('div', { class: 'cal', tabindex: '0', 'aria-label': 'Calendario de reservas' }, h('div', { class: 'cal-in', style: `min-width:${96 + DIAS * CW}px` }, cab, filas)),
       h('div', { class: 'leyenda', style: 'flex-wrap:wrap' }, h('span', null, h('i', { class: 'k conf' }), 'Confirmada'), h('span', null, h('i', { class: 'k pend' }), 'Falta anticipo'), h('span', null, h('i', { class: 'k casa' }), 'En casa'), h('span', null, h('i', { class: 'k bloq' }), 'Bloqueada')),
-      d.reservas.length ? null : h('div', { style: 'margin-top:16px' }, vacio('No hay reservas en estas fechas', 'Toca una celda del calendario para crear la primera.')));
+      d.reservas.length ? h('section', { class: 'seccion proximas' }, h('h2', null, 'Estancias de estas dos semanas'), h('div', { class: 'lista' }, d.reservas.slice().sort((a, b) => ecFecha(a.llegada).localeCompare(ecFecha(b.llegada))).map((r) => h('button', { class: 'fila', type: 'button', onClick: () => detalle(r) },
+        h('div', { class: 'cuerpo' }, h('div', { class: 't' }, r.cliente), h('div', { class: 's' }, (r.alpinas || []).map((x) => (d.alpinas.find((a) => a.id === x.id) || {}).nombre || '').join(', ') + ' · ' + corto(ecFecha(r.llegada)) + ' → ' + corto(ecFecha(r.salida)))),
+        h('span', { class: 'etiqueta ' + (r.estado === 'Pendiente de anticipo' ? 'farol' : 'ok') }, r.estado))))) : h('div', { style: 'margin-top:16px' }, vacio('No hay reservas en estas fechas', 'Toca una celda del calendario para crear la primera.')));
     const cal = zona.querySelector('.cal'); if (cal) cal.scrollLeft = sl;
   }
 
