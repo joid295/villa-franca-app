@@ -75,6 +75,9 @@ export async function rpc(nombre, args) {
   return http('/rest/v1/rpc/' + nombre, { method: 'POST', body: JSON.stringify(args || {}) }, t);
 }
 
+/* Llamadas sin sesión: solo para las funciones públicas del QR (menú, pedir, llamar). */
+export function rpcPublico(nombre, args) { return http('/rest/v1/rpc/' + nombre, { method: 'POST', body: JSON.stringify(args || {}) }, CLAVE); }
+
 export async function cambiarPin(nuevo) {
   if (!/^\d{6}$/.test(nuevo)) throw new ApiError('VALIDACION', 'El PIN debe tener 6 dígitos.');
   if (/^(\d)\1{5}$/.test(nuevo) || '0123456789876543210'.includes(nuevo)) throw new ApiError('VALIDACION', 'Elige un PIN menos obvio (nada de 111111 ni 123456).');

@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.8 · 8 dic · Pasadía y cambio de alpina';
+const VERSION = '2.9 · 8 dic · Pedidos por QR';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -29,6 +29,7 @@ const AREAS = [
   { id: 'servicio', texto: 'Servicio', icono: 'servicio', ver: () => vender() || sirveCocina(), tabs: [
     { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
     { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: vender, raiz: /^\/cuentas$/, dentro: /^\/cuenta\//, aviso: (r) => r && r.comandas && r.comandas.listas },
+    { ruta: '/avisos', texto: 'Clientes', icono: 'cuentas', ver: vender, raiz: /^\/avisos$/, aviso: (r) => r && r.clientes && (Number(r.clientes.pedidos) + Number(r.clientes.llamadas)) },
     { ruta: '/pasadia', texto: 'Pasadía', icono: 'servicio', ver: vender, raiz: /^\/pasadia$/ },
     { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, raiz: /^\/cocina$/, aviso: (r) => r && r.comandas && r.comandas.pendientes }] },
   { id: 'hospedaje', texto: 'Hospedaje', icono: 'hospedaje', ver: alojar, tabs: [
@@ -45,7 +46,8 @@ const AREAS = [
   { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/mas$/ }] },
   /* Grupos que cuelgan de "Más": no tienen botón propio en el menú, pero muestran sus pestañas y un camino de vuelta. */
   { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
-    { ruta: '/carta', texto: 'Carta', ver: esAdmin, raiz: /^\/carta$/ }] },
+    { ruta: '/carta', texto: 'Carta', ver: esAdmin, raiz: /^\/carta$/ },
+    { ruta: '/codigos', texto: 'Códigos QR', ver: esAdmin, raiz: /^\/codigos$/ }] },
   { id: 'sistema', texto: 'Sistema', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
     { ruta: '/equipo', texto: 'Equipo', ver: esAdmin, raiz: /^\/equipo$/ },
     { ruta: '/permisos', texto: 'Permisos', ver: esAdmin, raiz: /^\/permisos$/ },
@@ -63,6 +65,8 @@ const RUTAS = [
   [/^\/reservas$/, './views/reservas.js', () => puede('hospedaje')],
   [/^\/cuentas$/, './views/cuentas.js', () => puede('vender')],
   [/^\/cuenta\/(.+)$/, './views/cuenta.js', () => puede('vender')],
+  [/^\/avisos$/, './views/avisos.js', () => puede('vender')],
+  [/^\/codigos$/, './views/codigos.js', esAdmin],
   [/^\/pasadia$/, './views/pasadia.js', () => puede('vender')],
   [/^\/cocina$/, './views/cocina.js', sirveCocina],
   [/^\/encasa$/, './views/encasa.js', alojar],
@@ -121,6 +125,11 @@ async function alRuta() {
   document.body.classList.toggle('oscuro', ruta === '/cocina' && !!estado.perfil);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', ruta === '/cocina' ? '#060d16' : '#101c2b');
 
+  const qr = /^\/q\/([A-Za-z0-9]{8,32})$/.exec(ruta);
+  if (qr) { /* Página pública del cliente: sin menú ni sesión. */
+    document.querySelector('nav.inferior')?.remove(); document.body.dataset.area = 'qr';
+    const { default: vista } = await import('./views/qr.js'); $app.replaceChildren(await vista(ctx, qr[1])); window.scrollTo(0, 0); return;
+  }
   if (!estado.perfil) {
     const s = sesionGuardada();
     if (s && s.perfil) estado.perfil = s.perfil;
