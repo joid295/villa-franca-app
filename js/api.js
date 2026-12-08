@@ -1,0 +1,78 @@
+/* Cliente de Supabase: sesión con usuario + PIN de 6 dígitos y llamadas a las funciones de la base.
+   Sin librerías: una PWA liviana. La seguridad real está en la base (permisos por rol); la clave de aquí es pública por diseño. */
+const URL_BASE = 'https://fcrafpmkuqyslwvvtgfb.supabase.co';
+const CLAVE = 'sb_publishable_X5_n64vGXF4xN5s_3rT2-g_MsKnC8fP';
+const LS = 'vf2_sesion', DOMINIO = '@villafranca.app';
+
+export class ApiError extends Error { constructor(codigo, mensaje) { super(mensaje); this.codigo = codigo; } }
+
+const leer = () => { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } };
+const guardar = (s) => { try { s ? localStorage.setItem(LS, JSON.stringify(s)) : localStorage.removeItem(LS); } catch (e) { /* ignorar */ } };
+export const sesionGuardada = () => leer();
+export const salir = () => guardar(null);
+
+// La base responde "CODIGO: mensaje". Se separan para mostrar solo el mensaje, con una acción posible.
+function traducir(e) {
+  const m = String((e && (e.message || e.msg || e.error_description)) || '');
+  const f = m.match(/^([A-Z_]{4,}):\s*([\s\S]*)$/);
+  if (f) return new ApiError(f[1], f[2]);
+  if (/permission denied|row-level security/i.test(m)) return new ApiError('SIN_PERMISO', 'Tu usuario no tiene permiso para esto.');
+  if (/JWT|expired/i.test(m)) return new ApiError('NO_AUTORIZADO', 'Tu sesión venció. Entra de nuevo.');
+  return new ApiError('ERROR', m || 'No se pudo completar la acción. Inténtalo otra vez.');
+}
+
+let activas = 0;
+const barra = (d) => { activas += d; const el = document.getElementById('progreso'); if (el) el.classList.toggle('on', activas > 0); };
+
+async function http(ruta, opc, token) {
+  const ctrl = new AbortController(), reloj = setTimeout(() => ctrl.abort(), 20000);
+  barra(1);
+  try {
+    const res = await fetch(URL_BASE + ruta, { ...opc, signal: ctrl.signal, headers: { apikey: CLAVE, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+    const txt = await res.text();
+    let cuerpo = null; try { cuerpo = txt ? JSON.parse(txt) : null; } catch (e) { cuerpo = { message: txt }; }
+    if (!res.ok) throw traducir(cuerpo || { message: 'Error ' + res.status });
+    return cuerpo;
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+    throw new ApiError('RED', e && e.name === 'AbortError' ? 'El servidor tardó demasiado. Inténtalo de nuevo.' : 'Sin conexión. Revisa tu internet e inténtalo de nuevo.');
+  } finally { clearTimeout(reloj); barra(-1); }
+}
+
+async function token() {
+  const s = leer();
+  if (!s) return null;
+  if (s.expira - 60000 > Date.now()) return s.token;
+  try {
+    const r = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh }) });
+    guardar({ ...s, token: r.access_token, refresh: r.refresh_token, expira: r.expires_at * 1000 });
+    return r.access_token;
+  } catch (e) { if (e.codigo === 'RED') throw e; guardar(null); return null; }
+}
+
+export const listaUsuarios = () => http('/rest/v1/rpc/usuarios_login', { method: 'POST', body: '{}' });
+
+export async function entrar(usuario, pin) {
+  let r;
+  try { r = await http('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: String(usuario).trim().toLowerCase() + DOMINIO, password: String(pin) }) }); }
+  catch (e) { if (e.codigo === 'RED') throw e; throw new ApiError('CREDENCIALES', 'Usuario o PIN incorrecto. Revisa e inténtalo otra vez.'); }
+  let perfil;
+  try { perfil = await http('/rest/v1/rpc/mi_perfil', { method: 'POST', body: '{}' }, r.access_token); }
+  catch (e) { throw new ApiError('CREDENCIALES', 'Este usuario está desactivado. Habla con el administrador.'); }
+  guardar({ token: r.access_token, refresh: r.refresh_token, expira: r.expires_at * 1000, perfil });
+  return perfil;
+}
+
+export async function rpc(nombre, args) {
+  const t = await token();
+  if (!t) throw new ApiError('NO_AUTORIZADO', 'Tu sesión venció. Entra de nuevo.');
+  return http('/rest/v1/rpc/' + nombre, { method: 'POST', body: JSON.stringify(args || {}) }, t);
+}
+
+export async function cambiarPin(nuevo) {
+  if (!/^\d{6}$/.test(nuevo)) throw new ApiError('VALIDACION', 'El PIN debe tener 6 dígitos.');
+  if (/^(\d)\1{5}$/.test(nuevo) || '0123456789876543210'.includes(nuevo)) throw new ApiError('VALIDACION', 'Elige un PIN menos obvio (nada de 111111 ni 123456).');
+  const t = await token();
+  if (!t) throw new ApiError('NO_AUTORIZADO', 'Tu sesión venció. Entra de nuevo.');
+  await http('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: nuevo }) }, t);
+}

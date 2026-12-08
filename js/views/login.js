@@ -1,0 +1,49 @@
+/* Entrar — Form (auth): tarjeta centrada, sin menú. Dos pasos: quién eres → tu PIN de 6 dígitos. */
+import { h, llenar, inicial } from '../ui.js';
+import { listaUsuarios, entrar } from '../api.js';
+
+const LARGO = 6;
+
+export default async function login(ctx) {
+  const raiz = h('main', { class: 'entrada-pantalla', id: 'contenido' });
+  let usuarios = null, elegido = null, pin = '', ocupado = false;
+
+  const cabecera = () => [
+    h('img', { class: 'logo', src: 'icon.svg', alt: '' }),
+    h('h1', null, 'Villa Franca'), h('p', { class: 'sub' }, 'del Castillo')
+  ];
+
+  async function pasoNombre() {
+    raiz.replaceChildren(...cabecera(), h('p', { class: 'm', style: 'margin-top:24px' }, 'Cargando…'));
+    try { usuarios = usuarios || await listaUsuarios(); }
+    catch (e) { raiz.replaceChildren(...cabecera(), h('div', { class: 'aviso error', role: 'alert', style: 'margin-top:24px;text-align:left' }, e.message), h('button', { class: 'btn bloque', style: 'margin-top:12px', type: 'button', onClick: pasoNombre }, 'Reintentar')); return; }
+    llenar(raiz, ...cabecera(),
+      ctx.aviso ? h('div', { class: 'aviso', role: 'status', style: 'margin-top:20px;text-align:left' }, ctx.aviso) : null,
+      h('p', { class: 'm', style: 'margin-top:24px' }, '¿Quién eres?'),
+      h('div', { class: 'nombres' }, usuarios.map((u) => h('button', { type: 'button', onClick: () => { elegido = u; pin = ''; pasoPin(); } }, h('span', { class: 'av' }, inicial(u.nombre)), u.nombre))));
+  }
+
+  function pasoPin() {
+    const puntos = h('div', { class: 'pin-puntos', 'aria-hidden': 'true' });
+    const msg = h('p', { class: 'err', role: 'alert', style: 'text-align:center;min-height:1.4em' });
+    const pintar = () => puntos.replaceChildren(...Array.from({ length: LARGO }, (_, i) => h('span', { class: i < pin.length ? 'lleno' : '' })));
+    async function enviar() {
+      if (ocupado || pin.length < LARGO) return;
+      ocupado = true; msg.textContent = ''; msg.className = 'm'; msg.textContent = 'Entrando…';
+      try { const perfil = await entrar(elegido.id, pin); ctx.entrado(perfil); }
+      catch (e) { ocupado = false; pin = ''; pintar(); msg.className = 'err'; msg.textContent = e.message; }
+    }
+    function digito(d) { if (ocupado || pin.length >= LARGO) return; pin += d; msg.textContent = ''; pintar(); if (pin.length === LARGO) enviar(); }
+    function borrar() { if (ocupado) return; pin = pin.slice(0, -1); pintar(); }
+    const teclas = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h('button', { type: 'button', 'aria-label': String(n), onClick: () => digito(String(n)) }, String(n)));
+    teclas.push(h('button', { type: 'button', class: 'menor', onClick: () => { pin = ''; elegido = null; document.removeEventListener('keydown', teclado); pasoNombre(); } }, 'Cambiar'));
+    teclas.push(h('button', { type: 'button', 'aria-label': '0', onClick: () => digito('0') }, '0'));
+    teclas.push(h('button', { type: 'button', class: 'menor', 'aria-label': 'Borrar', onClick: borrar }, 'Borrar'));
+    function teclado(ev) { if (!document.body.contains(raiz)) return document.removeEventListener('keydown', teclado); if (/^\d$/.test(ev.key)) digito(ev.key); else if (ev.key === 'Backspace') borrar(); }
+    document.addEventListener('keydown', teclado);
+    raiz.replaceChildren(...cabecera(), h('p', { class: 'm', style: 'margin-top:24px' }, 'Hola, ' + elegido.nombre.split(' ')[0]), h('h2', null, 'Escribe tu PIN'), puntos, msg, h('div', { class: 'teclado' }, teclas));
+    pintar();
+  }
+  await pasoNombre();
+  return raiz;
+}

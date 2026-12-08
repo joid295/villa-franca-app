@@ -1,0 +1,102 @@
+/* Piezas de interfaz compartidas: crear elementos, hojas, avisos, formato. Nada de innerHTML con datos: todo entra como texto. */
+export function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  const poner = (x) => { if (x === null || x === undefined || x === false) return; if (Array.isArray(x)) x.forEach(poner); else el.append(x.nodeType ? x : document.createTextNode(String(x))); };
+  kids.forEach(poner);
+  return el;
+}
+
+export function llenar(el, ...kids) { const f = []; const a = (x) => { if (x === null || x === undefined || x === false) return; if (Array.isArray(x)) x.forEach(a); else f.push(x.nodeType ? x : document.createTextNode(String(x))); }; kids.forEach(a); el.replaceChildren(...f); return el; }
+
+const ICONOS = {
+  hoy: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+  pedido: 'M12 5v14M5 12h14',
+  cocina: 'M12 3c3 3.5 4.5 6 4.5 8.5a4.5 4.5 0 0 1-9 0C7.5 9 9 6.5 12 3zM12 21v-3',
+  cuentas: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  mas: 'M5 12h.01M12 12h.01M19 12h.01',
+  atras: 'M15 5l-7 7 7 7',
+  buscar: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM20 20l-4-4',
+  cerrar: 'M6 6l12 12M18 6 6 18',
+  check: 'M5 12l5 5 9-10',
+  carta: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 8h6M9 12h6',
+  llave: 'M14 10a4 4 0 1 0-3.9 4L12 16h2v2h2v2h3v-3l-5-5z'
+};
+export function icono(nombre) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONOS[nombre] || ''); s.append(p);
+  return s;
+}
+
+export const dinero = (n) => '$' + (Number(n) || 0).toFixed(2);
+export const entero = (n) => String(Math.round(Number(n) || 0));
+export function saludoHora() { const hr = new Date().getHours(); return hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches'; }
+export const fechaLarga = () => new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' });
+export const inicial = (n) => (String(n || '?').trim()[0] || '?').toUpperCase();
+
+export function toast(texto, tipo) {
+  const cont = document.getElementById('toasts'), t = h('div', { class: 'toast ' + (tipo || ''), role: tipo === 'error' ? 'alert' : 'status' }, texto);
+  cont.append(t); setTimeout(() => t.remove(), tipo === 'error' ? 6000 : 3200);
+}
+
+export function cargando(n) { const c = h('div', { 'aria-busy': 'true', 'aria-label': 'Cargando' }); for (let i = 0; i < (n || 3); i++) c.append(h('div', { class: 'esq' })); return c; }
+
+export function vacio(titulo, texto, accion) { return h('div', { class: 'vacio' }, h('strong', null, titulo), texto ? h('p', null, texto) : null, accion || null); }
+
+export function errorCaja(e, reintentar) {
+  return h('div', { class: 'aviso error', role: 'alert' }, h('strong', null, 'No pudimos cargar esto. '), (e && e.message) || 'Inténtalo otra vez.',
+    reintentar ? h('div', { style: 'margin-top:8px' }, h('button', { class: 'btn chico sec', type: 'button', onClick: reintentar }, 'Reintentar')) : null);
+}
+
+/* Hoja inferior accesible (usa <dialog>: foco atrapado, Esc cierra). cuerpo/pie reciben la hoja para cerrarla. */
+export function hoja({ titulo, cuerpo, pie, alCerrar }) {
+  const d = h('dialog', { class: 'hoja', 'aria-label': titulo });
+  const cerrar = (v) => { d.dataset.valor = v === undefined ? '' : String(v); d.close(); };
+  d.append(h('div', { class: 'hoja-cab' }, h('h2', null, titulo), h('button', { class: 'icono-btn', type: 'button', 'aria-label': 'Cerrar', onClick: () => cerrar() }, icono('cerrar'))));
+  d.append(h('div', { class: 'hoja-cuerpo' }, typeof cuerpo === 'function' ? cuerpo(cerrar) : cuerpo));
+  if (pie) d.append(h('div', { class: 'hoja-pie' }, typeof pie === 'function' ? pie(cerrar) : pie));
+  d.addEventListener('click', (ev) => { if (ev.target === d) cerrar(); });
+  d.addEventListener('close', () => { d.remove(); if (alCerrar) alCerrar(); });
+  document.body.append(d); d.showModal();
+  return { cerrar, el: d };
+}
+
+export function confirmar({ titulo, texto, ok, peligro }) {
+  return new Promise((res) => {
+    let hecho = false;
+    hoja({ titulo, cuerpo: h('p', null, texto), pie: (c) => [
+      h('button', { class: 'btn bloque' + (peligro ? ' peligro solido' : ''), type: 'button', onClick: () => { hecho = true; c(); } }, ok || 'Confirmar'),
+      h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Mejor no')
+    ], alCerrar: () => res(hecho) });
+  });
+}
+
+/* Pide un texto (motivo, nota) con opciones rápidas. Devuelve el texto o null. */
+export function pedirTexto({ titulo, etiqueta, rapidas, ok, min }) {
+  return new Promise((res) => {
+    let valor = null;
+    const campo = h('input', { class: 'entrada', id: 'pt', autocomplete: 'off', maxlength: '120' });
+    const err = h('p', { class: 'err', role: 'alert' });
+    hoja({ titulo, cuerpo: [
+      rapidas ? h('div', { class: 'chips', style: 'margin-top:8px' }, rapidas.map((r) => h('button', { class: 'chip', type: 'button', onClick: () => { campo.value = r; campo.focus(); } }, r))) : null,
+      h('div', { class: 'campo' }, h('label', { for: 'pt' }, etiqueta), campo, err)
+    ], pie: (c) => [
+      h('button', { class: 'btn bloque', type: 'button', onClick: () => { const v = campo.value.trim(); if (v.length < (min || 3)) { err.textContent = 'Escribe al menos ' + (min || 3) + ' letras.'; campo.setAttribute('aria-invalid', 'true'); return; } valor = v; c(); } }, ok || 'Guardar'),
+      h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cancelar')
+    ], alCerrar: () => res(valor) });
+    setTimeout(() => campo.focus(), 60);
+  });
+}
+
+/* Ejecuta una acción con el botón ocupado y avisa los errores sin perder lo escrito. */
+export async function conBoton(btn, fn) {
+  btn.setAttribute('aria-busy', 'true');
+  try { return await fn(); } finally { btn.removeAttribute('aria-busy'); }
+}
