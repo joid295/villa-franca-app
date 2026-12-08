@@ -768,3 +768,17 @@ nav.inferior a::before, nav.inferior a::after, nav.inferior li::before { display
 @media (max-width: 899px) { .ficha-cols .acciones-ficha { order: -1; } .cielo-alpina .aura { width: min(100%, 300px); } }
 @media (min-width: 900px) { .ficha > div { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .ficha-cols { grid-template-columns: 1fr !important; margin-top: 0 !important; } .ficha-cols .acciones-ficha { order: -1; } .cielo-alpina { padding-bottom: 28px; } }
 @media (min-width: 900px) { .cab-hoy, .heroe, .atajos { margin-left: 16px !important; margin-right: 0 !important; width: calc(100% - 32px) !important; max-width: 1100px; } .cab-hoy { padding-left: 0; padding-right: 0; } .heroe { padding: 28px 32px 24px; } .heroe .monto { font-size: 4rem; } }
+/* Auditoría: recibo en papel crema (legible), barra de acción sobre la barra flotante, aire bajo los textos introductorios */
+.recibo { background: #fbf3de !important; border: 1.5px solid #cdbb8a !important; color: #2c1706 !important; border-radius: 22px 22px 0 0; }
+.recibo h1, .recibo h2, .recibo b, .recibo .grande, .recibo-total b, .recibo .t { color: #2c1706 !important; } .recibo .m, .recibo .s, .recibo span, .recibo small, .recibo p { color: #67502f; }
+.recibo .vacio, .recibo .tarjeta, .recibo .estado-vacio { background: transparent !important; border-color: #d9caa3 !important; box-shadow: none !important; } .recibo .vacio h2, .recibo .vacio b { color: #2c1706 !important; } .recibo .vacio p { color: #67502f !important; }
+.recibo .fila, .recibo .linea { border-color: #d9caa3 !important; background: transparent !important; }
+.pagina > p.m { margin: 6px 0 16px; }
+@media (max-width: 899px) { .barra-accion { left: 12px; right: 12px; bottom: 92px; border-radius: 24px; border: 1.5px solid var(--linea-fuerte); background: rgba(10, 20, 15, .96); backdrop-filter: blur(10px); padding: 10px 12px; } .pagina.con-barra { padding-bottom: 190px; } }
+.alerta, .alerta.error, .error-caja, .msg-error { color: #ffb4a6; } .alerta.error b, .alerta.error span, .alerta b { color: #ffb4a6 !important; }
+/* Cocina: tarjetas con aire y sin marco doble; cifras legibles */
+.kds .col, .kds .columna, .kds > div > div { display: grid; gap: 12px; align-content: start; }
+.pedido { margin: 0 0 12px; border-radius: 22px; } .pedido::before, .pedido::after { display: none !important; }
+.pedido.urgente { border-color: #c4624c; box-shadow: 0 0 0 3px rgba(196, 98, 76, .25); } .pedido.nuevo { border-color: var(--oro); }
+h1, h2, .grande, .cifra b, .monto, .dato b, .recibo-total b, .ubic b, .pedido b, .cab-hoy .quien b { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+.aviso.error { color: #ffb4a6; background: #3a1a14; border-color: #8a3a30; } .aviso.error strong { color: #ffcfc4; }
