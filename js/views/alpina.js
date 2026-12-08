@@ -2,6 +2,7 @@
 import { h, llenar, dinero, cargando, toast, conBoton, confirmar, pedirTexto, exito, vacio } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
+import { seccionHuespedes } from './huespedes.js';
 
 const GRANDE = '<svg class="aura" viewBox="0 0 320 300" aria-hidden="true"><defs><radialGradient id="ag" cx="50%" cy="58%" r="52%"><stop offset="0" stop-color="var(--luz)" stop-opacity=".55"/><stop offset=".6" stop-color="var(--luz)" stop-opacity=".12"/><stop offset="1" stop-color="var(--luz)" stop-opacity="0"/></radialGradient></defs><circle cx="160" cy="170" r="150" fill="url(#ag)"/><circle class="anillo a1" cx="160" cy="170" r="118" /><circle class="anillo a2" cx="160" cy="170" r="92" /><circle class="anillo a3" cx="160" cy="170" r="66" /><g class="pinos"><path d="M40 238 58 190 76 238 66 238 80 262H36L50 238z"/><path d="M262 238 282 182 302 238 290 238 306 264H258L274 238z"/><path d="M20 250 32 214 44 250z"/></g><g class="cab"><path class="sombra" d="M62 248h196" /><path class="techo" d="M160 78 238 232H82z" /><path class="tabla" d="M124 150h72M108 180h104M93 210h134"/><path class="vano" d="M160 122 204 214H116z" /><path class="cruz" d="M160 134v80M138 180h44M122 196h76"/><path class="viga" d="M160 78 238 232M160 78 82 232" /><path class="terraza" d="M66 232h188v9H66zM74 241v9M246 241v9M110 241v9M210 241v9"/><path class="baranda" d="M70 232v-12M98 232v-12M222 232v-12M250 232v-12M70 220h28M222 220h28"/><circle class="chispa c1" cx="116" cy="92" r="2.4"/><circle class="chispa c2" cx="212" cy="70" r="2"/><circle class="chispa c3" cx="248" cy="130" r="2.2"/></g><g class="fuego"><circle cx="280" cy="236" r="22" class="halo"/><path class="llama" d="M280 246c-9-6-7-14-1-22 1 5 5 5 6 2 4 7 3 14-5 20z"/></g></svg>';
 const aura = () => { const t = document.createElement('template'); t.innerHTML = GRANDE; return t.content.firstChild; };
@@ -47,7 +48,8 @@ export default async function alpina(ctx, id) {
             h('div', { class: 'datos' }, dato('Entró', hora(e.checkIn)), dato('Sale', hora(e.salida)), dato('Código', e.codigo || '—'), dato('Total', dinero(e.total))))
           : h('section', { class: 'tarjeta' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, prox ? 'Próxima llegada' : 'Sin reservas próximas')),
             prox ? h('div', { class: 'datos' }, dato('Huésped', (prox.cliente || '').split(' ').slice(0, 2).join(' ')), dato('Llega', ecFecha(prox.llegada).split('-').reverse().slice(0, 2).join('/')), dato('Sale', ecFecha(prox.salida).split('-').reverse().slice(0, 2).join('/')), dato('Estado', prox.estado === 'Confirmada' ? 'Confirmada' : 'Falta anticipo')) : h('p', { class: 'm' }, 'En los próximos 45 días esta alpina está libre.')),
-          a.motivo ? h('p', { class: 'nota' }, a.motivo) : null),
+          a.motivo ? h('p', { class: 'nota' }, a.motivo) : null,
+          e ? seccionHuespedes(ctx, e.estadia, a.id, e.cliente) : null),
         h('div', { class: 'col acciones-ficha' }, acciones)));
   }
   await cargar(); ctx.cada(20000, () => cargar(true).catch(() => {}));

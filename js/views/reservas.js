@@ -15,6 +15,21 @@ export default async function reservas(ctx) {
   const raiz = h('main', { class: 'pagina ancha' }), zona = h('div');
   const titulo = h('p', { class: 'm', 'aria-live': 'polite' });
 
+  const zonaBloq = h('section', { class: 'seccion bloqueos' });
+  async function cargarBloqueos() {
+    try {
+      const b = await rpc('bloqueos_listar');
+      llenar(zonaBloq, b.length ? [h('h2', null, 'Alpinas bloqueadas'), h('div', { class: 'lista' }, b.map((x) => h('div', { class: 'fila' }, h('div', { class: 'cuerpo' }, h('b', null, x.nombre + ' · ' + corto(x.desde) + (x.hasta !== x.desde ? ' – ' + corto(x.hasta) : '')), h('span', { class: 'm' }, x.motivo + ' · ' + x.quien)),
+        h('button', { class: 'btn chico fantasma', type: 'button', onClick: async () => { if (!(await confirmar({ titulo: 'Levantar bloqueo de ' + x.nombre, texto: 'La alpina vuelve a poder reservarse en esas fechas.', ok: 'Levantar bloqueo' }))) return; try { await rpc('levantar_bloqueo', { p_id: x.id }); toast('Bloqueo levantado', 'ok'); cargar(true); cargarBloqueos(); } catch (e) { toast(e.message, 'error'); } } }, 'Levantar'))))] : null);
+    } catch (e) { /* sin permiso: no se muestra */ }
+  }
+  function bloquear() {
+    const alps = (ultimo && ultimo.alpinas) || [], hoyF = hoy;
+    const sel = h('select', { class: 'entrada', id: 'bl-a' }, alps.map((a) => h('option', { value: a.id }, a.nombre))), d1 = h('input', { class: 'entrada', id: 'bl-d', type: 'date', value: hoyF }), d2 = h('input', { class: 'entrada', id: 'bl-h', type: 'date', value: hoyF }), mo = h('input', { class: 'entrada', id: 'bl-m', autocomplete: 'off', maxlength: '120' }), err = h('p', { class: 'err', role: 'alert' });
+    d1.addEventListener('change', () => { if (d2.value < d1.value) d2.value = d1.value; });
+    hoja({ titulo: 'Bloquear una alpina', cuerpo: [h('p', { class: 'm' }, 'Una alpina bloqueada no se puede reservar en esas fechas (mantenimiento, uso propio, evento).'), h('div', { class: 'campo' }, h('label', { for: 'bl-a' }, 'Alpina'), sel), h('div', { class: 'campo' }, h('label', { for: 'bl-d' }, 'Primer día'), d1), h('div', { class: 'campo' }, h('label', { for: 'bl-h' }, 'Último día'), d2), h('div', { class: 'campo' }, h('label', { for: 'bl-m' }, 'Motivo'), mo, err)],
+      pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { await rpc('bloqueo_crear', { p: { alpina: sel.value, desde: d1.value, hasta: d2.value, motivo: mo.value } }); c(); toast('Alpina bloqueada', 'ok'); cargar(true); cargarBloqueos(); } catch (x) { err.textContent = x.message; } }) }, 'Bloquear alpina'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cancelar')] });
+  }
   async function cargar(silencio) {
     if (!silencio) zona.replaceChildren(cargando(2));
     const d = await rpc('reservas_rango', { p_desde: inicio, p_hasta: suma(inicio, DIAS - 1) });
@@ -113,8 +128,8 @@ export default async function reservas(ctx) {
     h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana anterior', onClick: () => { inicio = suma(inicio, -7); cargar(); } }, '‹ Semana'),
     h('button', { class: 'chip', type: 'button', onClick: () => { inicio = suma(hoy, -1); cargar(); } }, 'Hoy'),
     h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana siguiente', onClick: () => { inicio = suma(inicio, 7); cargar(); } }, 'Semana ›'), titulo);
-  raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Nueva reserva')), nav, zona);
-  await cargar(); try { const ab = sessionStorage.getItem('vf_abrir'); if (ab) { sessionStorage.removeItem('vf_abrir'); const rr = ultimo && ultimo.reservas.find((x) => x.id === ab); if (rr) detalle(rr); } } catch (e) { /* ignorar */ }
+  raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('div', { class: 'cab-acc' }, h('button', { class: 'btn chico fantasma', type: 'button', onClick: bloquear }, 'Bloquear'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Nueva reserva'))), nav, zona, zonaBloq);
+  await cargar(); cargarBloqueos(); try { const ab = sessionStorage.getItem('vf_abrir'); if (ab) { sessionStorage.removeItem('vf_abrir'); const rr = ultimo && ultimo.reservas.find((x) => x.id === ab); if (rr) detalle(rr); } } catch (e) { /* ignorar */ }
   ctx.cada(30000, () => cargar(true).catch(() => {}));
   return raiz;
 }

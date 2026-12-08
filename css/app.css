@@ -980,3 +980,6 @@ nav.inferior a[aria-current="page"] { color: var(--acento) !important; backgroun
 .divisor::after { display: none !important; }
 .divisor h2, .pagina section.seccion > h2, .cab-v h2 { font: 700 .82rem/1 var(--sans) !important; letter-spacing: .02em !important; color: var(--suave) !important; display: flex; align-items: center; gap: 10px; margin: 0; }
 .divisor h2::before, .pagina section.seccion > h2::before { content: "" !important; display: block; width: 4px !important; height: 14px !important; border-radius: 2px !important; border: 0 !important; background: var(--acento) !important; transform: none !important; clip-path: none !important; filter: none !important; }
+.cab-acc { display: flex; align-items: center; gap: 6px; } .alerta-alergia { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 99px; background: rgba(240, 138, 28, .16); color: var(--farol); font-size: .78rem; font-weight: 700; align-self: flex-start; }
+.huespedes { display: flex; flex-direction: column; gap: var(--blq); } .fila.consent { border-top: 1px solid var(--linea); padding-top: 14px; }
+.bloqueos { margin-top: var(--sec); }
