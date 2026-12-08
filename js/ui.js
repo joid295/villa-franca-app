@@ -36,6 +36,17 @@ export function icono(nombre) {
   return s;
 }
 
+export function ramita(clase) {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 120 200'); s.setAttribute('class', 'ramita ' + (clase || '')); s.setAttribute('aria-hidden', 'true');
+  const t = document.createElementNS(NS, 'path'); t.setAttribute('d', 'M60 196 Q48 120 72 14'); t.setAttribute('fill', 'none'); t.setAttribute('stroke', '#8a6a3a'); t.setAttribute('stroke-width', '2.2'); s.append(t);
+  [[176, -1, 30, '#a8793a'], [150, 1, 34, '#8f9a55'], [124, -1, 36, '#a8793a'], [98, 1, 36, '#8f9a55'], [72, -1, 32, '#a8793a'], [48, 1, 28, '#8f9a55'], [26, -1, 22, '#a8793a']].forEach(([y, lado, largo, color], i) => {
+    const x = 60 + (196 - y) * -0.07 + (y < 100 ? (100 - y) * 0.12 : 0), l = document.createElementNS(NS, 'ellipse');
+    l.setAttribute('cx', x + lado * largo * 0.55); l.setAttribute('cy', y); l.setAttribute('rx', largo * 0.5); l.setAttribute('ry', largo * 0.2); l.setAttribute('fill', color); l.setAttribute('opacity', '.85'); l.setAttribute('transform', `rotate(${lado * -28} ${x} ${y})`); s.append(l);
+  });
+  const p = document.createElementNS(NS, 'ellipse'); p.setAttribute('cx', 72); p.setAttribute('cy', 12); p.setAttribute('rx', 7); p.setAttribute('ry', 13); p.setAttribute('fill', '#8f9a55'); p.setAttribute('opacity', '.85'); s.append(p);
+  return s;
+}
+export function frase() { const hr = new Date().getHours(); return hr < 5 ? 'La fogata sigue encendida.' : hr < 12 ? 'La finca ya despertó.' : hr < 19 ? 'Buena tarde para una escapada.' : 'La noche es de la fogata.'; }
 export function fase() { const hr = new Date().getHours(); return hr < 5 ? 'noche' : hr < 8 ? 'alba' : hr < 17 ? 'dia' : hr < 19 ? 'tarde' : 'noche'; }
 export const dinero = (n) => '$' + (Number(n) || 0).toFixed(2);
 export const entero = (n) => String(Math.round(Number(n) || 0));

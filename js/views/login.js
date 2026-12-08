@@ -9,7 +9,7 @@ export default async function login(ctx) {
   let usuarios = null, elegido = null, pin = '', ocupado = false;
 
   const cabecera = () => [
-    h('div', { class: 'cielo', 'data-cielo': fase() }, h('img', { class: 'logo', src: 'icon.svg', alt: '', width: '72', height: '72', style: 'border-radius:18px' }), h('h1', null, 'Villa Franca'), h('p', { class: 'sub' }, 'del Castillo'))
+    h('div', { class: 'escena centrada', 'data-cielo': fase() }, h('div', { class: 'dentro' }, h('div', { class: 'sello' }, h('img', { src: 'img/emblema.png', alt: '' })), h('h1', null, 'Villa Franca'), h('p', { class: 'voz' }, 'del Castillo')))
   ];
 
   async function pasoNombre() {

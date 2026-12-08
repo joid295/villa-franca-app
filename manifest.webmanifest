@@ -1,2 +1,2 @@
-{"name":"Villa Franca del Castillo","short_name":"Villa Franca","start_url":"./","scope":"./","display":"standalone","background_color": "#101c2b","theme_color": "#101c2b","lang":"es",
+{"name":"Villa Franca del Castillo","short_name":"Villa Franca","start_url":"./","scope":"./","display":"standalone","background_color": "#1c3822","theme_color": "#1c3822","lang":"es",
 "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
