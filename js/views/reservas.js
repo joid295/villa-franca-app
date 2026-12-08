@@ -1,0 +1,88 @@
+/* Reservas — Calendar: una fila por alpina, un día por columna. Toca una reserva para verla o una celda libre para reservar. */
+import { h, llenar, dinero, vacio, hoja, toast, pedirTexto, conBoton, cargando } from '../ui.js';
+import { rpc } from '../api.js';
+
+const CW = 56, DIAS = 14, EC = 5 * 3600e3;
+export const ecFecha = (t) => new Date((typeof t === 'number' ? t : new Date(t).getTime()) - EC).toISOString().slice(0, 10);
+const aDia = (f) => Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10)) / 864e5;
+const suma = (f, n) => new Date((aDia(f) + n) * 864e5).toISOString().slice(0, 10);
+const corto = (f) => new Date(aDia(f) * 864e5).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const SEM = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+const COLOR = { 'Confirmada': 'conf', 'Pendiente de anticipo': 'pend', 'En casa': 'casa', 'Finalizada': 'fin' };
+
+export default async function reservas(ctx) {
+  const hoy = ecFecha(Date.now()); let inicio = suma(hoy, -1);
+  const raiz = h('main', { class: 'pagina ancha' }), zona = h('div');
+  const titulo = h('p', { class: 'm', 'aria-live': 'polite' });
+
+  async function cargar(silencio) {
+    if (!silencio) zona.replaceChildren(cargando(2));
+    const d = await rpc('reservas_rango', { p_desde: inicio, p_hasta: suma(inicio, DIAS - 1) });
+    pintar(d);
+  }
+  function pintar(d) {
+    const prev = zona.querySelector('.cal'), sl = prev ? prev.scrollLeft : 0;
+    titulo.textContent = corto(inicio) + ' – ' + corto(suma(inicio, DIAS - 1));
+    const dias = Array.from({ length: DIAS }, (_, i) => suma(inicio, i));
+    const cab = h('div', { class: 'cal-fila cal-cab' }, h('div', { class: 'cal-et' }), h('div', { class: 'cal-dias' }, dias.map((f) => {
+      const dow = new Date(aDia(f) * 864e5).getUTCDay();
+      return h('div', { class: 'cal-d' + (f === hoy ? ' hoy' : '') + (dow === 0 || dow === 6 ? ' fin' : '') }, h('span', null, SEM[dow]), h('b', null, +f.slice(8)));
+    })));
+    const filas = d.alpinas.map((a) => {
+      const bar = [];
+      d.bloqueos.filter((b) => b.alpina === a.id).forEach((b) => { const i0 = Math.max(0, aDia(b.desde) - aDia(inicio)), i1 = Math.min(DIAS, aDia(b.hasta) - aDia(inicio) + 1); if (i1 > i0) bar.push(h('button', { class: 'bar bloq', type: 'button', style: `left:${i0 * CW}px;width:${(i1 - i0) * CW - 2}px`, 'aria-label': 'Bloqueada: ' + b.motivo, onClick: () => detalleBloqueo(b, a) }, 'Bloqueada · ' + b.motivo)); });
+      d.reservas.filter((r) => r.alpinas && r.alpinas.some((x) => x.id === a.id)).forEach((r) => {
+        const i0 = aDia(ecFecha(r.llegada)) - aDia(inicio) + .5, i1 = aDia(ecFecha(r.salida)) - aDia(inicio) + .5, x0 = Math.max(0, i0), x1 = Math.min(DIAS, i1);
+        if (x1 > x0) bar.push(h('button', { class: 'bar ' + (COLOR[r.estado] || 'conf'), type: 'button', style: `left:${x0 * CW + 2}px;width:${(x1 - x0) * CW - 4}px`, 'aria-label': r.cliente + ', ' + r.estado, onClick: () => detalle(r) }, r.cliente));
+      });
+      return h('div', { class: 'cal-fila' }, h('div', { class: 'cal-et' }, h('b', null, a.nombre), h('span', { class: 'xs' }, a.tipo)),
+        h('div', { class: 'cal-dias' }, dias.map((f) => h('button', { class: 'cal-c' + (f === hoy ? ' hoy' : ''), type: 'button', 'aria-label': 'Reservar ' + a.nombre + ' el ' + corto(f), onClick: () => ctx.ir('/reservas/nueva/' + a.id + '/' + f) })), bar));
+    });
+    llenar(zona, h('div', { class: 'cal', tabindex: '0', 'aria-label': 'Calendario de reservas' }, h('div', { class: 'cal-in', style: `width:${96 + DIAS * CW}px` }, cab, filas)),
+      h('div', { class: 'leyenda', style: 'flex-wrap:wrap' }, h('span', null, h('i', { class: 'k conf' }), 'Confirmada'), h('span', null, h('i', { class: 'k pend' }), 'Falta anticipo'), h('span', null, h('i', { class: 'k casa' }), 'En casa'), h('span', null, h('i', { class: 'k bloq' }), 'Bloqueada')),
+      d.reservas.length ? null : h('div', { style: 'margin-top:16px' }, vacio('No hay reservas en estas fechas', 'Toca una celda del calendario para crear la primera.')));
+    const cal = zona.querySelector('.cal'); if (cal) cal.scrollLeft = sl;
+  }
+
+  function detalle(r) {
+    const falta = Math.max(0, Number(r.anticipoRequerido) - Number(r.pagado));
+    hoja({ titulo: r.cliente, cuerpo: (cerrar) => [
+      h('p', null, h('span', { class: 'etiqueta ' + (r.estado === 'Confirmada' ? 'ok' : r.estado === 'En casa' ? 'ok' : 'farol') }, r.estado)),
+      h('div', { class: 'lista', style: 'margin-top:12px' },
+        fila('Llegada', corto(ecFecha(r.llegada)) + ' · ' + hora(r.llegada)), fila('Salida', corto(ecFecha(r.salida)) + ' · ' + hora(r.salida) + ' (' + r.noches + (r.noches === 1 ? ' noche)' : ' noches)')),
+        ...r.alpinas.map((a) => fila(a.nombre, a.paquete + ' · ' + a.adultos + ' ad.' + (a.ninos ? ', ' + a.ninos + ' niños' : '') + (a.bebes ? ', ' + a.bebes + ' bebés' : ''))),
+        fila('Total', dinero(r.total)), fila('Pagado', dinero(r.pagado)), fila('Anticipo requerido', dinero(r.anticipoRequerido))),
+      r.notas ? h('p', { class: 'm', style: 'margin-top:12px' }, r.notas) : null,
+      r.telefono ? h('a', { class: 'btn sec bloque', style: 'margin-top:12px', href: 'https://wa.me/593' + r.telefono.replace(/\D/g, '').replace(/^0/, ''), target: '_blank', rel: 'noopener' }, 'Escribir por WhatsApp') : null],
+      pie: (cerrar) => [
+        falta > 0 ? h('button', { class: 'btn bloque', type: 'button', onClick: () => { cerrar(); cobrarAnticipo(r, falta); } }, 'Cobrar anticipo ' + dinero(falta)) : null,
+        r.estado !== 'En casa' ? h('button', { class: 'btn peligro bloque', type: 'button', onClick: async () => { const m = await pedirTexto({ titulo: 'Cancelar reserva de ' + r.cliente, etiqueta: 'Motivo', rapidas: ['El cliente canceló', 'No pagó el anticipo'], ok: 'Cancelar reserva' }); if (!m) return; try { await rpc('cambiar_estado_reserva', { p_id: r.id, p_estado: 'Cancelada', p_motivo: m }); cerrar(); toast('Reserva cancelada', 'ok'); cargar(); } catch (e) { toast(e.message, 'error'); } } }, 'Cancelar reserva') : null] });
+    function fila(a, b) { return h('div', { class: 'fila', style: 'min-height:48px' }, h('div', { class: 'cuerpo' }, h('div', { class: 's' }, a), h('div', { class: 't' }, b))); }
+  }
+  const hora = (t) => new Date(new Date(t).getTime() - EC).toISOString().slice(11, 16);
+
+  function cobrarAnticipo(r, falta) {
+    let metodo = 'Efectivo', monto = String(falta), ref = ''; const cuerpo = h('div'), err = h('p', { class: 'err', role: 'alert' });
+    const pintarC = () => llenar(cuerpo,
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Forma de pago' }, ['Efectivo', 'Transferencia'].map((m) => h('button', { type: 'button', 'aria-pressed': String(metodo === m), onClick: () => { metodo = m; pintarC(); } }, m))),
+      h('div', { class: 'campo' }, h('label', { for: 'am' }, 'Monto ($)'), h('input', { class: 'entrada', id: 'am', inputmode: 'decimal', value: monto, onInput: (e) => { monto = e.target.value; } })),
+      metodo === 'Transferencia' ? h('div', { class: 'campo' }, h('label', { for: 'ar' }, 'Número de comprobante'), h('input', { class: 'entrada', id: 'ar', value: ref, onInput: (e) => { ref = e.target.value.trim(); } })) : null, err);
+    pintarC();
+    hoja({ titulo: 'Anticipo de ' + r.cliente, cuerpo, pie: (c) => h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => {
+      const n = parseFloat(String(monto).replace(',', '.')); if (!(n > 0)) { err.textContent = 'Escribe el monto.'; return; }
+      const p = { reserva: r.id, metodo, monto: n }; if (metodo === 'Transferencia') { if (!ref) { err.textContent = 'Escribe el número del comprobante.'; return; } p.referencia = ref; }
+      try { await rpc('pago_registrar', { p }); c(); toast('Anticipo registrado', 'ok'); ctx.refrescarResumen(); cargar(); } catch (x) { err.textContent = x.message; } }) }, 'Registrar anticipo') });
+  }
+  function detalleBloqueo(b, a) {
+    hoja({ titulo: a.nombre + ' bloqueada', cuerpo: [h('p', null, b.motivo), h('p', { class: 'm' }, corto(b.desde) + ' – ' + corto(b.hasta))],
+      pie: (c) => ctx.esAdmin() ? h('button', { class: 'btn sec bloque', type: 'button', onClick: async () => { try { await rpc('levantar_bloqueo', { p_id: b.id }); c(); toast('Bloqueo levantado', 'ok'); cargar(); } catch (e) { toast(e.message, 'error'); } } }, 'Levantar bloqueo') : null });
+  }
+
+  const nav = h('div', { class: 'cal-nav' },
+    h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana anterior', onClick: () => { inicio = suma(inicio, -7); cargar(); } }, '‹ Semana'),
+    h('button', { class: 'chip', type: 'button', onClick: () => { inicio = suma(hoy, -1); cargar(); } }, 'Hoy'),
+    h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana siguiente', onClick: () => { inicio = suma(inicio, 7); cargar(); } }, 'Semana ›'), titulo);
+  raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Nueva reserva')), nav, zona);
+  await cargar(); ctx.cada(30000, () => cargar(true).catch(() => {}));
+  return raiz;
+}

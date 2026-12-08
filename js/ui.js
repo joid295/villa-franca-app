@@ -19,6 +19,7 @@ const ICONOS = {
   hoy: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
   pedido: 'M12 5v14M5 12h14',
   cocina: 'M12 3c3 3.5 4.5 6 4.5 8.5a4.5 4.5 0 0 1-9 0C7.5 9 9 6.5 12 3zM12 21v-3',
+  reservas: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
   cuentas: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   mas: 'M5 12h.01M12 12h.01M19 12h.01',
   atras: 'M15 5l-7 7 7 7',

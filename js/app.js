@@ -25,6 +25,7 @@ const MENU = [
   { ruta: '/', texto: 'Hoy', icono: 'hoy', ver: () => true },
   { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: () => puede('vender') },
   { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, aviso: (r) => r && r.comandas && r.comandas.pendientes },
+  { ruta: '/reservas', texto: 'Reservas', icono: 'reservas', ver: () => puede('hospedaje') },
   { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: () => puede('vender'), aviso: (r) => r && r.comandas && r.comandas.listas },
   { ruta: '/mas', texto: 'Más', icono: 'mas', ver: () => true }
 ];
@@ -32,6 +33,8 @@ const MENU = [
 const RUTAS = [
   [/^\/$/, './views/hoy.js', () => true],
   [/^\/pedido(?:\/(.+))?$/, './views/pedido.js', () => puede('vender')],
+  [/^\/reservas\/nueva(?:\/([^/]+)\/([^/]+))?$/, './views/reserva_nueva.js', () => puede('hospedaje')],
+  [/^\/reservas$/, './views/reservas.js', () => puede('hospedaje')],
   [/^\/cuentas$/, './views/cuentas.js', () => puede('vender')],
   [/^\/cuenta\/(.+)$/, './views/cuenta.js', () => puede('vender')],
   [/^\/cocina$/, './views/cocina.js', sirveCocina],
