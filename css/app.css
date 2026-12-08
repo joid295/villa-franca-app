@@ -434,3 +434,73 @@ body.oscuro nav.inferior a { color: #b9c4a8; } body.oscuro nav.inferior a[aria-c
 .bar { font-size: var(--t-xs); }
 @media (min-width: 900px) { .hoy-grid > .divisor { grid-column: 1 / -1; } .hoy-grid { align-items: stretch; } .hoy-grid > .tarjeta, .hoy-grid > .accion { align-self: start; } }
 @media (min-width: 900px) { .hoy-grid { display: block; columns: 2; column-gap: var(--e4); } .hoy-grid > * { break-inside: avoid; margin: 0 0 var(--e4) !important; display: block; } }
+
+/* ===== 13. Rediseño "Cabaña de noche": madera oscura, latón, brasa. El papel crema queda solo para recibos. ===== */
+:root {
+  color-scheme: dark;
+  --fondo: #130c07; --superficie: #21150e; --superficie-2: #2d1e14; --linea: #3b2917; --linea-fuerte: #62472a;
+  --tinta: #f5eacf; --suave: #c9b48b; --tenue: #94805a;
+  --noche: #e1b45a; --noche-2: #31603b; --noche-velo: #1f2d1d; --sobre-noche: #1b1007;
+  --farol: #ee7d2e; --farol-fuerte: #c5601c; --farol-velo: #3b2110; --sobre-farol: #1d0d03;
+  --oro: #c9a04a; --oro-claro: #f0cb6f; --ok: #98cf80; --ok-velo: #1d2d18; --aviso: #f2c75c; --aviso-velo: #3a2c0e; --error: #ff9c83; --error-velo: #43201a;
+  --foco: #f0cb6f;
+  --display: Alegreya, Georgia, serif; --voz: Alegreya, Georgia, serif; --serif: Alegreya, Georgia, serif; --sans: "Alegreya Sans", system-ui, sans-serif;
+  --t-xs: .82rem; --t-s: .95rem; --t-m: 1.1rem; --t-l: 1.3rem; --t-xl: 1.85rem; --t-2xl: 2.6rem;
+  --r-s: 5px; --r-m: 7px; --r-l: 9px; --sombra: none; --sombra-alta: 0 18px 50px rgba(0, 0, 0, .6);
+}
+body { background-color: var(--fondo); background-image: repeating-linear-gradient(90deg, transparent 0 139px, rgba(240, 203, 111, .035) 139px 140px), linear-gradient(180deg, #1a0f08, #130c07 40%); background-attachment: fixed; color: var(--tinta); font-weight: 500; letter-spacing: .005em; }
+h1, h2, h3, .grande, .ubic b, .teclado button, .av, .cal-et b, .cal-d b, .total-grande b, .cifra b { font-family: Alegreya, Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+h1 { font-weight: 800; font-size: clamp(1.9rem, 6.5vw, 2.6rem); line-height: 1.02; letter-spacing: -.005em; } h2 { font-weight: 700; }
+body.oscuro { background-image: none; }
+/* Navegación: tejado dorado sobre la pestaña activa */
+nav.inferior { background: #0c0704; border-top: 1px solid var(--linea-fuerte); }
+nav.inferior a { color: #a8967a; font-weight: 700; } nav.inferior a[aria-current="page"] { color: var(--oro-claro); }
+nav.inferior a[aria-current="page"]::before { width: 26px; height: 12px; top: 2px; border-radius: 0; background: var(--oro-claro); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+nav.inferior a[aria-current="page"]::after { content: ""; position: absolute; top: 7px; width: 8px; height: 8px; background: #0c0704; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+nav.inferior .punto { background: var(--farol); color: var(--sobre-farol); }
+@media (min-width: 900px) { nav.inferior { border-top: 0; border-right: 1px solid var(--linea-fuerte); background: linear-gradient(180deg, #0f0905, #0a0603); } nav.inferior a[aria-current="page"] { background: linear-gradient(90deg, rgba(240, 203, 111, .16), transparent); box-shadow: inset 3px 0 0 var(--oro-claro); } nav.inferior a[aria-current="page"]::before, nav.inferior a[aria-current="page"]::after { display: none; } nav.inferior .marca, nav.inferior .quien { color: var(--tinta); } nav.inferior .quien span, nav.inferior .marca span { color: var(--suave); } nav.inferior .quien { border-top-color: var(--linea-fuerte); } }
+/* Botones: brasa */
+.btn { background: linear-gradient(180deg, #f59040, #dd6a20); color: var(--sobre-farol); font-weight: 800; border: 0; border-radius: var(--r-m); box-shadow: inset 0 1px 0 rgba(255, 235, 200, .5), 0 0 0 1px #a8480f, 0 6px 18px -8px rgba(238, 125, 46, .7); letter-spacing: .01em; }
+.btn:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 235, 200, .3), 0 0 0 1px #a8480f; }
+.btn.sec { background: transparent; color: var(--oro-claro); box-shadow: inset 0 0 0 1.5px var(--oro); } .btn.fantasma { background: transparent; color: var(--oro-claro); box-shadow: none; } .btn.peligro { background: transparent; color: var(--error); box-shadow: inset 0 0 0 1.5px var(--error); }
+/* Superficies: tablillas planas con filete de latón, sin sombras de plantilla */
+.tarjeta, .lista, .cuerpo-entrada, .cal, .recibo-flotante { background: linear-gradient(180deg, var(--superficie-2), var(--superficie)); border: 1px solid var(--linea-fuerte); border-radius: var(--r-l); box-shadow: inset 0 1px 0 rgba(255, 230, 170, .06); }
+.tarjeta.destacada { border-color: var(--oro); box-shadow: inset 0 0 0 3px var(--superficie), inset 0 0 0 4px var(--linea-fuerte); }
+.etiqueta { border-radius: 4px; }
+.entrada, input, select, textarea { background: #170e08; border-color: var(--linea-fuerte); color: var(--tinta); }
+.chip, .pildora { background: transparent; border-color: var(--linea-fuerte); color: var(--tinta); } .chip[aria-pressed="true"], .chip.activo { background: var(--oro-claro); color: var(--sobre-noche); border-color: var(--oro-claro); }
+/* Encabezados de sección: tejado + filete, alineados a la izquierda */
+.divisor { display: flex; align-items: center; gap: var(--e3); margin: var(--e5) 0 var(--e3); } .divisor::before { display: none; } .divisor::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--oro), transparent); position: static; }
+.divisor h2 { display: flex; align-items: center; gap: 9px; font-size: var(--t-l); color: var(--oro-claro); } .divisor h2::before { content: ""; width: 14px; height: 10px; background: var(--oro-claro); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* Héroe nocturno: todos los cielos son de montaña, con letra clara */
+.escena { color: var(--tinta); background-color: #0d1a14; }
+.escena[data-cielo="alba"] { background-image: linear-gradient(180deg, #2b1d33 0%, #7a3e3b 55%, #e3955a 100%); }
+.escena[data-cielo="dia"] { background-image: linear-gradient(180deg, #123a43 0%, #3f7a78 58%, #d9b77a 100%); }
+.escena[data-cielo="tarde"] { background-image: radial-gradient(circle at 80% 78%, rgba(255, 170, 70, .5), transparent 46%), linear-gradient(180deg, #2c1a28 0%, #8c3f2c 56%, #f0a24e 100%); }
+.escena .fecha, .escena .estado-linea { opacity: 1; color: #f4dfae; } .escena .voz { color: #fff2d2; } .escena h1 { color: #fff6df; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+.escena .sello { background: #f6ecd1; }
+/* La aldea: una cabaña por alpina; ventana encendida = hay huéspedes */
+.aldea { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e3); align-items: end; }
+.aldea .alp { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; color: inherit; text-decoration: none; padding: var(--e2) 2px; border-radius: var(--r-m); } .aldea .alp:hover { background: rgba(240, 203, 111, .06); }
+.aldea b { font: 700 var(--t-m) Alegreya, serif; margin-top: 4px; } .aldea span { font-size: var(--t-xs); color: var(--suave); line-height: 1.2; overflow-wrap: anywhere; }
+.casita { width: min(88px, 100%); height: auto; overflow: visible; } .casita .tejado { fill: #2a190d; stroke: var(--linea-fuerte); stroke-width: 2.5; stroke-linejoin: round; } .casita .vent { fill: #1a0f08; stroke: var(--linea-fuerte); stroke-width: 2; } .casita .cruz { stroke: var(--linea-fuerte); stroke-width: 1.5; fill: none; } .casita .suelo { stroke: #3b2917; stroke-width: 3; } .casita .humo { display: none; }
+.alp.casa .tejado, .alp.llega .tejado, .alp.sale .tejado { stroke: var(--oro); } .alp.casa .vent { fill: #ffc65a; filter: drop-shadow(0 0 7px rgba(255, 182, 70, .85)); animation: brilla 4s ease-in-out infinite; } .alp.casa .cruz, .alp.llega .cruz, .alp.sale .cruz { stroke: #6b3b0a; }
+.alp.llega .vent { fill: #f08a3c; filter: drop-shadow(0 0 6px rgba(240, 138, 60, .7)); } .alp.sale .vent { fill: #8a5b2a; } .alp.casa .humo, .alp.llega .humo { display: block; fill: rgba(245, 234, 207, .35); }
+.alp.casa span, .alp.llega span { color: #ffd98a; } .alp.casa .humo circle { animation: humo 3.2s ease-in infinite; } @keyframes humo { from { transform: translateY(4px); opacity: .6; } to { transform: translateY(-8px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .alp.casa .humo circle, .alp.casa .vent { animation: none; } }
+/* Recibo: papel crema sobre madera */
+.recibo { --tinta: #2c1706; --suave: #67502f; --linea: #d9caa3; --linea-fuerte: #b9a577; --error: #a3301f; --ok: #3f6b2c; color: #2c1706; background-color: #fbf3de; box-shadow: 0 18px 30px -18px #000; border-color: #d9c8a0; } .recibo .btn.peligro { color: #a3301f; box-shadow: none; }
+.recibo::after { background: linear-gradient(135deg, #fbf3de 5px, transparent 0) 0 0 / 14px 10px, linear-gradient(225deg, #fbf3de 5px, transparent 0) 0 0 / 14px 10px; }
+.mini-cabana path:first-child { fill: #2a190d; stroke: var(--oro); stroke-width: 3; } .mini-cabana path:nth-child(2) { fill: #ffc65a; }
+.pagina { padding-top: var(--e5); }
+.barra-accion { background: #0f0a06; border-top: 1px solid var(--linea-fuerte); box-shadow: none; }
+.ubic { background: linear-gradient(180deg, var(--superficie-2), var(--superficie)); border-color: var(--linea-fuerte); } .ubic.ocupada { background: var(--farol-velo); border-color: var(--farol); } .ubic.lista { background: var(--ok-velo); border-color: var(--ok); }
+.toast { background: #f5eacf; color: #1d0d03; }
+.aldea .alp { border: 0 !important; background: none !important; box-shadow: none !important; min-height: 0 !important; width: auto; height: auto; } .aldea .alp::before, .aldea .alp::after { display: none !important; } .aldea .alp:hover { background: rgba(240, 203, 111, .06) !important; }
+.aldea { max-width: 780px; margin-inline: auto; }
+.tarjeta, .ubic, .lista, .cuerpo-entrada, .cal { border-radius: 3px 16px 3px 16px; } .tarjeta-enlace, .fila-enlace { border-radius: 3px 16px 3px 16px; } .btn { border-radius: 3px 12px 3px 12px; } .recibo { border-radius: 3px 3px 0 0; }
+nav.inferior a { padding-top: 14px; }
+.ubic { gap: var(--e1); } .ubic b { font-size: 1.5rem; }
+.cuerpo-entrada { margin-inline: var(--e3); }
+.linea-recibo .btn.peligro { background: none; box-shadow: none; padding: 4px 6px; min-height: 0; font-size: var(--t-xs); text-decoration: underline; color: #8a3a22; border: 0; }
+.lista { overflow: hidden; }

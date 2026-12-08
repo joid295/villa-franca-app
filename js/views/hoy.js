@@ -1,5 +1,5 @@
 /* Hoy — Dashboard: el cielo marca la hora; debajo, solo lo que pide una acción y un resumen del día. */
-import { h, llenar, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje } from '../ui.js';
+import { h, llenar, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
 
@@ -18,7 +18,7 @@ export default async function hoy(ctx) {
         if (b) return ['', 'Bloqueada']; if (!r) return ['', 'Libre hoy'];
         if (r.estado === 'En casa') return [ecFecha(r.salida) === hoyF ? 'sale' : 'casa', ecFecha(r.salida) === hoyF ? 'Sale hoy · ' + r.cliente : 'En casa · ' + r.cliente];
         return ecFecha(r.llegada) === hoyF ? ['llega', 'Llega hoy · ' + r.cliente] : ['casa', 'Ocupada · ' + r.cliente]; };
-      llenar(ocup, h('div', { class: 'divisor' }, h('h2', null, 'Alpinas hoy')), h('div', { class: 'ocupacion' }, d.alpinas.map((a) => { const [k, t] = est(a); return h('a', { class: 'alp ' + k, href: '#/reservas' }, h('b', null, a.nombre), h('span', null, t)); })));
+      llenar(ocup, h('div', { class: 'divisor' }, h('h2', null, 'La aldea esta noche')), h('div', { class: 'aldea' }, d.alpinas.map((a) => { const [k, tx] = est(a); const c = cabana(); return h('a', { class: 'alp ' + k, href: '#/reservas' }, c, h('b', null, a.nombre), h('span', null, tx)); })));
     } catch (e) { /* sin permiso o sin red: no se muestra */ }
   }
 

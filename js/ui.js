@@ -117,3 +117,6 @@ export async function conBoton(btn, fn) {
   btn.setAttribute('aria-busy', 'true');
   try { return await fn(); } finally { btn.removeAttribute('aria-busy'); }
 }
+
+const CASITA = '<svg class="casita" viewBox="0 0 100 84" aria-hidden="true"><path class="tejado" d="M50 4 96 76H4Z"/><path class="vent" d="M50 34 69 72H31Z"/><path class="cruz" d="M50 40v32M41 58h18"/><path class="suelo" d="M0 78h100"/><g class="humo"><circle cx="76" cy="14" r="3"/><circle cx="82" cy="6" r="2.2"/></g></svg>';
+export function cabana() { const t = document.createElement('template'); t.innerHTML = CASITA; return t.content.firstChild; }
