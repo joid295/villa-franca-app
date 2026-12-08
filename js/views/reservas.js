@@ -1,5 +1,5 @@
 /* Reservas — Calendar: una fila por alpina, un día por columna. Toca una reserva para verla o una celda libre para reservar. */
-import { h, llenar, dinero, vacio, hoja, toast, pedirTexto, conBoton, cargando } from '../ui.js';
+import { h, llenar, dinero, vacio, hoja, toast, pedirTexto, conBoton, cargando, exito, confirmar } from '../ui.js';
 import { rpc } from '../api.js';
 
 const CW = 56, DIAS = 14, EC = 5 * 3600e3;
@@ -20,7 +20,9 @@ export default async function reservas(ctx) {
     const d = await rpc('reservas_rango', { p_desde: inicio, p_hasta: suma(inicio, DIAS - 1) });
     pintar(d);
   }
+  let ultimo = null;
   function pintar(d) {
+    ultimo = d;
     const prev = zona.querySelector('.cal'), sl = prev ? prev.scrollLeft : 0;
     titulo.textContent = corto(inicio) + ' – ' + corto(suma(inicio, DIAS - 1));
     const dias = Array.from({ length: DIAS }, (_, i) => suma(inicio, i));
@@ -50,18 +52,45 @@ export default async function reservas(ctx) {
     const falta = Math.max(0, Number(r.anticipoRequerido) - Number(r.pagado));
     hoja({ titulo: r.cliente, cuerpo: (cerrar) => [
       h('p', null, h('span', { class: 'etiqueta ' + (r.estado === 'Confirmada' ? 'ok' : r.estado === 'En casa' ? 'ok' : 'farol') }, r.estado)),
-      h('div', { class: 'lista', style: 'margin-top:12px' },
+      h('div', { class: 'lista datos', style: 'margin-top:12px' },
         fila('Llegada', corto(ecFecha(r.llegada)) + ' · ' + hora(r.llegada)), fila('Salida', corto(ecFecha(r.salida)) + ' · ' + hora(r.salida) + ' (' + r.noches + (r.noches === 1 ? ' noche)' : ' noches)')),
-        ...r.alpinas.map((a) => fila(a.nombre, a.paquete + ' · ' + a.adultos + ' ad.' + (a.ninos ? ', ' + a.ninos + ' niños' : '') + (a.bebes ? ', ' + a.bebes + ' bebés' : ''))),
-        fila('Total', dinero(r.total)), fila('Pagado', dinero(r.pagado)), fila('Anticipo requerido', dinero(r.anticipoRequerido))),
+        ...r.alpinas.map((a) => fila(a.nombre, a.paquete + ' · ' + a.adultos + ' ad.' + (a.ninos ? ', ' + a.ninos + ' niños' : '') + (a.bebes ? ', ' + a.bebes + ' bebés' : ''), true)),
+        fila('Total', dinero(r.total)), fila('Pagado', dinero(r.pagado)), fila('Anticipo requerido', dinero(r.anticipoRequerido), true)),
       r.notas ? h('p', { class: 'm', style: 'margin-top:12px' }, r.notas) : null,
       r.telefono ? h('a', { class: 'btn sec bloque', style: 'margin-top:12px', href: 'https://wa.me/593' + r.telefono.replace(/\D/g, '').replace(/^0/, ''), target: '_blank', rel: 'noopener' }, 'Escribir por WhatsApp') : null],
       pie: (cerrar) => [
-        falta > 0 ? h('button', { class: 'btn bloque', type: 'button', onClick: () => { cerrar(); cobrarAnticipo(r, falta); } }, 'Cobrar anticipo ' + dinero(falta)) : null,
+        r.estado === 'Pendiente de anticipo' || r.estado === 'Confirmada' ? h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { const x = await rpc('checkin_reserva', { p: { reserva: r.id } }); cerrar(); ctx.refrescarResumen(); cargar(); entradaHecha(r, x); } catch (er) { toast(er.message, 'error'); } }) }, 'Hacer check-in') : null,
+        falta > 0 && r.estado !== 'En casa' ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); cobrarAnticipo(r, falta); } }, 'Cobrar anticipo ' + dinero(falta)) : null,
+        r.estado === 'En casa' ? h('div', { class: 'estadia-caja', 'data-reserva': r.id }, cargando(1)) : null,
         r.estado !== 'En casa' ? h('button', { class: 'btn peligro bloque', type: 'button', onClick: async () => { const m = await pedirTexto({ titulo: 'Cancelar reserva de ' + r.cliente, etiqueta: 'Motivo', rapidas: ['El cliente canceló', 'No pagó el anticipo'], ok: 'Cancelar reserva' }); if (!m) return; try { await rpc('cambiar_estado_reserva', { p_id: r.id, p_estado: 'Cancelada', p_motivo: m }); cerrar(); toast('Reserva cancelada', 'ok'); cargar(); } catch (e) { toast(e.message, 'error'); } } }, 'Cancelar reserva') : null] });
-    function fila(a, b) { return h('div', { class: 'fila', style: 'min-height:48px' }, h('div', { class: 'cuerpo' }, h('div', { class: 's' }, a), h('div', { class: 't' }, b))); }
+    if (r.estado === 'En casa') estadiaEnHoja(r);
+    function fila(a, b, ancha) { return h('div', { class: 'fila' + (ancha ? ' ancha' : ''), style: 'min-height:48px' }, h('div', { class: 'cuerpo' }, h('div', { class: 's' }, a), h('div', { class: 't' }, b))); }
   }
   const hora = (t) => new Date(new Date(t).getTime() - EC).toISOString().slice(11, 16);
+
+  async function estadiaEnHoja(r) {
+    await Promise.resolve(); const caja = document.querySelector('.estadia-caja[data-reserva="' + r.id + '"]'); if (!caja) return;
+    try {
+      const e = await rpc('estadia_de_reserva', { p_reserva: r.id }); if (!e) { caja.replaceChildren(); return; }
+      const dueda = e.cuentas.reduce((t, c) => t + Math.max(0, Number(c.saldo)), 0), dlg = caja.closest('dialog');
+      caja.replaceChildren(
+        h('div', { class: 'lista', style: 'margin-bottom:12px' }, e.cuentas.map((c) => h('a', { class: 'fila fila-enlace', href: '#/cuenta/' + c.id, onClick: () => dlg && dlg.close() }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, c.nombre), h('div', { class: 's' }, 'Consumo y hospedaje ' + dinero(c.total))), h('span', { class: 'etiqueta ' + (Number(c.saldo) > 0.005 ? 'farol' : 'ok') }, Number(c.saldo) > 0.005 ? 'Falta ' + dinero(c.saldo) : 'Al día')))),
+        h('p', { class: 'm', style: 'margin-bottom:12px' }, 'Código de estadía: ', h('b', null, e.codigo || '—'), ' · entró ' + e.checkIn.slice(0, 16).replace('T', ' ')),
+        h('button', { class: dueda > 0.005 ? 'btn sec bloque' : 'btn bloque', type: 'button', onClick: (ev) => conBoton(ev.currentTarget, () => salida(e, dlg)) }, 'Hacer check-out'));
+    } catch (er) { caja.replaceChildren(h('p', { class: 'err' }, er.message)); }
+  }
+  async function salida(e, dlg, confirmaComandas) {
+    try { await rpc('checkout_estadia', { p: { estadia: e.estadia, confirmaComandas: !!confirmaComandas } }); if (dlg) dlg.close(); exito('Check-out hecho · la alpina pasa a limpieza'); ctx.refrescarResumen(); cargar(); }
+    catch (er) {
+      if (er.codigo === 'COMANDAS_ABIERTAS') { if (await confirmar({ titulo: 'Hay pedidos sin entregar', texto: er.message.replace(/^COMANDAS_ABIERTAS: ?/, ''), ok: 'Salir de todos modos' })) return salida(e, dlg, true); return; }
+      toast(er.message.replace(/^SALDO_PENDIENTE: ?/, ''), 'error'); }
+  }
+  function entradaHecha(r, x) {
+    const msg = encodeURIComponent('Hola ' + r.cliente.split(' ')[0] + ', bienvenido a Villa Franca del Castillo. Tu código de estadía es ' + x.codigo + '. Con él puedes pedir desde tu alpina.');
+    hoja({ titulo: 'Check-in hecho', cuerpo: [h('p', null, r.cliente + ' ya está en casa.'), h('div', { class: 'cifra', style: 'text-align:center;margin:16px 0' }, h('span', { class: 'm' }, 'Código de estadía'), h('b', { style: 'display:block;font-size:var(--t-2xl);letter-spacing:.2em' }, x.codigo)),
+      r.telefono ? h('a', { class: 'btn sec bloque', href: 'https://wa.me/593' + r.telefono.replace(/\D/g, '').replace(/^0/, '') + '?text=' + msg, target: '_blank', rel: 'noopener' }, 'Enviar código por WhatsApp') : null],
+      pie: (c) => h('button', { class: 'btn bloque', type: 'button', onClick: () => c() }, 'Listo') });
+  }
 
   function cobrarAnticipo(r, falta) {
     let metodo = 'Efectivo', monto = String(falta), ref = ''; const cuerpo = h('div'), err = h('p', { class: 'err', role: 'alert' });
@@ -85,6 +114,7 @@ export default async function reservas(ctx) {
     h('button', { class: 'chip', type: 'button', onClick: () => { inicio = suma(hoy, -1); cargar(); } }, 'Hoy'),
     h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana siguiente', onClick: () => { inicio = suma(inicio, 7); cargar(); } }, 'Semana ›'), titulo);
   raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Nueva reserva')), nav, zona);
-  await cargar(); ctx.cada(30000, () => cargar(true).catch(() => {}));
+  await cargar(); try { const ab = sessionStorage.getItem('vf_abrir'); if (ab) { sessionStorage.removeItem('vf_abrir'); const rr = ultimo && ultimo.reservas.find((x) => x.id === ab); if (rr) detalle(rr); } } catch (e) { /* ignorar */ }
+  ctx.cada(30000, () => cargar(true).catch(() => {}));
   return raiz;
 }

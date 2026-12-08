@@ -1,5 +1,5 @@
 /* Hoy — Dashboard: el cielo marca la hora; debajo, solo lo que pide una acción y un resumen del día. */
-import { h, llenar, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana } from '../ui.js';
+import { h, llenar, toast, conBoton, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
 
@@ -14,10 +14,11 @@ export default async function hoy(ctx) {
   async function cargarOcupacion() {
     try {
       const hoyF = ecFecha(Date.now()), d = await rpc('reservas_rango', { p_desde: hoyF, p_hasta: hoyF });
-      const est = (a) => { const r = d.reservas.find((x) => x.alpinas && x.alpinas.some((y) => y.id === a.id)); const b = d.bloqueos.some((x) => x.alpina === a.id);
-        if (b) return ['', 'Bloqueada']; if (!r) return ['', 'Libre hoy'];
-        if (r.estado === 'En casa') return [ecFecha(r.salida) === hoyF ? 'sale' : 'casa', ecFecha(r.salida) === hoyF ? 'Sale hoy · ' + r.cliente : 'En casa · ' + r.cliente];
-        return ecFecha(r.llegada) === hoyF ? ['llega', 'Llega hoy · ' + r.cliente] : ['casa', 'Ocupada · ' + r.cliente]; };
+      const est = (a) => { const vivas = ['Pendiente de anticipo', 'Confirmada', 'En casa']; const r = d.reservas.find((x) => vivas.includes(x.estado) && x.alpinas && x.alpinas.some((y) => y.id === a.id)); const b = d.bloqueos.some((x) => x.alpina === a.id);
+        const nom = (r && r.cliente || '').split(' ').slice(0, 2).join(' ');
+        if (b) return ['', 'Bloqueada']; if (((ctx.resumen() || {}).limpieza || []).some((l) => l.id === a.id)) return ['limpia', 'Por limpiar']; if (!r) return ['', 'Libre hoy'];
+        if (r.estado === 'En casa') return [ecFecha(r.salida) === hoyF ? 'sale' : 'casa', ecFecha(r.salida) === hoyF ? 'Sale hoy · ' + nom : 'En casa · ' + nom];
+        return ecFecha(r.llegada) === hoyF ? ['llega', 'Llega hoy · ' + nom] : ['', 'Reservada · ' + nom]; };
       llenar(ocup, h('div', { class: 'divisor' }, h('h2', null, 'La aldea esta noche')), h('div', { class: 'aldea' }, d.alpinas.map((a) => { const [k, tx] = est(a); const c = cabana(); return h('a', { class: 'alp ' + k, href: '#/reservas' }, c, h('b', null, a.nombre), h('span', null, tx)); })));
     } catch (e) { /* sin permiso o sin red: no se muestra */ }
   }
@@ -37,9 +38,14 @@ export default async function hoy(ctx) {
     if (r.cobradoHoy) { const e = Number(r.cobradoHoy.efectivo), tr = Number(r.cobradoHoy.transferencia);
       sec.push(h('div', { class: 'tarjeta destacada' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, 'Cobrado hoy'), h('b', { class: 'grande', style: 'font-size:var(--t-xl)' }, dinero(e + tr))),
         h('div', { class: 'cifras', style: 'grid-template-columns:1fr 1fr' }, h('div', { class: 'cifra' }, h('b', { style: 'font-size:1.2rem' }, dinero(e)), h('span', null, 'Efectivo')), h('div', { class: 'cifra' }, h('b', { style: 'font-size:1.2rem' }, dinero(tr)), h('span', null, 'Transferencia'))))); }
-    if (r.llegadasHoy) { const l = r.llegadasHoy;
-      sec.push(h('div', { class: 'tarjeta' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, 'Llegadas de hoy'), h('span', { class: 'm' }, (r.salidasHoy || 0) + (r.salidasHoy === 1 ? ' salida' : ' salidas'))),
-        l.length ? h('div', { style: 'margin-top:8px' }, l.map((x) => h('div', { class: 'fila', style: 'padding-left:0;padding-right:0' }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, x.nombre), h('div', { class: 's' }, x.alpinas || 'Sin alpina')), h('b', null, x.hora)))) : h('p', { class: 'm', style: 'margin-top:6px' }, 'Nadie llega hoy.'))); }
+    if (r.llegadasHoy) {
+      const ir = (x) => () => { try { sessionStorage.setItem('vf_abrir', x.id); } catch (e) { /* ignorar */ } };
+      const filaR = (x, accion) => h('a', { class: 'fila fila-enlace', href: '#/reservas', onClick: ir(x) }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, x.nombre), h('div', { class: 's' }, (x.alpinas || 'Sin alpina') + ' · ' + x.hora)), h('span', { class: 'etiqueta ' + (accion === 'Check-in' ? 'farol' : accion === 'Check-out' ? 'farol' : 'ok') }, accion));
+      const lleg = r.llegadasHoy, sal = r.salidasLista || [], lim = r.limpieza || [];
+      sec.push(h('div', { class: 'tarjeta movimiento' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, 'Movimiento de hoy'), h('span', { class: 'm' }, lleg.length + (lleg.length === 1 ? ' llegada' : ' llegadas') + ' · ' + (r.salidasHoy || 0) + (r.salidasHoy === 1 ? ' salida' : ' salidas'))),
+        lleg.length || sal.length || lim.length ? h('div', { class: 'lista plana' }, lleg.map((x) => filaR(x, x.estado === 'En casa' ? 'En casa' : 'Check-in')), sal.map((x) => filaR(x, 'Check-out')),
+          lim.map((a) => h('div', { class: 'fila' }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, a.nombre), h('div', { class: 's' }, 'Por limpiar')), h('button', { class: 'btn chico sec', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { await rpc('alpina_estado', { p: { alpina: a.id, estado: 'Disponible' } }); toast(a.nombre + ' lista para recibir huéspedes', 'ok'); await ctx.refrescarResumen(); } catch (er) { toast(er.message, 'error'); } }) }, 'Ya está lista'))))
+          : h('p', { class: 'm', style: 'margin-top:6px' }, 'Sin llegadas ni salidas hoy.'))); }
     llenar(cuerpo, sec);
   }
   const alResumen = (e) => pintar(e.detail);

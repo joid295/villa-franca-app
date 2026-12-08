@@ -546,3 +546,6 @@ nav.inferior a[aria-current="page"]::before { animation: tejado 360ms var(--suav
 /* Sello de pagado: golpe seco */
 .sello-pagado { animation: sella 420ms var(--suave-sal) both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .escena > .paisaje { transform: none; } }
+.estadia-caja { display: block; } .lista.plana { margin-top: var(--e3); border: 0; background: none; box-shadow: none; border-radius: 0; } .lista.plana .fila { padding-left: 0; padding-right: 0; }
+.lista.datos { display: grid; grid-template-columns: 1fr 1fr; } .lista.datos .fila { border-top: 1px solid var(--linea); min-height: 0 !important; padding: var(--e3) var(--e4); } .lista.datos .fila.ancha { grid-column: 1 / -1; } .lista.datos .fila:nth-child(-n+2) { border-top: 0; } .lista.datos .fila:nth-child(odd):not(.ancha) { border-right: 1px solid var(--linea); }
+.alp.limpia .tejado { stroke: var(--aviso); stroke-dasharray: 6 5; } .alp.limpia span { color: var(--aviso); }
