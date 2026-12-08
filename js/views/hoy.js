@@ -1,5 +1,5 @@
 /* Hoy — Dashboard: el cielo marca la hora; debajo, solo lo que pide una acción y un resumen del día. */
-import { h, llenar, toast, conBoton, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana } from '../ui.js';
+import { h, llenar, toast, conBoton, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana, mapaVilla } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
 
@@ -8,7 +8,7 @@ export default async function hoy(ctx) {
   const frase_estado = h('p', { class: 'estado-linea' }), cuerpo = h('div', { class: 'hoy-grid' });
   const ocup = h('div');
   const raiz = h('div', null,
-    h('header', { class: 'escena', 'data-cielo': fase() }, paisaje(), h('div', { class: 'dentro' }, h('div', { class: 'texto' }, h('h1', null, saludoHora() + ', ' + nombre), h('p', { class: 'fecha' }, fechaLarga()), h('p', { class: 'voz' }, frase()), frase_estado), h('div', { class: 'sello' }, h('img', { src: 'img/emblema.png', alt: 'Villa Franca del Castillo' })))),
+    h('header', { class: 'saludo' }, h('div', { class: 'fecha' }, fechaLarga()), h('h1', null, saludoHora() + ', ', h('em', null, nombre)), frase_estado),
     h('main', { class: 'pagina ancha sube' }, ctx.puede('vender') ? h('a', { class: 'btn bloque', href: '#/pedido' }, 'Tomar un pedido') : null, ocup, cuerpo));
   if (ctx.puede('hospedaje')) cargarOcupacion();
   async function cargarOcupacion() {
@@ -19,7 +19,7 @@ export default async function hoy(ctx) {
         if (b) return ['', 'Bloqueada']; if (((ctx.resumen() || {}).limpieza || []).some((l) => l.id === a.id)) return ['limpia', 'Por limpiar']; if (!r) return ['', 'Libre hoy'];
         if (r.estado === 'En casa') return [ecFecha(r.salida) === hoyF ? 'sale' : 'casa', ecFecha(r.salida) === hoyF ? 'Sale hoy · ' + nom : 'En casa · ' + nom];
         return ecFecha(r.llegada) === hoyF ? ['llega', 'Llega hoy · ' + nom] : ['', 'Reservada · ' + nom]; };
-      llenar(ocup, h('div', { class: 'divisor' }, h('h2', null, 'La aldea esta noche')), h('div', { class: 'aldea' }, d.alpinas.map((a) => { const [k, tx] = est(a); const c = cabana(); return h('a', { class: 'alp ' + k, href: '#/reservas' }, c, h('b', null, a.nombre), h('span', null, tx)); })));
+      llenar(ocup, h('div', { class: 'divisor' }, h('h2', null, 'La villa ahora')), h('div', { class: 'mapa' }, mapaVilla(), d.alpinas.map((a) => { const [k, tx] = est(a); const c = cabana(); return h('a', { class: 'alp ' + k, href: '#/reservas' }, c, h('b', null, a.nombre), h('span', null, tx)); })));
     } catch (e) { /* sin permiso o sin red: no se muestra */ }
   }
 
