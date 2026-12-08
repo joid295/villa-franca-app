@@ -999,3 +999,9 @@ nav.inferior a[aria-current="page"] { color: var(--acento) !important; backgroun
 .cab-acc .btn { white-space: nowrap; }
 .pagina > .cab:has(.cab-acc) { flex-wrap: nowrap; } .cab-acc { flex: none; } .cab-acc .btn.fantasma { padding: 0 8px; } .cab-acc .btn { padding-inline: 12px; }
 .mb-fila { flex-wrap: nowrap; } .mb-den { grid-template-columns: auto 2.5ch auto; flex: none; border: 0; padding: 0; } .mb-resumen { margin: 0; padding-top: 10px; font-size: 1.05rem; } .mb-total { font-weight: 800; }
+.segmentos.dos { grid-template-columns: repeat(2, 1fr); }
+.pase-caja { display: flex; flex-direction: column; gap: var(--blq); } .pase-fila { display: flex; align-items: center; gap: 12px; } .pase-fila .cuerpo { flex: 1; display: flex; flex-direction: column; gap: 2px; } .pase-fila b { font-size: 1.1rem; } .pase-sub { font-size: .82rem; color: var(--suave); }
+.pase-den .ct-mas { width: 52px; height: 52px; font-size: 1.5rem; } .pase-den .ct-n { font: 400 1.7rem var(--serif); min-width: 2ch; text-align: center; }
+.pase-resumen { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px solid var(--linea); } .pase-total { font: 400 2.2rem var(--serif); font-variant-numeric: lining-nums; }
+.pase-caja .campo { margin-top: 0; }
+.err a { color: inherit; font-weight: 700; text-decoration: underline; }

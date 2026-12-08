@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.7 · 8 dic · Minibar';
+const VERSION = '2.8 · 8 dic · Pasadía y cambio de alpina';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -29,6 +29,7 @@ const AREAS = [
   { id: 'servicio', texto: 'Servicio', icono: 'servicio', ver: () => vender() || sirveCocina(), tabs: [
     { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
     { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: vender, raiz: /^\/cuentas$/, dentro: /^\/cuenta\//, aviso: (r) => r && r.comandas && r.comandas.listas },
+    { ruta: '/pasadia', texto: 'Pasadía', icono: 'servicio', ver: vender, raiz: /^\/pasadia$/ },
     { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, raiz: /^\/cocina$/, aviso: (r) => r && r.comandas && r.comandas.pendientes }] },
   { id: 'hospedaje', texto: 'Hospedaje', icono: 'hospedaje', ver: alojar, tabs: [
     { ruta: '/reservas', texto: 'Calendario', icono: 'reservas', ver: alojar, raiz: /^\/reservas$/, dentro: /^\/reservas\/nueva/ },
@@ -62,6 +63,7 @@ const RUTAS = [
   [/^\/reservas$/, './views/reservas.js', () => puede('hospedaje')],
   [/^\/cuentas$/, './views/cuentas.js', () => puede('vender')],
   [/^\/cuenta\/(.+)$/, './views/cuenta.js', () => puede('vender')],
+  [/^\/pasadia$/, './views/pasadia.js', () => puede('vender')],
   [/^\/cocina$/, './views/cocina.js', sirveCocina],
   [/^\/encasa$/, './views/encasa.js', alojar],
   [/^\/alpina\/(.+)$/, './views/alpina.js', alojar],

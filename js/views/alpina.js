@@ -1,5 +1,5 @@
 /* Ficha de alpina — la cabaña grande con su aura: estado, quién está, qué viene y las acciones que corresponden. */
-import { h, llenar, dinero, cargando, toast, conBoton, confirmar, pedirTexto, exito, vacio } from '../ui.js';
+import { h, llenar, dinero, cargando, toast, conBoton, confirmar, pedirTexto, exito, vacio, hoja } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
 import { seccionHuespedes } from './huespedes.js';
@@ -29,9 +29,17 @@ export default async function alpina(ctx, id) {
       try { await rpc('checkout_estadia', { p: { estadia: e.estadia, confirmaComandas: !!confirma } }); exito('Check-out hecho · pasa a limpieza'); ctx.refrescarResumen(); await cargar(true); }
       catch (er) { if (er.codigo === 'COMANDAS_ABIERTAS') { if (await confirmar({ titulo: 'Hay pedidos sin entregar', texto: er.message, ok: 'Salir de todos modos' })) return salida(true); return; } toast(er.message, 'error'); }
     }
+    function cambiar() {
+      const libres = lista.filter((x) => x.estado === 'Disponible' && x.id !== a.id), err = h('p', { class: 'err', role: 'alert' }); let elegida = libres[0] && libres[0].id;
+      if (!libres.length) { toast('No hay otra alpina disponible ahora.', 'error'); return; }
+      const sel = h('select', { class: 'entrada', id: 'ca-s' }, libres.map((x) => h('option', { value: x.id }, x.nombre + ' · ' + x.tipo + ' · hasta ' + x.capacidad)));
+      hoja({ titulo: 'Cambiar de alpina', cuerpo: [h('p', { class: 'm' }, 'Pasa a ' + e.cliente + ' de ' + a.nombre + ' a otra alpina disponible. No se cobra diferencia: la cuenta y el pedido se mantienen. ' + a.nombre + ' queda por limpiar.'), h('div', { class: 'campo' }, h('label', { for: 'ca-s' }, 'Nueva alpina'), sel, err)],
+        pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: (ev) => conBoton(ev.currentTarget, async () => { try { await rpc('estadia_cambiar_alpina', { p: { estadia: e.estadia, desde: a.id, hacia: sel.value } }); c(); ctx.refrescarResumen(); ctx.ir('/alpina/' + sel.value); } catch (x) { err.textContent = x.message; } }) }, 'Cambiar de alpina'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cancelar')] });
+    }
     const acciones = [];
     if (e) {
       (e.cuentas || []).slice(0, 1).forEach((c) => { acciones.push(h('a', { class: 'btn', href: '#/pedido/' + encodeURIComponent(c.nombre) }, 'Tomar pedido')); acciones.push(h('a', { class: 'btn sec', href: '#/cuenta/' + c.id }, 'Ver cuenta')); });
+      acciones.push(h('button', { class: 'btn sec', type: 'button', onClick: () => cambiar() }, 'Cambiar de alpina'));
       acciones.push(h('button', { class: 'btn sec', type: 'button', onClick: (ev) => conBoton(ev.currentTarget, () => salida()) }, 'Check-out'));
     } else if (k === 'limpia') acciones.push(h('button', { class: 'btn', type: 'button', onClick: (ev) => conBoton(ev.currentTarget, () => poner('Disponible')) }, 'Ya está lista'));
     else if (k === 'mant') acciones.push(h('button', { class: 'btn', type: 'button', onClick: (ev) => conBoton(ev.currentTarget, () => poner('Disponible')) }, 'Volver a disponible'));
