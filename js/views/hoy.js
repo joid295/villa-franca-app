@@ -1,5 +1,5 @@
 /* Hoy — Dashboard: el cielo marca la hora; debajo, solo lo que pide una acción y un resumen del día. */
-import { h, llenar, dinero, saludoHora, fechaLarga, vacio, fase, frase } from '../ui.js';
+import { h, llenar, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
 
@@ -8,7 +8,7 @@ export default async function hoy(ctx) {
   const frase_estado = h('p', { class: 'estado-linea' }), cuerpo = h('div', { class: 'hoy-grid' });
   const ocup = h('div');
   const raiz = h('div', null,
-    h('header', { class: 'escena', 'data-cielo': fase() }, h('div', { class: 'dentro' }, h('div', { class: 'texto' }, h('h1', null, saludoHora() + ', ' + nombre), h('p', { class: 'fecha' }, fechaLarga()), h('p', { class: 'voz' }, frase()), frase_estado), h('div', { class: 'sello' }, h('img', { src: 'img/emblema.png', alt: 'Villa Franca del Castillo' })))),
+    h('header', { class: 'escena', 'data-cielo': fase() }, paisaje(), h('div', { class: 'dentro' }, h('div', { class: 'texto' }, h('h1', null, saludoHora() + ', ' + nombre), h('p', { class: 'fecha' }, fechaLarga()), h('p', { class: 'voz' }, frase()), frase_estado), h('div', { class: 'sello' }, h('img', { src: 'img/emblema.png', alt: 'Villa Franca del Castillo' })))),
     h('main', { class: 'pagina ancha sube' }, ctx.puede('vender') ? h('a', { class: 'btn bloque', href: '#/pedido' }, 'Tomar un pedido') : null, ocup, cuerpo));
   if (ctx.puede('hospedaje')) cargarOcupacion();
   async function cargarOcupacion() {

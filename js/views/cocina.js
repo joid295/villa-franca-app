@@ -18,8 +18,8 @@ export default async function cocina(ctx) {
     const sig = k.Estado === 'Pendiente' ? ['En preparación', 'Empezar'] : k.Estado === 'En preparación' ? ['Listo', 'Marcar listo'] : ['Entregado', 'Entregado'];
     const entrega = k.Estado === 'Listo';
     const mostrar = entrega ? ctx.puede('vender') : puedeTocar(k);
-    return h('article', { class: 'pedido ' + (k.Estado === 'Listo' ? '' : k.nivel) },
-      h('header', null, h('b', null, k.Ubicacion || 'Sin lugar'), h('span', { class: 'xs' }, k.Destino + ' · ' + k.minutos + ' min'), k.Prioridad === 'Urgente' ? h('span', { class: 'etiqueta farol' }, 'URGENTE') : null),
+    return h('article', { class: 'pedido ' + (k.Estado === 'Listo' ? '' : k.nivel), 'data-destino': k.Destino },
+      h('header', null, h('b', null, k.Ubicacion || 'Sin lugar'), h('span', { class: 'xs' }, k.Destino), h('span', { class: 'tiempo' }, k.minutos + ' min'), k.Prioridad === 'Urgente' ? h('span', { class: 'etiqueta farol' }, 'URGENTE') : null),
       h('ul', null, k.items.map((i) => h('li', null, h('b', null, i.cantidad + '×'), ' ' + i.descripcion))),
       k.Notas ? h('p', { class: 'nota' }, k.Notas) : null,
       mostrar ? h('div', { class: 'acciones' },

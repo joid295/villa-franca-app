@@ -74,7 +74,7 @@ async function pantallaPedido(ctx, ubic) {
       : l ? h('div', { class: 'paso' }, h('button', { type: 'button', 'aria-label': 'Quitar uno', onClick: () => agregarSimple(m, -1) }, '−'), h('output', null, l.cantidad), h('button', { type: 'button', 'aria-label': 'Agregar uno', onClick: () => agregarSimple(m, 1) }, '+'))
       : h('button', { class: 'btn chico', type: 'button', 'aria-label': 'Agregar ' + nombre(m), onClick: () => agregarSimple(m, 1) }, 'Agregar');
     const cantidadOpc = carrito.filter((x) => x.producto === m.id && (x.opciones.length || x.nota)).reduce((s, x) => s + x.cantidad, 0);
-    return h('div', { class: 'producto' + (m.agotado ? ' agotado' : '') }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, nombre(m)), h('div', { class: 's' }, m.descripcion ? m.descripcion + ' · ' : '', cantidadOpc ? h('b', null, cantidadOpc + ' en el pedido · ') : null, dinero(m.precio))), control);
+    return h('div', { class: 'producto' + (m.agotado ? ' agotado' : '') }, h('span', { class: 'mono c' + (1 + (m.categoria.length % 4)), 'aria-hidden': 'true' }, m.producto[0].toUpperCase()), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, nombre(m)), h('div', { class: 's' }, m.descripcion ? m.descripcion + ' · ' : '', cantidadOpc ? h('b', null, cantidadOpc + ' en el pedido · ') : null, dinero(m.precio))), control);
   }
   function pintarLista() {
     const q = texto.trim().toLowerCase();

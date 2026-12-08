@@ -1,5 +1,5 @@
 /* Entrar — Form (auth): tarjeta centrada, sin menú. Dos pasos: quién eres → tu PIN de 6 dígitos. */
-import { h, llenar, inicial, fase } from '../ui.js';
+import { h, llenar, inicial, fase, paisaje } from '../ui.js';
 import { listaUsuarios, entrar } from '../api.js';
 
 const LARGO = 6;
@@ -9,7 +9,7 @@ export default async function login(ctx) {
   let usuarios = null, elegido = null, pin = '', ocupado = false;
 
   const cabecera = () => [
-    h('div', { class: 'escena centrada', 'data-cielo': fase() }, h('div', { class: 'dentro' }, h('div', { class: 'sello' }, h('img', { src: 'img/emblema.png', alt: '' })), h('h1', null, 'Villa Franca'), h('p', { class: 'voz' }, 'del Castillo')))
+    h('div', { class: 'escena centrada', 'data-cielo': fase() }, paisaje(), h('div', { class: 'dentro' }, h('div', { class: 'sello' }, h('img', { src: 'img/emblema.png', alt: '' })), h('h1', null, 'Villa Franca'), h('p', { class: 'voz' }, 'del Castillo')))
   ];
 
   async function pasoNombre() {

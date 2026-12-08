@@ -29,6 +29,10 @@ const ICONOS = {
   carta: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 8h6M9 12h6',
   llave: 'M14 10a4 4 0 1 0-3.9 4L12 16h2v2h2v2h3v-3l-5-5z'
 };
+const PAISAJE = '<svg class="paisaje" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><g id="p"><path d="M0 0 14 46H4L18 84H6L22 126H-22L-6 84H-18L-4 46H-14Z" /><rect x="-3" y="124" width="6" height="14"/></g></defs><g fill="#16301c"> <use href="#p" transform="translate(30 90) scale(1.1)"/><use href="#p" transform="translate(92 110) scale(.9)"/><use href="#p" transform="translate(150 96) scale(1.05)"/> <use href="#p" transform="translate(236 118) scale(.8)"/><use href="#p" transform="translate(330 124) scale(.7)"/><use href="#p" transform="translate(400 120) scale(.75)"/> <use href="#p" transform="translate(780 118) scale(.75)"/><use href="#p" transform="translate(850 124) scale(.7)"/><use href="#p" transform="translate(1010 104) scale(.95)"/><use href="#p" transform="translate(1080 88) scale(1.15)"/><use href="#p" transform="translate(1150 108) scale(.9)"/></g><g fill="#0f2214"> <use href="#p" transform="translate(60 120) scale(.95)"/><use href="#p" transform="translate(190 130) scale(.8)"/><use href="#p" transform="translate(1040 120) scale(.9)"/><use href="#p" transform="translate(1120 130) scale(.8)"/></g><g transform="translate(600 62)"> <path d="M0 0 108 150H-108Z" fill="#2b1a0c"/> <path d="M0 22 80 146H-80Z" fill="#3a2410"/> <path class="ventana" d="M0 40 36 100H-36Z" fill="#f2b04a"/><path d="M0 40 36 100H-36Z" fill="#ffd98a" opacity=".55"/> <path d="M-2 40V100M-18 70H18" stroke="#2b1a0c" stroke-width="3"/> <rect x="-126" y="146" width="252" height="8" fill="#1d1208"/> <rect x="-96" y="118" width="14" height="30" fill="#f2b04a"/><rect x="82" y="118" width="14" height="30" fill="#f2b04a"/></g><g class="llama-g" transform="translate(468 150)"><ellipse cx="0" cy="4" rx="34" ry="8" fill="#3a2a1c"/><path class="llama" d="M-16 0c-8-18 0-28 6-40 2 10 8 12 4 26 8-8 12-22 8-34 14 12 20 30 10 48z" fill="#f08a24"/><path class="llama2" d="M-8 0c-4-12 2-18 6-26 2 8 6 8 3 16 5-4 6-12 4-20 8 8 10 18 4 30z" fill="#ffd36a"/><circle cx="-26" cy="3" r="6" fill="#4b4036"/><circle cx="26" cy="3" r="6" fill="#4b4036"/><circle cx="-14" cy="6" r="5" fill="#5a4d41"/><circle cx="14" cy="6" r="5" fill="#5a4d41"/></g><rect x="0" y="152" width="1200" height="70" fill="#0f2214"/></svg>';
+export function paisaje() { const t = document.createElement('template'); t.innerHTML = PAISAJE; return t.content.firstChild; }
+const CABANA = '<svg class="mini-cabana" viewBox="0 0 120 80" aria-hidden="true"><path d="M60 8 100 66H20Z" fill="#3a2410"/><path d="M60 30 80 62H40Z" fill="#f2b04a"/><path d="M10 66h100" stroke="#1c3822" stroke-width="4" stroke-linecap="round"/><path d="M14 66 22 40 30 66M96 66 104 34 112 66" fill="#1c3822"/></svg>';
+export function minicabana() { const t = document.createElement('template'); t.innerHTML = CABANA; return t.content.firstChild; }
 export function icono(nombre) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
@@ -61,7 +65,7 @@ export function toast(texto, tipo) {
 
 export function cargando(n) { const c = h('div', { 'aria-busy': 'true', 'aria-label': 'Cargando' }); for (let i = 0; i < (n || 3); i++) c.append(h('div', { class: 'esq' })); return c; }
 
-export function vacio(titulo, texto, accion) { return h('div', { class: 'vacio' }, h('strong', null, titulo), texto ? h('p', null, texto) : null, accion || null); }
+export function vacio(titulo, texto, accion) { return h('div', { class: 'vacio' }, minicabana(), h('strong', null, titulo), texto ? h('p', null, texto) : null, accion || null); }
 
 export function errorCaja(e, reintentar) {
   return h('div', { class: 'aviso error', role: 'alert' }, h('strong', null, 'No pudimos cargar esto. '), (e && e.message) || 'Inténtalo otra vez.',
