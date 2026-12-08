@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.3 · 8 dic · Más como panel y ritmo de espacios';
+const VERSION = '2.4 · 8 dic · Caja y finanzas';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -23,6 +23,7 @@ const ctx = {
 
 /* Áreas de trabajo: cada una agrupa pantallas afines como pestañas. El menú inferior muestra solo las áreas que el rol puede usar. */
 const vender = () => puede('vender'), alojar = () => puede('hospedaje');
+const cajero = () => puede('turno_caja') || puede('verificar_pagos') || puede('finanzas'), verDinero = () => cajero();
 const AREAS = [
   { id: 'hoy', texto: 'Hoy', icono: 'hoy', ver: () => true, tabs: [{ ruta: '/', texto: 'Hoy', ver: () => true }] },
   { id: 'servicio', texto: 'Servicio', icono: 'servicio', ver: () => vender() || sirveCocina(), tabs: [
@@ -33,9 +34,13 @@ const AREAS = [
     { ruta: '/reservas', texto: 'Calendario', icono: 'reservas', ver: alojar, raiz: /^\/reservas$/, dentro: /^\/reservas\/nueva/ },
     { ruta: '/encasa', texto: 'En casa', icono: 'hospedaje', ver: alojar, raiz: /^\/encasa$/, dentro: /^\/alpina\// },
     { ruta: '/limpieza', texto: 'Limpieza', icono: 'hospedaje', ver: alojar, raiz: /^\/limpieza$/, aviso: (r) => r && r.limpieza && r.limpieza.length }] },
-  { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => puede('verificar_pagos'), tabs: [
-    { ruta: '/dinero', texto: 'Resumen', ver: () => puede('verificar_pagos'), raiz: /^\/dinero$/ },
-    { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar }] },
+  { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => verDinero(), tabs: [
+    { ruta: '/dinero', texto: 'Resumen', ver: verDinero, raiz: /^\/dinero$/ },
+    { ruta: '/caja', texto: 'Caja', ver: cajero, raiz: /^\/caja$/ },
+    { ruta: '/movimientos', texto: 'Movimientos', ver: () => puede('finanzas'), raiz: /^\/movimientos(?:\?.*)?$/ },
+    { ruta: '/porcobrar', texto: 'Por cobrar', ver: () => puede('verificar_pagos'), raiz: /^\/porcobrar$/ },
+    { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar },
+    { ruta: '/pagosfijos', texto: 'Pagos fijos', ver: () => puede('finanzas'), raiz: /^\/pagosfijos$/, aviso: (r) => r && r.fijos && r.fijos.vencidos }] },
   { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/mas$/ }] },
   /* Grupos que cuelgan de "Más": no tienen botón propio en el menú, pero muestran sus pestañas y un camino de vuelta. */
   { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
@@ -61,7 +66,11 @@ const RUTAS = [
   [/^\/encasa$/, './views/encasa.js', alojar],
   [/^\/alpina\/(.+)$/, './views/alpina.js', alojar],
   [/^\/limpieza$/, './views/limpieza.js', alojar],
-  [/^\/dinero$/, './views/dinero.js', () => puede('verificar_pagos')],
+  [/^\/dinero$/, './views/dinero.js', verDinero],
+  [/^\/caja$/, './views/caja.js', cajero],
+  [/^\/movimientos(?:\?.*)?$/, './views/movimientos.js', () => puede('finanzas')],
+  [/^\/porcobrar$/, './views/porcobrar.js', () => puede('verificar_pagos')],
+  [/^\/pagosfijos$/, './views/pagosfijos.js', () => puede('finanzas')],
   [/^\/verificar$/, './views/verificar.js', () => puede('verificar_pagos')],
   [/^\/carta$/, './views/carta.js', esAdmin],
   [/^\/equipo$/, './views/equipo.js', esAdmin],

@@ -53,8 +53,10 @@ export default async function hoy(ctx) {
     const listas = c.listas || 0, pend = c.pendientes || 0, prep = c.enPreparacion || 0;
     if (listas && ctx.puede('vender')) acc.push(h('a', { class: 'accion ok', href: '#/cuentas' }, h('span', { class: 'n' }, listas), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, listas === 1 ? 'Pedido listo para entregar' : 'Pedidos listos para entregar'), h('div', { class: 's' }, 'Llévalos a la mesa'))));
     if ((pend || prep) && (ctx.puede('preparar_cocina') || ctx.puede('preparar_barra'))) acc.push(h('a', { class: 'accion', href: '#/cocina' }, h('span', { class: 'n' }, pend), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, pend === 1 ? 'Pedido por empezar' : 'Pedidos por empezar'), h('div', { class: 's' }, prep + ' en preparación'))));
-    if (r.porVerificar > 0) acc.push(h('a', { class: 'accion alta', href: '#/verificar' }, h('span', { class: 'n' }, r.porVerificar), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, 'Transferencias por verificar'), h('div', { class: 's' }, 'Confirma en el banco que llegó el dinero'))));
-    const nPend = pend + listas + (r.porVerificar || 0);
+    if (r.porVerificar > 0) acc.push(h('a', { class: 'accion alta', href: '#/verificar' }, h('span', { class: 'n' }, r.porVerificar), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, 'Por verificar'), h('div', { class: 's' }, 'Transferencias y cierres de caja'))));
+    if (r.fijos && r.fijos.vencidos > 0) acc.push(h('a', { class: 'accion alta', href: '#/pagosfijos' }, h('span', { class: 'n' }, r.fijos.vencidos), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, r.fijos.vencidos === 1 ? 'Pago fijo vencido' : 'Pagos fijos vencidos'), h('div', { class: 's' }, 'Revisa cuáles faltan por pagar'))));
+    if (r.caja && r.caja.abierta === false && ctx.puede('turno_caja') && (r.cuentas || r.cobradoHoy)) acc.push(h('a', { class: 'accion', href: '#/caja' }, h('span', { class: 'n' }, '·'), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, 'La caja está cerrada'), h('div', { class: 's' }, 'Ábrela para empezar el turno'))));
+    const nPend = pend + listas + (r.porVerificar || 0) + (r.fijos ? Number(r.fijos.vencidos || 0) : 0);
     frase_estado.textContent = acc.length ? (nPend === 1 ? '1 cosa espera tu atención' : nPend + ' cosas esperan tu atención') : 'Todo en orden por ahora';
     const sec = [];
     if (acc.length) sec.push(h('section', null, h('div', { class: 'divisor' }, h('h2', null, 'Requiere acción')), acc));
