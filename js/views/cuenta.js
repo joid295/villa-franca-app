@@ -14,7 +14,7 @@ export default async function cuenta(ctx, [id]) {
     const listas = d.comandas.filter((k) => k.Estado === 'Listo');
     const pagos = d.pagos.filter((p) => p.Estado !== 'Anulado');
     llenar(raiz, 
-      h('header', { class: 'cab' }, h('a', { class: 'icono-btn volver', href: '#/cuentas', 'aria-label': 'Volver a cuentas' }, '←'), h('h1', null, c.Nombre_Cuenta), h('span', { class: 'etiqueta' + (abierta ? ' brasa' : '') }, c.Estado)),
+      h('header', { class: 'cab' }, h('a', { class: 'icono-btn volver', href: '#/cuentas', 'aria-label': 'Volver a cuentas' }, '←'), h('h1', null, c.Nombre_Cuenta), h('span', { class: 'etiqueta' + (abierta ? ' farol' : '') }, c.Estado)),
       listas.map((k) => h('div', { class: 'aviso', style: 'display:flex;align-items:center;gap:12px;margin-bottom:10px' }, h('span', { style: 'flex:1' }, h('b', null, k.Destino + ' listo'), ' — llévalo a la mesa.'),
         h('button', { class: 'btn chico', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { await rpc('comanda_estado', { p: { comanda: k.ID_Comanda, estado: 'Entregado' } }); toast('Entregado', 'ok'); ctx.refrescarResumen(); await cargar(); } catch (x) { toast(x.message, 'error'); } }) }, 'Marcar entregado'))),
       h('section', { class: 'seccion' }, h('h2', null, 'Consumo'),
@@ -57,7 +57,7 @@ export default async function cuenta(ctx, [id]) {
       try { await rpc('cuenta_cerrar_admin', { p: { cuenta: id, motivo: m } }); toast('Cuenta cerrada', 'ok'); ctx.refrescarResumen(); await cargar(); } catch (x) { toast(x.message, 'error'); }
     }
     function cobrar() {
-      let metodo = 'Efectivo', recibido = '', ref = '';
+      let metodo = 'Efectivo', recibido = '', ref = '', partes = 1;
       const saldo = Number(c.Saldo), cuerpo = h('div'), err = h('p', { class: 'err', role: 'alert' });
       const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
       const pintarC = () => {
@@ -65,8 +65,12 @@ export default async function cuenta(ctx, [id]) {
         llenar(cuerpo, 
           h('div', { class: 'seg', role: 'group', 'aria-label': 'Forma de pago' }, ['Efectivo', 'Transferencia'].map((m) => h('button', { type: 'button', 'aria-pressed': String(metodo === m), onClick: () => { metodo = m; pintarC(); } }, m))),
           h('div', { class: 'total-grande' }, h('span', null, 'A cobrar'), h('b', null, dinero(saldo))),
-          metodo === 'Efectivo' ? h('div', { class: 'campo' }, h('label', { for: 'rc' }, 'Recibido ($)'), h('input', { class: 'entrada', id: 'rc', inputmode: 'decimal', value: recibido, onInput: (e) => { recibido = e.target.value; const cb = document.getElementById('cb'); if (cb) cb.textContent = num(recibido) > saldo ? 'Cambio: ' + dinero(num(recibido) - saldo) : ''; } }), h('p', { class: 'm', id: 'cb' }, cambio > 0 ? 'Cambio: ' + dinero(cambio) : ''))
+          metodo === 'Efectivo' ? h('div', { class: 'campo' }, h('label', { for: 'rc' }, 'Recibido ($)'), h('input', { class: 'entrada', id: 'rc', inputmode: 'decimal', value: recibido, onInput: (e) => { recibido = e.target.value; const cb = document.getElementById('cb'); if (cb) cb.textContent = num(recibido) > saldo ? 'Cambio: ' + dinero(num(recibido) - saldo) : ''; } }),
+            h('div', { class: 'rapidos' }, [['Exacto', saldo], ...[5, 10, 20, 50].filter((v) => v >= saldo).slice(0, 3).map((v) => [dinero(v), v])].map(([t, v]) => h('button', { class: 'chip', type: 'button', onClick: () => { recibido = String(v); pintarC(); } }, t))),
+            h('p', { class: 'm', id: 'cb', style: 'font-weight:700' }, cambio > 0 ? 'Cambio: ' + dinero(cambio) : ''))
             : h('div', { class: 'campo' }, h('label', { for: 'rf' }, 'Número de comprobante'), h('input', { class: 'entrada', id: 'rf', autocomplete: 'off', value: ref, onInput: (e) => { ref = e.target.value.trim(); } }), h('p', { class: 'm' }, 'Un gerente confirmará que el dinero llegó.')),
+          h('div', { class: 'dividir' }, h('span', null, h('b', null, 'Dividir entre'), h('div', { class: 'xs' }, partes > 1 ? dinero(saldo / partes) + ' por persona' : 'Solo para calcular')),
+            h('div', { class: 'paso' }, h('button', { type: 'button', 'aria-label': 'Menos personas', onClick: () => { partes = Math.max(1, partes - 1); pintarC(); } }, '−'), h('output', null, partes), h('button', { type: 'button', 'aria-label': 'Más personas', onClick: () => { partes = Math.min(20, partes + 1); pintarC(); } }, '+'))),
           err);
       };
       pintarC();

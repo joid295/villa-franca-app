@@ -64,9 +64,10 @@ function cerrarSesion(aviso) { salir(); estado.perfil = null; estado.resumen = n
 
 async function alRuta() {
   estado.limpiar.forEach((f) => { try { f(); } catch (e) { /* ignorar */ } }); estado.limpiar = [];
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   const ruta = rutaActual(); estado.ruta = ruta;
   document.body.classList.toggle('oscuro', ruta === '/cocina' && !!estado.perfil);
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', ruta === '/cocina' ? '#0f1a14' : '#1f4a3a');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', ruta === '/cocina' ? '#060d16' : '#101c2b');
 
   if (!estado.perfil) {
     const s = sesionGuardada();

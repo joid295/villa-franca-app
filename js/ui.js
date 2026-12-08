@@ -35,6 +35,7 @@ export function icono(nombre) {
   return s;
 }
 
+export function fase() { const hr = new Date().getHours(); return hr < 5 ? 'noche' : hr < 8 ? 'alba' : hr < 17 ? 'dia' : hr < 19 ? 'tarde' : 'noche'; }
 export const dinero = (n) => '$' + (Number(n) || 0).toFixed(2);
 export const entero = (n) => String(Math.round(Number(n) || 0));
 export function saludoHora() { const hr = new Date().getHours(); return hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches'; }

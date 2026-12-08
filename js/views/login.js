@@ -1,5 +1,5 @@
 /* Entrar — Form (auth): tarjeta centrada, sin menú. Dos pasos: quién eres → tu PIN de 6 dígitos. */
-import { h, llenar, inicial } from '../ui.js';
+import { h, llenar, inicial, fase } from '../ui.js';
 import { listaUsuarios, entrar } from '../api.js';
 
 const LARGO = 6;
@@ -9,18 +9,16 @@ export default async function login(ctx) {
   let usuarios = null, elegido = null, pin = '', ocupado = false;
 
   const cabecera = () => [
-    h('img', { class: 'logo', src: 'icon.svg', alt: '' }),
-    h('h1', null, 'Villa Franca'), h('p', { class: 'sub' }, 'del Castillo')
+    h('div', { class: 'cielo', 'data-cielo': fase() }, h('img', { class: 'logo', src: 'icon.svg', alt: '', width: '72', height: '72', style: 'border-radius:18px' }), h('h1', null, 'Villa Franca'), h('p', { class: 'sub' }, 'del Castillo'))
   ];
 
   async function pasoNombre() {
-    raiz.replaceChildren(...cabecera(), h('p', { class: 'm', style: 'margin-top:24px' }, 'Cargando…'));
+    raiz.replaceChildren(...cabecera(), h('div', { class: 'cuerpo-entrada' }, h('p', { class: 'm' }, 'Cargando…')));
     try { usuarios = usuarios || await listaUsuarios(); }
-    catch (e) { raiz.replaceChildren(...cabecera(), h('div', { class: 'aviso error', role: 'alert', style: 'margin-top:24px;text-align:left' }, e.message), h('button', { class: 'btn bloque', style: 'margin-top:12px', type: 'button', onClick: pasoNombre }, 'Reintentar')); return; }
-    llenar(raiz, ...cabecera(),
-      ctx.aviso ? h('div', { class: 'aviso', role: 'status', style: 'margin-top:20px;text-align:left' }, ctx.aviso) : null,
-      h('p', { class: 'm', style: 'margin-top:24px' }, '¿Quién eres?'),
-      h('div', { class: 'nombres' }, usuarios.map((u) => h('button', { type: 'button', onClick: () => { elegido = u; pin = ''; pasoPin(); } }, h('span', { class: 'av' }, inicial(u.nombre)), u.nombre))));
+    catch (e) { raiz.replaceChildren(...cabecera(), h('div', { class: 'cuerpo-entrada' }, h('div', { class: 'aviso error', role: 'alert', style: 'text-align:left' }, e.message), h('button', { class: 'btn bloque', style: 'margin-top:12px', type: 'button', onClick: pasoNombre }, 'Reintentar'))); return; }
+    llenar(raiz, ...cabecera(), h('div', { class: 'cuerpo-entrada' },
+      ctx.aviso ? h('div', { class: 'aviso', role: 'status', style: 'text-align:left;margin-bottom:12px' }, ctx.aviso) : null,
+      h('div', { class: 'tarjeta' }, h('h2', null, '¿Quién eres?'), h('div', { class: 'nombres', style: 'margin-top:12px' }, usuarios.map((u) => h('button', { type: 'button', onClick: () => { elegido = u; pin = ''; pasoPin(); } }, h('span', { class: 'av' }, inicial(u.nombre)), u.nombre))))));
   }
 
   function pasoPin() {
@@ -41,7 +39,7 @@ export default async function login(ctx) {
     teclas.push(h('button', { type: 'button', class: 'menor', 'aria-label': 'Borrar', onClick: borrar }, 'Borrar'));
     function teclado(ev) { if (!document.body.contains(raiz)) return document.removeEventListener('keydown', teclado); if (/^\d$/.test(ev.key)) digito(ev.key); else if (ev.key === 'Backspace') borrar(); }
     document.addEventListener('keydown', teclado);
-    raiz.replaceChildren(...cabecera(), h('p', { class: 'm', style: 'margin-top:24px' }, 'Hola, ' + elegido.nombre.split(' ')[0]), h('h2', null, 'Escribe tu PIN'), puntos, msg, h('div', { class: 'teclado' }, teclas));
+    raiz.replaceChildren(...cabecera(), h('div', { class: 'cuerpo-entrada' }, h('div', { class: 'tarjeta' }, h('h2', null, 'Hola, ' + elegido.nombre.split(' ')[0]), h('p', { class: 'm' }, 'Escribe tu PIN de 6 números'), puntos, msg, h('div', { class: 'teclado' }, teclas))));
     pintar();
   }
   await pasoNombre();

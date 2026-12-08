@@ -10,17 +10,19 @@ export default async function pedido(ctx, [ubic]) { return ubic ? pantallaPedido
 
 async function pantallaLugares(ctx) {
   const raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, '¿Dónde es el pedido?')));
-  const [lugares, abiertas] = await Promise.all([rpc('ubicaciones'), rpc('cuenta_listar', { p: { estado: 'Abierta' } })]);
+  const [lugares, abiertas, cmd] = await Promise.all([rpc('ubicaciones'), rpc('cuenta_listar', { p: { estado: 'Abierta' } }), rpc('comandas_listar', { p: {} }).catch(() => [])]);
   const porNombre = {}; abiertas.forEach((c) => { porNombre[c.Nombre_Cuenta.toLowerCase()] = c; });
+  const listaEn = new Set(cmd.filter((k) => k.Estado === 'Listo').map((k) => k.ID_Cuenta));
   const grupo = (tipo, titulo) => {
     const l = lugares.filter((x) => x.tipo === tipo); if (!l.length) return null;
     return h('section', { class: 'seccion' }, h('h2', null, titulo), h('div', { class: 'ubicaciones' }, l.map((x) => {
       const c = porNombre[x.nombre.toLowerCase()];
-      return h('a', { class: 'ubic' + (c ? ' ocupada' : ''), href: '#/pedido/' + encodeURIComponent(x.nombre) }, h('b', null, x.nombre),
-        c ? h('span', { class: 'etiqueta brasa' }, 'Abierta · ' + dinero(c.Total)) : h('span', { class: 'xs' }, x.zona || 'Libre'));
+      const lista = c && listaEn.has(c.ID_Cuenta);
+      return h('a', { class: 'ubic' + (lista ? ' lista' : c ? ' ocupada' : ''), href: '#/pedido/' + encodeURIComponent(x.nombre) }, h('b', null, x.nombre),
+        lista ? h('span', { class: 'etiqueta ok' }, 'Pedido listo') : c ? h('span', { class: 'etiqueta farol' }, 'Abierta · ' + dinero(c.Total)) : h('span', { class: 'xs' }, x.zona || 'Libre'));
     })));
   };
-  raiz.append(h('p', { class: 'm' }, 'Si el lugar ya tiene cuenta abierta, el pedido se suma a ella.'), grupo('Mesa', 'Mesas'), grupo('Alpina', 'Alpinas'));
+  raiz.append(h('div', { class: 'leyenda' }, h('span', null, h('i'), 'Libre'), h('span', { class: 'o' }, h('i'), 'Con cuenta'), h('span', { class: 'l' }, h('i'), 'Pedido listo')), grupo('Mesa', 'Mesas'), grupo('Alpina', 'Alpinas'));
   return raiz;
 }
 
@@ -34,7 +36,10 @@ async function pantallaPedido(ctx, ubic) {
   const totalCarrito = () => carrito.reduce((s, l) => s + l.precio * l.cantidad, 0);
   const cuantos = () => carrito.reduce((s, l) => s + l.cantidad, 0);
 
-  const cats = ['Todo', ...Array.from(new Set(items.map((m) => m.categoria)))];
+  let frec = {}; try { frec = JSON.parse(localStorage.getItem('vf2_frecuentes') || '{}'); } catch (e) { /* vacío */ }
+  const topFrec = Object.keys(frec).sort((a, b) => frec[b] - frec[a]).filter((id) => items.some((m) => m.id === id && !m.agotado)).slice(0, 8);
+  const cats = [...(topFrec.length ? ['Frecuentes'] : []), 'Todo', ...Array.from(new Set(items.map((m) => m.categoria)))];
+  if (topFrec.length) cat = 'Frecuentes';
   const lista = h('div'), chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Categorías' }), barra = h('div', { class: 'barra-accion' });
   const buscador = h('input', { class: 'entrada', type: 'search', placeholder: 'Buscar plato o bebida', 'aria-label': 'Buscar plato o bebida', autocomplete: 'off', onInput: (e) => { texto = e.target.value; pintarLista(); } });
 
@@ -73,7 +78,7 @@ async function pantallaPedido(ctx, ubic) {
   }
   function pintarLista() {
     const q = texto.trim().toLowerCase();
-    const vis = items.filter((m) => (cat === 'Todo' || m.categoria === cat) && (!q || (nombre(m) + ' ' + m.categoria).toLowerCase().includes(q)));
+    const vis = items.filter((m) => (cat === 'Todo' || (cat === 'Frecuentes' ? topFrec.includes(m.id) : m.categoria === cat)) && (!q || (nombre(m) + ' ' + m.categoria).toLowerCase().includes(q)));
     if (!vis.length) { lista.replaceChildren(vacio('No encontramos eso', q ? 'Prueba con otra palabra o mira todas las categorías.' : 'Esta categoría no tiene productos.')); return; }
     const por = {}; vis.forEach((m) => { (por[m.categoria] = por[m.categoria] || []).push(m); });
     lista.replaceChildren(h('div', { class: 'lista' }, Object.keys(por).map((c) => [cat === 'Todo' ? h('div', { class: 'cat-titulo' }, c) : null, por[c].map(fila)])));
@@ -100,7 +105,7 @@ async function pantallaPedido(ctx, ubic) {
       try {
         const cta = await rpc('cuenta_de_ubicacion', { p_nombre: ubic });
         const r = await rpc('item_agregar', { p: { cuenta: cta.ID_Cuenta, ubicacion: ubic, prioridad: urgente ? 'Urgente' : 'Normal', notaComanda: nota, items: carrito.map((l) => ({ producto: l.producto, cantidad: l.cantidad, opciones: l.opciones, nota: l.nota })) } });
-        carrito = []; guardar(); if (cerrar) cerrar(); toast('Pedido enviado a ' + (r.comandas.length > 1 ? 'cocina y barra' : 'preparación'), 'ok'); ctx.refrescarResumen(); ctx.ir('/cuenta/' + cta.ID_Cuenta);
+        carrito.forEach((l) => { frec[l.producto] = (frec[l.producto] || 0) + l.cantidad; }); try { localStorage.setItem('vf2_frecuentes', JSON.stringify(frec)); } catch (e) { /* ignorar */ } carrito = []; guardar(); if (cerrar) cerrar(); toast('Pedido enviado a ' + (r.comandas.length > 1 ? 'cocina y barra' : 'preparación'), 'ok'); ctx.refrescarResumen(); ctx.ir('/cuenta/' + cta.ID_Cuenta);
       } catch (e) {
         if (e.codigo === 'AGOTADO' || e.codigo === 'SIN_STOCK') { try { items = await menu(true); } catch (x) { /* ignorar */ } pintarLista(); }
         toast(e.message, 'error');
