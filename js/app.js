@@ -31,7 +31,7 @@ const AREAS = [
     { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, raiz: /^\/cocina$/, aviso: (r) => r && r.comandas && r.comandas.pendientes }] },
   { id: 'hospedaje', texto: 'Hospedaje', icono: 'hospedaje', ver: alojar, tabs: [
     { ruta: '/reservas', texto: 'Calendario', icono: 'reservas', ver: alojar, raiz: /^\/reservas$/, dentro: /^\/reservas\/nueva/ },
-    { ruta: '/encasa', texto: 'En casa', icono: 'hospedaje', ver: alojar, raiz: /^\/encasa$/ },
+    { ruta: '/encasa', texto: 'En casa', icono: 'hospedaje', ver: alojar, raiz: /^\/encasa$/, dentro: /^\/alpina\// },
     { ruta: '/limpieza', texto: 'Limpieza', icono: 'hospedaje', ver: alojar, raiz: /^\/limpieza$/, aviso: (r) => r && r.limpieza && r.limpieza.length }] },
   { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => puede('verificar_pagos'), tabs: [
     { ruta: '/dinero', texto: 'Resumen', ver: () => puede('verificar_pagos'), raiz: /^\/dinero$/ },
@@ -51,6 +51,7 @@ const RUTAS = [
   [/^\/cuenta\/(.+)$/, './views/cuenta.js', () => puede('vender')],
   [/^\/cocina$/, './views/cocina.js', sirveCocina],
   [/^\/encasa$/, './views/encasa.js', alojar],
+  [/^\/alpina\/(.+)$/, './views/alpina.js', alojar],
   [/^\/limpieza$/, './views/limpieza.js', alojar],
   [/^\/dinero$/, './views/dinero.js', () => puede('verificar_pagos')],
   [/^\/verificar$/, './views/verificar.js', () => puede('verificar_pagos')],
@@ -71,7 +72,7 @@ function pintarMenu(ruta) {
   })), h('div', { class: 'quien' }, h('b', null, estado.perfil ? estado.perfil.nombre : ''), h('span', null, estado.perfil ? estado.perfil.roles.join(', ') : '')));
   document.body.append(nav);
   /* Pedido siempre a mano: botón flotante fuera de Hoy, Pedido, Cocina, Más y la cuenta abierta */
-  if (vender() && !/^\/(pedido|cocina|mas|carta|cuenta\/|reservas\/nueva)/.test(ruta) && ruta !== '/') document.body.append(h('a', { class: 'fab', href: '#/pedido', 'aria-label': 'Tomar un pedido' }, icono('pedido'), h('span', null, 'Pedido')));
+  if (vender() && !/^\/(pedido|cocina|mas|carta|cuenta\/|reservas\/nueva|alpina\/)/.test(ruta) && ruta !== '/') document.body.append(h('a', { class: 'fab', href: '#/pedido', 'aria-label': 'Tomar un pedido' }, icono('pedido'), h('span', null, 'Pedido')));
 }
 
 function pintarPestanas(pagina, ruta) {

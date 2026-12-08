@@ -28,7 +28,7 @@ export default async function hoy(ctx) {
         if (b) return ['', 'Bloqueada']; if (((ctx.resumen() || {}).limpieza || []).some((l) => l.id === a.id)) return ['limpia', 'Por limpiar']; if (!r) return ['', 'Libre hoy'];
         if (r.estado === 'En casa') return [ecFecha(r.salida) === hoyF ? 'sale' : 'casa', ecFecha(r.salida) === hoyF ? 'Sale hoy · ' + nom : 'En casa · ' + nom];
         return ecFecha(r.llegada) === hoyF ? ['llega', 'Llega hoy · ' + nom] : ['', 'Reservada · ' + nom]; };
-      llenar(ocup, h('section', { class: 'villa' }, h('div', { class: 'cab-v' }, h('h2', null, 'Las alpinas'), h('span', null, 'esta noche')), h('div', { class: 'cabanas' }, d.alpinas.map((a) => { const [k, tx] = est(a); return h('a', { class: 'alp ' + k, href: '#/reservas' }, cabana(), h('b', null, a.nombre), h('span', null, tx)); }))));
+      llenar(ocup, h('section', { class: 'villa' }, h('div', { class: 'cab-v' }, h('h2', null, 'Las alpinas'), h('span', null, 'esta noche')), h('div', { class: 'cabanas' }, d.alpinas.map((a) => { const [k, tx] = est(a); return h('a', { class: 'alp ' + k, href: '#/alpina/' + a.id }, cabana(), h('b', null, a.nombre), h('span', null, tx)); }))));
       pintarSemana(d);
     } catch (e) { /* sin permiso o sin red: no se muestra */ }
   }

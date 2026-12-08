@@ -745,3 +745,26 @@ nav.inferior a::before, nav.inferior a::after, nav.inferior li::before { display
 @media (min-width: 900px) { .heroe, .atajos, .cab-hoy { margin-left: 0; margin-right: auto; } }
 .lista .fila, .lista .fila-enlace, .lista > a, .lista > div { border-radius: 0 !important; border: 0 !important; border-bottom: 1.5px solid var(--linea) !important; background: transparent !important; box-shadow: none !important; margin: 0 !important; } .lista > *:last-child { border-bottom: 0 !important; }
 .tarjeta.destacada .cifras { gap: 10px; } .tarjeta.destacada .cifra { padding: 12px 8px; }
+
+/* Ficha de alpina: cabaña grande con aura (según el estado) */
+.ficha { padding-top: 8px; } .volver { display: inline-block; color: var(--suave); font-weight: 700; text-decoration: none; padding: 10px 4px; }
+.cielo-alpina { --luz: #5aa070; position: relative; border-radius: 32px; overflow: hidden; text-align: center; padding: 10px 16px 26px; background: radial-gradient(120% 80% at 50% 0%, #1d3a2a, #0f1f17 70%); border: 1.5px solid var(--linea); }
+.cielo-alpina.casa { --luz: #ffa02e; background: radial-gradient(120% 80% at 50% 0%, #3a2a14, #1a1209 70%); border-color: #6e4516; } .cielo-alpina.limpia { --luz: #7fd8ff; } .cielo-alpina.mant { --luz: #ff6a5a; background: radial-gradient(120% 80% at 50% 0%, #3a1a14, #1a0d09 70%); }
+.cielo-alpina .aura { width: min(100%, 360px); height: auto; display: block; margin: 0 auto; }
+.aura .anillo { fill: none; stroke: var(--luz); stroke-opacity: .28; stroke-width: 1.5; stroke-dasharray: 3 7; transform-origin: 160px 170px; animation: gira 60s linear infinite; } .aura .a2 { animation-direction: reverse; animation-duration: 45s; stroke-opacity: .4; } .aura .a3 { animation-duration: 30s; stroke-opacity: .55; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.aura .techo { fill: #1f3d2b; stroke: var(--luz); stroke-width: 4; stroke-linejoin: round; } .aura .vano { fill: var(--luz); fill-opacity: .9; filter: drop-shadow(0 0 14px var(--luz)); } .aura .cruz { stroke: #10241a; stroke-width: 4; } .aura .viga { fill: none; stroke: #ffffff; stroke-opacity: .12; stroke-width: 2; } .aura .sombra { stroke: #000; stroke-opacity: .45; stroke-width: 6; stroke-linecap: round; }
+.cielo-alpina.libre .vano { fill-opacity: .25; filter: none; } .cielo-alpina.mant .techo { stroke-dasharray: 10 6; }
+.aura .chispa { fill: var(--luz); animation: chispa 4s ease-in-out infinite; } .aura .c2 { animation-delay: 1.2s; } .aura .c3 { animation-delay: 2.4s; } @keyframes chispa { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.cielo-alpina .rotulo { margin-top: -14px; position: relative; } .cielo-alpina h1 { font-size: 2.3rem; } .cielo-alpina .estado { display: inline-block; margin: 8px 0 4px; padding: 6px 16px; border-radius: 99px; font-weight: 800; background: rgba(255, 255, 255, .1); color: var(--tinta); border: 1.5px solid var(--luz); } .cielo-alpina p { color: var(--suave); margin: 4px 0 0; font-weight: 600; }
+.ficha-cols { display: grid; gap: 14px; margin-top: 14px; } .ficha .col { display: grid; gap: 12px; align-content: start; }
+.datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; } .dato { background: var(--superficie-2); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; } .dato b { font: 400 1.2rem var(--serif); } .dato span { color: var(--suave); font-size: .78rem; font-weight: 700; }
+.acciones-ficha .btn { width: 100%; text-align: center; } .nota { color: var(--oro-claro); font-weight: 700; margin: 0; }
+@media (min-width: 900px) { .ficha-cols { grid-template-columns: 1.4fr 1fr; align-items: start; } .cielo-alpina { padding-bottom: 34px; } }
+@media (prefers-reduced-motion: reduce) { .aura .anillo, .aura .chispa { animation: none; } .aura .chispa { opacity: .6; } }
+.aura .pinos path { fill: #0c1c13; stroke: var(--luz); stroke-opacity: .25; stroke-width: 1.5; stroke-linejoin: round; } .aura .tabla { stroke: var(--luz); stroke-opacity: .22; stroke-width: 2; fill: none; } .aura .terraza { fill: #3a2312; stroke: var(--luz); stroke-opacity: .5; stroke-width: 2; } .aura .baranda { stroke: var(--luz); stroke-opacity: .45; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.aura .halo { fill: #ff8a2a; opacity: .3; animation: brasa 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } .aura .llama { fill: #ff9d2e; stroke: #3a2312; stroke-width: 2; stroke-linejoin: round; }
+.ficha > div { display: grid; gap: 14px; }
+@media (max-width: 899px) { .ficha-cols .acciones-ficha { order: -1; } .cielo-alpina .aura { width: min(100%, 300px); } }
+@media (min-width: 900px) { .ficha > div { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .ficha-cols { grid-template-columns: 1fr !important; margin-top: 0 !important; } .ficha-cols .acciones-ficha { order: -1; } .cielo-alpina { padding-bottom: 28px; } }
+@media (min-width: 900px) { .cab-hoy, .heroe, .atajos { margin-left: 16px !important; margin-right: 0 !important; width: calc(100% - 32px) !important; max-width: 1100px; } .cab-hoy { padding-left: 0; padding-right: 0; } .heroe { padding: 28px 32px 24px; } .heroe .monto { font-size: 4rem; } }
