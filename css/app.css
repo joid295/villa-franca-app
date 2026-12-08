@@ -567,3 +567,50 @@ nav.inferior a[aria-current="page"]::before { animation: tejado 360ms var(--suav
 .pestanas + * { margin-top: 0; }
 .split > .pestanas, .pagina > .pestanas { grid-column: 1 / -1; } .accion .cuerpo > * { display: block; }
 @media (min-width: 900px) { .pestanas { justify-self: start; width: max-content; max-width: 100%; } }
+
+/* ===== 16. Sistema visual rico: tipografía romana de la marca, veta de madera, marco doble de latón, luz de fogata, íconos propios ===== */
+:root {
+  --romana: Cinzel, "Trajan Pro", Georgia, serif;
+  --veta: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.006 .42' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .62  0 0 0 0 .40  0 0 0 0 .18  0 0 0 .20 0'/></filter><rect width='320' height='320' filter='url(%23g)'/></svg>");
+  --pino: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.5 7 9h3.2L6 15.5h4.4L7 21.5h10l-3.4-6h4.4L13.8 9H17z' fill='%23f0cb6f'/></svg>");
+}
+/* Luz: la fogata ilumina la esquina inferior y el latón la superior; viñeta oscura alrededor */
+body { background-image: radial-gradient(900px 520px at 8% 108%, rgba(238, 125, 46, .20), transparent 62%), radial-gradient(700px 420px at 96% -6%, rgba(240, 203, 111, .11), transparent 60%), radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, .45)), repeating-linear-gradient(90deg, transparent 0 139px, rgba(240, 203, 111, .03) 139px 140px), var(--veta), linear-gradient(180deg, #1b100a, #120b06 45%); background-attachment: fixed; }
+body.oscuro { background-image: none; }
+/* Tipografía: títulos romanos como el rótulo "VILLA FRANCA"; cifras romanas; interfaz humanista */
+h1, h2, .grande, .total-grande b, .cifra b, .cifra-m, .cab-tarjeta b.grande, .recibo-total b, .exito p { font-family: var(--romana); }
+h1 { font-weight: 700; font-size: clamp(1.5rem, 5.6vw, 2.15rem); letter-spacing: .05em; line-height: 1.12; } h2 { font-weight: 600; letter-spacing: .035em; }
+.grande { font-weight: 700; letter-spacing: .02em; } .grande, .cab-tarjeta b.grande, .total-grande b { color: var(--oro-claro); text-shadow: 0 0 22px rgba(240, 203, 111, .25); }
+.escena h1 { font-size: clamp(1.7rem, 6.6vw, 2.7rem); letter-spacing: .06em; text-shadow: 0 2px 22px rgba(0, 0, 0, .5); } .escena .voz { font: italic 500 var(--t-l)/1.3 Alegreya, serif; }
+/* Tarjetas: veta de madera + marco doble de latón (como los bordes de los flyers) */
+.tarjeta, .lista, .cuerpo-entrada, .cal, .ubic { background: var(--veta), linear-gradient(180deg, #2f1f14, #211510); background-blend-mode: normal; border: 1px solid #70521f; box-shadow: inset 0 1px 0 rgba(255, 224, 160, .10), 0 14px 30px -18px rgba(0, 0, 0, .8); }
+.tarjeta { position: relative; } .tarjeta::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(201, 160, 74, .26); border-radius: 2px 12px 2px 12px; pointer-events: none; }
+.tarjeta.destacada { border-color: #c9a04a; background: var(--veta), radial-gradient(120% 140% at 0% 0%, rgba(240, 203, 111, .16), transparent 55%), linear-gradient(180deg, #38261a, #231712); box-shadow: inset 0 1px 0 rgba(255, 224, 160, .2), 0 0 40px -12px rgba(240, 203, 111, .35); } .tarjeta.destacada::after { border-color: rgba(240, 203, 111, .5); }
+.ubic.ocupada { background: var(--veta), radial-gradient(100% 120% at 0% 100%, rgba(238, 125, 46, .30), transparent 60%), linear-gradient(180deg, #3e2412, #2a180d); border-color: #c5601c; }
+.ubic.lista { background: var(--veta), linear-gradient(180deg, #223420, #18261a); border-color: #5b8f4e; }
+.ubic { border-radius: 3px 16px 3px 16px; } .ubic b { font-family: var(--romana); font-weight: 600; letter-spacing: .04em; font-size: 1.2rem; }
+/* Encabezados de sección con pino de latón y filete */
+.divisor h2 { font-size: 1.05rem; color: var(--oro-claro); letter-spacing: .08em; } .divisor h2::before { width: 17px; height: 19px; background: var(--pino) center / contain no-repeat; clip-path: none; filter: drop-shadow(0 0 8px rgba(240, 203, 111, .35)); }
+/* Menú: madera con filete de latón y íconos propios */
+nav.inferior { background: var(--veta), linear-gradient(180deg, #1c110a, #0c0704); border-top: 1px solid #70521f; box-shadow: 0 -12px 30px -10px rgba(0, 0, 0, .7); }
+nav.inferior a { font-family: var(--romana); font-weight: 600; letter-spacing: .04em; font-size: .72rem; } nav.inferior a[aria-current="page"] svg.i { filter: drop-shadow(0 0 7px rgba(240, 203, 111, .6)); } nav.inferior svg.i { stroke-width: 1.6; width: 1.5em; height: 1.5em; }
+@media (min-width: 900px) { nav.inferior { background: var(--veta), linear-gradient(180deg, #1c110a, #0a0603); border-right: 1px solid #70521f; } nav.inferior a { font-size: 1rem; } nav.inferior .marca b { font: 700 1.15rem var(--romana); letter-spacing: .06em; } }
+/* Botones: latón repujado y brasa */
+.btn { font-family: var(--sans); letter-spacing: .02em; } .btn.sec, .btn.fantasma { border: 1.5px solid transparent; background: linear-gradient(#241710, #241710) padding-box, linear-gradient(180deg, #f3d27c, #8a6420) border-box; box-shadow: inset 0 1px 0 rgba(255, 224, 160, .12); color: var(--oro-claro); } .btn.fantasma { background: none; border-color: transparent; box-shadow: none; } .btn.peligro { background: none; border: 1.5px solid #c4624c; color: var(--error); box-shadow: none; }
+.pestanas { background: var(--veta), linear-gradient(180deg, #2b1c12, #1f140d); border-color: #70521f; } .pestanas a { font-family: var(--romana); font-weight: 600; letter-spacing: .05em; font-size: .92rem; }
+/* Etiquetas de estado: filete fino y fondo tenue */
+.etiqueta { border: 1px solid currentColor; font-weight: 800; letter-spacing: .03em; padding: 2px 9px; background: rgba(0, 0, 0, .22); border-radius: 3px 8px 3px 8px; }
+/* Productos: medallón con ícono de la categoría */
+.mono { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #4a3220, #26170e); border: 1.5px solid #c9a04a; color: var(--oro-claro); box-shadow: inset 0 1px 0 rgba(255, 224, 160, .25), 0 0 14px -4px rgba(240, 203, 111, .4); } .mono svg.i { width: 24px; height: 24px; stroke-width: 1.6; }
+.producto .t { font-weight: 800; font-size: 1.12rem; } .producto .precio, .producto .s { color: var(--suave); }
+.cat-titulo { font-family: var(--romana); letter-spacing: .1em; color: var(--oro-claro); }
+/* Teclado del acceso: botones redondos de latón */
+.teclado button { border-radius: 50%; aspect-ratio: 1; width: 100%; max-width: 76px; margin-inline: auto; background: var(--veta), radial-gradient(circle at 30% 25%, #4a3220, #26170e); border: 1.5px solid #c9a04a; color: var(--oro-claro); font: 600 1.7rem var(--romana); box-shadow: inset 0 1px 0 rgba(255, 224, 160, .25); } .teclado button:active { background: #c9a04a; color: #1b1007; }
+/* Cabañas de la aldea y paisaje: luciérnagas y brillo de fogata */
+.luciernaga { fill: #f6e08a; opacity: 0; animation: flota 7s ease-in-out infinite; filter: drop-shadow(0 0 4px #f6e08a); } .luciernaga.l1 { animation-duration: 9s; animation-delay: 1.5s; } .luciernaga.l2 { animation-duration: 11s; animation-delay: 3s; }
+@keyframes flota { 0%, 100% { opacity: 0; transform: translate(0, 0); } 25% { opacity: .95; } 50% { opacity: .3; transform: translate(14px, -16px); } 75% { opacity: .9; transform: translate(-8px, -26px); } }
+.brillo-fogata { animation: brasa 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; } @keyframes brasa { 50% { opacity: .65; transform: scale(1.06); } }
+.escena { min-height: 260px; } .escena[data-cielo="noche"]::before, .escena[data-cielo="alba"]::before { content: ""; position: absolute; right: 12%; top: 26px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #fffbe8, #f4e2a8 60%, #d9bd78); box-shadow: 0 0 40px 12px rgba(255, 238, 190, .28), 0 0 120px 40px rgba(255, 238, 190, .10); }
+@media (prefers-reduced-motion: reduce) { .luciernaga, .brillo-fogata { animation: none; } .luciernaga { opacity: .6; } }
+.teclado button { width: 72px; height: 72px; max-width: none; min-height: 0; padding: 0; aspect-ratio: auto; }
+.teclado button.accion, .teclado button.texto { border: 0; background: none; box-shadow: none; border-radius: 8px; font: 700 .95rem var(--sans); color: var(--suave); }

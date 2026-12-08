@@ -16,23 +16,36 @@ export function h(tag, attrs, ...kids) {
 export function llenar(el, ...kids) { const f = []; const a = (x) => { if (x === null || x === undefined || x === false) return; if (Array.isArray(x)) x.forEach(a); else f.push(x.nodeType ? x : document.createTextNode(String(x))); }; kids.forEach(a); el.replaceChildren(...f); return el; }
 
 const ICONOS = {
-  hoy: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+  hoy: 'M3 20 12 4l9 16H3zM9.5 20v-4.5L12 11.5l2.5 4V20',
   pedido: 'M12 5v14M5 12h14',
-  servicio: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8h2.5v10',
-  dinero: 'M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 2.8 4 3.5 4 1.8 4 3.5-1.8 3-4 3-4-1.3-4-3',
-  hospedaje: 'M3 20h18M5 20V9l7-5 7 5v11M10 20v-5h4v5',
+  servicio: 'M3 17.5h18M5 17.5a7 7 0 0 1 14 0M12 8.5V6.5M10.5 6.5h3',
+  dinero: 'M12 3a9 9 0 1 0 .01 0zM12 7l-3 4h2l-3 4h8l-3-4h2zM12 15v2.5',
+  hospedaje: 'M3 19V8M3 15h18v4M21 15v-2.5a3 3 0 0 0-3-3h-7V15M6.8 12.2a1.4 1.4 0 1 0 .01 0',
   cocina: 'M12 3c3 3.5 4.5 6 4.5 8.5a4.5 4.5 0 0 1-9 0C7.5 9 9 6.5 12 3zM12 21v-3',
   reservas: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
   cuentas: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
-  mas: 'M5 12h.01M12 12h.01M19 12h.01',
+  mas: 'M6 19v-5M6 7l-3.2 7h6.4zM18 19v-5M18 7l-3.2 7h6.4zM12 20v-9M12 3.5 8.3 11h7.4z',
   atras: 'M15 5l-7 7 7 7',
   buscar: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM20 20l-4-4',
   cerrar: 'M6 6l12 12M18 6 6 18',
   check: 'M5 12l5 5 9-10',
   carta: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 8h6M9 12h6',
+  copa: 'M6 4h12l-6 8zM12 12v7M8 20h8',
+  plato: 'M3 17.5h18M5 17.5a7 7 0 0 1 14 0M12 8.5V6.5M10.5 6.5h3',
+  botella: 'M10 3h4M10.5 3v5l-2.5 3.5V20h8v-8.5L13.5 8V3M8 14.5h8',
   llave: 'M14 10a4 4 0 1 0-3.9 4L12 16h2v2h2v2h3v-3l-5-5z'
 };
-const PAISAJE = '<svg class="paisaje" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><g id="p"><path d="M0 0 14 46H4L18 84H6L22 126H-22L-6 84H-18L-4 46H-14Z" /><rect x="-3" y="124" width="6" height="14"/></g></defs><g fill="#16301c"> <use href="#p" transform="translate(30 90) scale(1.1)"/><use href="#p" transform="translate(92 110) scale(.9)"/><use href="#p" transform="translate(150 96) scale(1.05)"/> <use href="#p" transform="translate(236 118) scale(.8)"/><use href="#p" transform="translate(330 124) scale(.7)"/><use href="#p" transform="translate(400 120) scale(.75)"/> <use href="#p" transform="translate(780 118) scale(.75)"/><use href="#p" transform="translate(850 124) scale(.7)"/><use href="#p" transform="translate(1010 104) scale(.95)"/><use href="#p" transform="translate(1080 88) scale(1.15)"/><use href="#p" transform="translate(1150 108) scale(.9)"/></g><g fill="#0f2214"> <use href="#p" transform="translate(60 120) scale(.95)"/><use href="#p" transform="translate(190 130) scale(.8)"/><use href="#p" transform="translate(1040 120) scale(.9)"/><use href="#p" transform="translate(1120 130) scale(.8)"/></g><g transform="translate(600 62)"> <path d="M0 0 108 150H-108Z" fill="#2b1a0c"/> <path d="M0 22 80 146H-80Z" fill="#3a2410"/> <path class="ventana" d="M0 40 36 100H-36Z" fill="#f2b04a"/><path d="M0 40 36 100H-36Z" fill="#ffd98a" opacity=".55"/> <path d="M-2 40V100M-18 70H18" stroke="#2b1a0c" stroke-width="3"/> <rect x="-126" y="146" width="252" height="8" fill="#1d1208"/> <rect x="-96" y="118" width="14" height="30" fill="#f2b04a"/><rect x="82" y="118" width="14" height="30" fill="#f2b04a"/></g><g class="llama-g" transform="translate(468 150)"><ellipse cx="0" cy="4" rx="34" ry="8" fill="#3a2a1c"/><path class="llama" d="M-16 0c-8-18 0-28 6-40 2 10 8 12 4 26 8-8 12-22 8-34 14 12 20 30 10 48z" fill="#f08a24"/><path class="llama2" d="M-8 0c-4-12 2-18 6-26 2 8 6 8 3 16 5-4 6-12 4-20 8 8 10 18 4 30z" fill="#ffd36a"/><circle cx="-26" cy="3" r="6" fill="#4b4036"/><circle cx="26" cy="3" r="6" fill="#4b4036"/><circle cx="-14" cy="6" r="5" fill="#5a4d41"/><circle cx="14" cy="6" r="5" fill="#5a4d41"/></g><rect x="0" y="152" width="1200" height="70" fill="#0f2214"/></svg>';
+const pino = (x, y, e, c) => `<path d="M${x} ${y - 46 * e}l${-15 * e} ${26 * e}h${8 * e}l${-12 * e} ${20 * e}h${10 * e}l${-14 * e} ${22 * e}h${46 * e}l${-14 * e}${-22 * e}h${10 * e}l${-12 * e}${-20 * e}h${8 * e}z" fill="${c}"/>`;
+const PINOS_F = [[20, 214, 1.5], [64, 218, 1.1], [112, 212, 1.7], [168, 220, .8], [640, 216, 1.4], [690, 210, 1.8], [742, 218, 1.2], [786, 212, 1.6]].map(([x, y, e]) => pino(x, y, e, '#050c08')).join('');
+const PINOS_M = [[150, 200, 1], [215, 204, .8], [560, 202, 1], [610, 206, .9], [30, 196, .9], [770, 200, .9]].map(([x, y, e]) => pino(x, y, e, '#0b1912')).join('');
+const LUCIERNAGAS = [[300, 150], [352, 128], [455, 140], [575, 160], [235, 168], [690, 150]].map(([x, y], i) => `<circle class="luciernaga l${i % 3}" cx="${x}" cy="${y}" r="2.2"/>`).join('');
+const PAISAJE = `<svg class="paisaje" viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27483f"/><stop offset="1" stop-color="#10211b"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cb6f" stop-opacity="0"/><stop offset="1" stop-color="#f0b45a" stop-opacity=".28"/></linearGradient><radialGradient id="gf" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb04a" stop-opacity=".8"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".28"/><stop offset="1" stop-color="#ff7a1c" stop-opacity="0"/></radialGradient></defs>
+<path d="M0 150 90 92 160 130 250 70 340 128 430 84 520 134 610 78 700 126 800 96V220H0z" fill="url(#gm)" opacity=".92"/><path d="M0 172 120 128 220 162 330 114 450 166 560 122 680 162 800 132V220H0z" fill="#0a1812"/><rect y="118" width="800" height="102" fill="url(#gb)"/>${PINOS_M}
+<ellipse class="brillo-fogata" cx="338" cy="188" rx="128" ry="52" fill="url(#gf)"/>
+<path d="M0 198C140 188 260 202 400 196S690 188 800 198V220H0z" fill="#060e09"/>
+<g transform="translate(410 108)"><path d="M0 88 52 6l52 82z" fill="#2c1a0d" stroke="#c9a04a" stroke-width="2.6" stroke-linejoin="round"/><path d="M52 30 52 88M26 88 52 40l26 48" stroke="#5a3a1c" stroke-width="1.4" fill="none"/><path class="ventana" d="M52 42 72 86H32z" fill="#ffc65a"/><path d="M52 50v36M42 68h20" stroke="#7a4a12" stroke-width="1.6"/><path d="M4 88h96" stroke="#3b2917" stroke-width="3"/></g>
+<g class="llama-g"><path d="M322 196 354 196" stroke="#3b2917" stroke-width="5" stroke-linecap="round"/><path d="M328 197 350 192M350 197 330 192" stroke="#6b4a24" stroke-width="3.5" stroke-linecap="round"/><path class="llama" d="M338 190c-9-8-8-17-1-27 1 7 5 9 8 6 3 6 6 12-7 21z" fill="#ff8a2a"/><path class="llama2" d="M338 190c-5-5-4-11 0-16 1 4 3 5 5 4 1 5 1 8-5 12z" fill="#ffd36a"/></g>
+${PINOS_F}${LUCIERNAGAS}</svg>`;
 export function paisaje() { const t = document.createElement('template'); t.innerHTML = PAISAJE; return t.content.firstChild; }
 const CABANA = '<svg class="mini-cabana" viewBox="0 0 120 80" aria-hidden="true"><path d="M60 8 100 66H20Z" fill="#3a2410"/><path d="M60 30 80 62H40Z" fill="#f2b04a"/><path d="M10 66h100" stroke="#1c3822" stroke-width="4" stroke-linecap="round"/><path d="M14 66 22 40 30 66M96 66 104 34 112 66" fill="#1c3822"/></svg>';
 export function minicabana() { const t = document.createElement('template'); t.innerHTML = CABANA; return t.content.firstChild; }
