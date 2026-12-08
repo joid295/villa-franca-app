@@ -36,9 +36,9 @@ export default async function pagosfijos(ctx) {
       const d = await rpc('gastos_fijos_listar'), act = d.filter((g) => g.activo), off = d.filter((g) => !g.activo);
       const fila = (g) => h('div', { class: 'fila fijo' + (g.activo ? '' : ' anulado') }, h('div', { class: 'cuerpo' }, h('b', null, g.nombre), h('span', { class: 'm' }, dinero(g.monto_aprox) + ' · día ' + g.dia_mes + ' · ' + g.cuenta), g.ultimo_pago ? h('span', { class: 'xs' }, 'Último pago ' + fecha(String(g.ultimo_pago).slice(0, 10))) : null),
         g.activo ? h('span', { class: 'sello ' + (ESTADO[g.estado] || '') }, g.estado === 'Vencido' ? 'Vencido hace ' + Math.abs(g.dias) + ' d' : g.estado === 'Próximo' ? 'Vence en ' + g.dias + ' d' : g.estado === 'Pagado' ? 'Pagado' : 'Vence ' + fecha(g.vence)) : null,
-        g.activo && g.estado !== 'Pagado' ? h('button', { class: 'btn chico', type: 'button', onClick: () => pagar(g) }, 'Pagar') : null,
-        h('button', { class: 'btn chico fantasma', type: 'button', onClick: () => editar(g) }, 'Editar'),
-        interruptor({ activo: g.activo, etiqueta: 'Pago fijo ' + g.nombre + ' activo', alCambiar: async (v) => { await rpc('gasto_fijo_activo', { p_id: g.id, p_activo: v }); ctx.refrescarResumen(); cargar(); } }));
+        h('div', { class: 'fijo-acc' }, g.activo && g.estado !== 'Pagado' ? h('button', { class: 'btn chico', type: 'button', onClick: () => pagar(g) }, 'Pagar') : null,
+          h('button', { class: 'btn chico fantasma', type: 'button', onClick: () => editar(g) }, 'Editar'),
+          interruptor({ activo: g.activo, etiqueta: (g.activo ? 'Pausar ' : 'Activar ') + g.nombre, alCambiar: async (v) => { await rpc('gasto_fijo_activo', { p_id: g.id, p_activo: v }); ctx.refrescarResumen(); cargar(); } })));
       llenar(zona, h('div', { class: 'd-cuerpo' }, act.length ? h('div', { class: 'lista' }, act.map(fila)) : vacio('Sin pagos fijos', 'Agrega luz, internet o sueldos para que la app te avise antes de que venzan.', h('button', { class: 'btn', type: 'button', onClick: () => editar(null) }, 'Agregar pago fijo')),
         off.length ? h('section', { class: 'grupo-d' }, h('h2', { class: 'titulo-seccion' }, 'Pausados'), h('div', { class: 'lista' }, off.map(fila))) : null));
     } catch (e) { llenar(zona, errorCaja(e, cargar)); }
