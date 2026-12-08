@@ -3,10 +3,10 @@ import { h, llenar, dinero, saludoHora, fechaLarga, vacio, fase } from '../ui.js
 
 export default async function hoy(ctx) {
   const nombre = (ctx.perfil.nombre || '').split(' ')[0];
-  const frase = h('p', { class: 'm' }), cuerpo = h('div');
+  const frase = h('p', { class: 'm' }), cuerpo = h('div', { class: 'hoy-grid' });
   const raiz = h('div', null,
     h('header', { class: 'cielo', 'data-cielo': fase() }, h('h1', null, saludoHora() + ', ' + nombre), h('p', { class: 'm' }, fechaLarga()), frase),
-    h('main', { class: 'pagina sube' }, ctx.puede('vender') ? h('a', { class: 'btn bloque', href: '#/pedido' }, 'Tomar un pedido') : null, cuerpo));
+    h('main', { class: 'pagina ancha sube' }, ctx.puede('vender') ? h('a', { class: 'btn bloque', href: '#/pedido' }, 'Tomar un pedido') : null, cuerpo));
 
   function pintar(r) {
     r = r || {}; const c = r.comandas || {}, acc = [];

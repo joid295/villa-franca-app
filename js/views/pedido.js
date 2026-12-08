@@ -86,7 +86,19 @@ async function pantallaPedido(ctx, ubic) {
   function pintarChips() { chips.replaceChildren(...cats.map((c) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c === cat), onClick: () => { cat = c; pintarChips(); pintarLista(); } }, c))); }
   function pintarBarra() {
     llenar(barra, carrito.length ? h('div', { class: 'dentro' }, h('button', { class: 'btn sec', type: 'button', onClick: revisar }, cuantos() + (cuantos() === 1 ? ' ítem' : ' ítems') + ' · ' + dinero(totalCarrito())), h('button', { class: 'btn', type: 'button', onClick: (e) => enviar(e.currentTarget) }, 'Enviar pedido')) : null);
-    barra.hidden = !carrito.length;
+    barra.hidden = !carrito.length; pintarTicket();
+  }
+  const ticket = h('aside', { class: 'ticket', 'aria-label': 'Pedido actual' });
+  function pintarTicket() {
+    llenar(ticket, h('h2', null, 'Pedido de ' + ubic),
+      carrito.length ? h('div', null, h('div', { class: 'ticket-lineas' }, carrito.map((l) => h('div', { class: 'ticket-linea' }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, l.nombre), l.opciones.length || l.nota ? h('div', { class: 's' }, [...l.opciones, l.nota].filter(Boolean).join(' · ')) : null),
+          h('div', { class: 'paso' }, h('button', { type: 'button', 'aria-label': 'Quitar uno de ' + l.nombre, onClick: () => { l.cantidad -= 1; if (l.cantidad <= 0) carrito = carrito.filter((x) => x !== l); guardar(); pintarLista(); pintarBarra(); } }, '−'), h('output', null, l.cantidad), h('button', { type: 'button', 'aria-label': 'Agregar uno de ' + l.nombre, onClick: () => { l.cantidad = Math.min(50, l.cantidad + 1); guardar(); pintarLista(); pintarBarra(); } }, '+')),
+          h('b', { class: 'precio' }, dinero(l.precio * l.cantidad))))),
+        h('div', { class: 'total-grande' }, h('span', null, 'Total'), h('b', null, dinero(totalCarrito()))),
+        h('label', { class: 'fila', style: 'padding-left:0' }, h('span', { class: 'cuerpo' }, h('span', { class: 't' }, 'Urgente'), h('span', { class: 's' }, 'Cocina lo verá marcado')), h('button', { class: 'interruptor', type: 'button', role: 'switch', 'aria-checked': String(urgente), 'aria-label': 'Pedido urgente', onClick: (e) => { urgente = !urgente; e.currentTarget.setAttribute('aria-checked', String(urgente)); } })),
+        h('div', { class: 'campo' }, h('label', { for: 'nt' }, 'Nota para la comanda'), h('input', { class: 'entrada', id: 'nt', maxlength: '80', value: nota, onInput: (e) => { nota = e.target.value.trim(); } })),
+        h('button', { class: 'btn bloque', style: 'margin-top:12px', type: 'button', onClick: (e) => enviar(e.currentTarget) }, 'Enviar pedido'))
+        : h('p', { class: 'm' }, 'Agrega productos y aparecerán aquí.'));
   }
   function revisar() {
     hoja({ titulo: 'Pedido de ' + ubic, cuerpo: (cerrar) => {
@@ -113,9 +125,9 @@ async function pantallaPedido(ctx, ubic) {
     });
   }
 
-  const raiz = h('main', { class: 'pagina con-barra' },
-    h('header', { class: 'cab' }, h('a', { class: 'icono-btn volver', href: '#/pedido', 'aria-label': 'Cambiar de lugar' }, icono('atras')), h('h1', null, ubic)),
-    h('div', { class: 'busca' }, icono('buscar'), buscador), h('div', { style: 'margin:10px 0 12px' }, chips), lista, barra);
+  const raiz = h('main', { class: 'pagina ancha pos con-barra' },
+    h('div', { class: 'pos-menu' }, h('header', { class: 'cab' }, h('a', { class: 'icono-btn volver', href: '#/pedido', 'aria-label': 'Cambiar de lugar' }, icono('atras')), h('h1', null, ubic)),
+    h('div', { class: 'busca' }, icono('buscar'), buscador), h('div', { style: 'margin:10px 0 12px' }, chips), lista), ticket, barra);
   pintarChips(); pintarLista(); pintarBarra();
   return raiz;
 }

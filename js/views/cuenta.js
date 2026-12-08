@@ -1,9 +1,10 @@
 /* Cuenta — Detail / Record: lo consumido, lo cobrado y lo que falta. La acción principal (Cobrar) siempre a mano. */
 import { h, llenar, dinero, vacio, hoja, toast, confirmar, pedirTexto, conBoton } from '../ui.js';
 import { rpc } from '../api.js';
+import { panelLista } from './cuentas.js';
 
 export default async function cuenta(ctx, [id]) {
-  const raiz = h('main', { class: 'pagina con-barra' });
+  const detalleEl = h('section', { class: 'split-det' }), raiz = h('main', { class: 'pagina split ver-det con-barra' });
   async function cargar() {
     const d = await rpc('cuenta_obtener', { p: { id } });
     pintar(d);
@@ -13,7 +14,7 @@ export default async function cuenta(ctx, [id]) {
     const items = d.items.filter((i) => i.Estado === 'Activo');
     const listas = d.comandas.filter((k) => k.Estado === 'Listo');
     const pagos = d.pagos.filter((p) => p.Estado !== 'Anulado');
-    llenar(raiz, 
+    llenar(detalleEl, 
       h('header', { class: 'cab' }, h('a', { class: 'icono-btn volver', href: '#/cuentas', 'aria-label': 'Volver a cuentas' }, '←'), h('h1', null, c.Nombre_Cuenta), h('span', { class: 'etiqueta' + (abierta ? ' farol' : '') }, c.Estado)),
       listas.map((k) => h('div', { class: 'aviso', style: 'display:flex;align-items:center;gap:12px;margin-bottom:10px' }, h('span', { style: 'flex:1' }, h('b', null, k.Destino + ' listo'), ' — llévalo a la mesa.'),
         h('button', { class: 'btn chico', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { await rpc('comanda_estado', { p: { comanda: k.ID_Comanda, estado: 'Entregado' } }); toast('Entregado', 'ok'); ctx.refrescarResumen(); await cargar(); } catch (x) { toast(x.message, 'error'); } }) }, 'Marcar entregado'))),
@@ -84,6 +85,7 @@ export default async function cuenta(ctx, [id]) {
       }) }, 'Registrar cobro') });
     }
   }
+  raiz.append(await panelLista(ctx, id), detalleEl);
   await cargar(); ctx.cada(8000, () => cargar().catch(() => {}));
   return raiz;
 }

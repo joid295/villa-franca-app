@@ -49,11 +49,11 @@ function pintarMenu(ruta) {
   document.querySelector('nav.inferior')?.remove();
   const r = estado.resumen;
   const items = MENU.filter((m) => m.ver());
-  const nav = h('nav', { class: 'inferior', 'aria-label': 'Principal' }, h('ul', null, items.map((m) => {
+  const nav = h('nav', { class: 'inferior', 'aria-label': 'Principal' }, h('div', { class: 'marca' }, h('img', { src: 'icon.svg', alt: '', width: '36', height: '36' }), h('div', null, h('b', null, 'Villa Franca'), h('span', null, 'del Castillo'))), h('ul', null, items.map((m) => {
     const activo = m.ruta === '/' ? ruta === '/' : ruta.startsWith(m.ruta) || (m.ruta === '/cuentas' && ruta.startsWith('/cuenta/'));
     const n = m.aviso ? Number(m.aviso(r) || 0) : 0;
     return h('li', null, h('a', { href: '#' + m.ruta, 'aria-current': activo ? 'page' : null }, icono(m.icono), m.texto, n > 0 ? h('span', { class: 'punto', 'aria-label': n + ' pendientes' }, n > 9 ? '9+' : n) : null));
-  })));
+  })), h('div', { class: 'quien' }, h('b', null, estado.perfil ? estado.perfil.nombre : ''), h('span', null, estado.perfil ? estado.perfil.roles.join(', ') : '')));
   document.body.append(nav);
 }
 

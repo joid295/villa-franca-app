@@ -199,7 +199,7 @@ h1 { font-weight: 700; letter-spacing: -.015em; }
 .cal { overflow-x: auto; border: 1px solid var(--linea); border-radius: var(--r-l); background: var(--superficie); } .cal:focus-visible { outline-offset: 0; }
 .cal-in { min-width: 100%; } .cal-fila { display: flex; height: 58px; border-top: 1px solid var(--linea); } .cal-fila:first-child { border-top: 0; }
 .cal-cab { height: 52px; } .cal-et { position: sticky; left: 0; z-index: 3; flex: none; width: 96px; background: var(--superficie); border-right: 1px solid var(--linea-fuerte); padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; }
-.cal-et b { font: 700 var(--t-s) var(--display); } .cal-dias { position: relative; display: grid; grid-template-columns: repeat(14, 56px); flex: none; }
+.cal-et b { font: 700 var(--t-s) var(--display); } .cal-dias { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); flex: 1; min-width: 0; }
 .cal-d { display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px solid var(--linea); font-size: var(--t-xs); color: var(--suave); } .cal-d b { font: 700 var(--t-m) var(--display); color: var(--tinta); } .cal-d.fin { background: var(--superficie-2); } .cal-d.hoy b { background: var(--farol); color: var(--sobre-farol); border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; }
 .cal-c { border: 0; border-left: 1px solid var(--linea); background: transparent; padding: 0; } .cal-c.hoy { background: var(--farol-velo); } .cal-c:active { background: var(--noche-velo); }
 .bar { position: absolute; top: 9px; height: 40px; border: 0; border-radius: var(--r-s); padding: 0 8px; font: 600 var(--t-xs) var(--sans); text-align: left; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; z-index: 2; box-shadow: 0 1px 2px rgba(16, 28, 43, .3); }
@@ -208,3 +208,41 @@ h1 { font-weight: 700; letter-spacing: -.015em; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); } .fila-alp { margin-top: var(--e4); padding-top: var(--e3); border-top: 1px solid var(--linea); } .personas { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e2); margin-top: var(--e3); } .personas > div { display: grid; gap: 4px; justify-items: start; } .personas .paso button { width: 36px; height: 36px; }
 .chip[disabled] { opacity: .45; text-decoration: line-through; }
 .dos > * { min-width: 0; } input[type=date].entrada { min-width: 0; max-width: 100%; }
+
+/* 9. Pantallas anchas (tablet y computador): menú lateral, pedido con ticket fijo, cuentas con lista + detalle, Hoy en columnas */
+.marca, .quien { display: none; }
+@media (min-width: 900px) {
+  body { padding-left: 224px; }
+  nav.inferior { inset: 0 auto 0 0; width: 224px; padding: var(--e5) var(--e3) var(--e4); display: flex; flex-direction: column; gap: var(--e5); }
+  nav.inferior .marca { display: flex; align-items: center; gap: var(--e3); color: var(--sobre-noche); padding: 0 var(--e2); } nav.inferior .marca img { border-radius: 9px; } nav.inferior .marca b { display: block; font: 700 var(--t-m) var(--display); } nav.inferior .marca span { font-size: var(--t-xs); opacity: .7; }
+  nav.inferior ul { grid-auto-flow: row; grid-auto-columns: auto; gap: 4px; max-width: none; margin: 0; }
+  nav.inferior a { flex-direction: row; justify-content: flex-start; gap: var(--e3); min-height: 48px; padding: 0 var(--e3); border-radius: var(--r-m); font-size: var(--t-m); }
+  nav.inferior a:hover { background: rgba(255, 255, 255, .06); } nav.inferior a[aria-current="page"] { background: rgba(242, 169, 0, .16); } nav.inferior a[aria-current="page"]::before { display: none; }
+  nav.inferior .punto { position: static; margin-left: auto; }
+  nav.inferior .quien { display: block; margin-top: auto; padding: var(--e3); border-top: 1px solid rgba(255, 255, 255, .12); color: var(--sobre-noche); } nav.inferior .quien b { display: block; font-size: var(--t-s); } nav.inferior .quien span { font-size: var(--t-xs); opacity: .65; }
+  #toasts { bottom: var(--e5); left: 224px; }
+  .barra-accion { left: 224px; bottom: 0; } .pagina.con-barra { padding-bottom: 96px; }
+  .pagina { padding-top: var(--e5); } .pagina.ancha { max-width: 1160px; }
+  .cielo > * { max-width: 1160px; } .cielo::before { right: max(24px, calc(50% - 560px)); top: 24px; }
+  .hoy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e4); align-items: start; margin-top: var(--e4); } .hoy-grid > * { margin: 0 !important; } .hoy-grid .seccion { grid-column: 1 / -1; }
+  .pagina.sube > .btn { width: auto; min-width: 280px; }
+  /* Pedido como caja registradora */
+  .pos { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--e5); align-items: start; padding-bottom: var(--e6); }
+  .pos .barra-accion { display: none; } .ticket { position: sticky; top: var(--e5); }
+  /* Cuentas: lista + detalle */
+  .split { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--e5); align-items: start; max-width: 1160px; }
+  .split-lista { position: sticky; top: var(--e5); max-height: calc(100dvh - 48px); overflow-y: auto; } .split.ver-det .split-det .cab .volver { display: none; }
+  .split-det.vacio-det { position: sticky; top: var(--e5); }
+  .fila.activa { background: var(--farol-velo); box-shadow: inset 4px 0 0 var(--farol); }
+}
+@media (max-width: 899px) { .ticket { display: none; } .split.ver-lista .split-det { display: none; } .split.ver-det .split-lista { display: none; } }
+.ticket { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-l); padding: var(--e4); } .ticket h2 { margin-bottom: var(--e3); }
+.ticket-lineas { display: grid; } .ticket-linea { display: flex; align-items: center; gap: var(--e3); padding: var(--e3) 0; border-top: 1px solid var(--linea); } .ticket-linea:first-child { border-top: 0; }
+.ticket-linea .paso button { width: 36px; height: 36px; } .ticket-linea .precio { min-width: 56px; text-align: right; }
+@media (min-width: 900px) { .producto:hover { background: var(--superficie-2); } }
+
+.cuerpo > .t, .cuerpo > .s { display: block; }
+@media (min-width: 900px) {
+  .split-det .barra-accion { position: sticky; inset: auto; bottom: var(--e4); left: auto; margin-top: var(--e4); border: 1px solid var(--linea); border-radius: var(--r-l); box-shadow: 0 8px 24px rgba(16, 28, 43, .12); } .split-det .barra-accion .dentro { max-width: none; }
+  .split.con-barra { padding-bottom: var(--e6); }
+}
