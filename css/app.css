@@ -940,3 +940,43 @@ select.entrada { appearance: none; background-image: linear-gradient(45deg, tran
 .por-cobrar { display: flex; flex-direction: column; gap: 8px; } .por-cobrar .cab-tarjeta { margin: 0; }
 .fila.fijo .cuerpo { flex: 1 1 100%; } .fijo-acc { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; } .fijo-acc .interruptor { margin-left: auto; }
 @media (min-width: 700px) { .fila.fijo .cuerpo { flex: 1 1 200px; } .fijo-acc { flex: none; } }
+
+/* §22 Jerarquía y variedad. Cuatro niveles visuales, cada uno con su propia forma:
+   1 Héroe (una por pantalla, color del área) · 2 Objetos con datos (tarjeta con borde: lugares, turno, cuentas) ·
+   3 Listas (planas, sobre el fondo, solo líneas finas) · 4 Acciones (un botón principal; el resto, texto).
+   Cada área tiene un acento que tiñe la estructura (pestaña activa, héroe, títulos); el naranja queda solo para la acción principal. */
+body { --acento: #f08a1c; --acento-hondo: #5a3410; }
+body[data-area="servicio"] { --acento: #e8b44a; --acento-hondo: #4d3b12; }
+body[data-area="hospedaje"] { --acento: #6bb6e0; --acento-hondo: #163a50; }
+body[data-area="dinero"] { --acento: #5ed49a; --acento-hondo: #174a33; }
+body[data-area="mas"] { --acento: #c9b98a; --acento-hondo: #3a3422; }
+/* Pestañas: texto con subrayado, no botones. Así no compiten con el título ni con la barra inferior. */
+.pestanas { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; box-shadow: none !important; padding: 6px 0 0 !important; margin-inline: 0 !important; gap: 22px !important; backdrop-filter: none; position: sticky; top: 0; z-index: 40; background: var(--fondo) !important; }
+.pestanas a { flex: none !important; min-height: 46px !important; padding: 0 2px !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--suave) !important; font: 700 .95rem var(--sans) !important; letter-spacing: 0 !important; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.pestanas a[aria-current="page"] { color: var(--tinta) !important; border-bottom-color: var(--acento); }
+.pestanas a b { background: var(--acento) !important; color: #10200f !important; }
+.pestanas .atras-grupo { border-bottom-color: transparent !important; }
+@media (min-width: 900px) { .pestanas { display: flex !important; width: 100% !important; max-width: none !important; min-width: 0 !important; } .pestanas a { padding: 0 4px !important; } }
+/* Títulos: el de página manda; el de sección es más chico y lleva el acento como marca. */
+.pagina > .cab h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.5rem); letter-spacing: -.01em; }
+.titulo-seccion { display: flex; align-items: center; gap: 10px; font: 700 .82rem/1 var(--sans) !important; letter-spacing: .02em; color: var(--suave) !important; }
+.titulo-seccion::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--acento); }
+/* Listas planas: sin caja; el contenedor es el fondo. */
+.pagina .lista { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0; }
+.pagina .lista .fila, .pagina .lista .fila-enlace, .pagina .lista > a { padding-inline: 2px !important; }
+.pagina .lista .fila:last-child, .pagina .lista > a:last-child { border-bottom: 0 !important; }
+/* Héroes con el color del área. */
+.d-heroe, .heroe, .turno.abierta { background: radial-gradient(120% 140% at 88% -10%, color-mix(in srgb, var(--acento) 42%, var(--acento-hondo)) 0%, var(--acento-hondo) 46%, #101c15 100%) !important; border-color: color-mix(in srgb, var(--acento) 40%, transparent) !important; }
+.d-heroe .et, .d-heroe .det, .heroe .et, .heroe .det { color: color-mix(in srgb, var(--acento) 55%, #fff) !important; }
+/* Tarjetas-objeto: una sola línea fina y fondo propio, sin sombras. */
+.lugar, .turno, .caja-estado, .tile { box-shadow: none; }
+.lugar::before { background: var(--acento); opacity: .9; }
+nav.inferior a[aria-current="page"] { color: var(--acento) !important; background: color-mix(in srgb, var(--acento) 16%, transparent) !important; }
+.pestanas a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px !important; }
+.pestanas a, .pestanas a[aria-current="page"] { border: 0 !important; border-bottom: 3px solid transparent !important; } .pestanas a[aria-current="page"] { border-bottom-color: var(--acento) !important; }
+.pestanas a:focus:not(:focus-visible) { outline: 0; }
+/* Un solo estilo de título de sección en toda la app */
+.divisor, .pagina section > h2:first-child, .seccion > h2 { display: flex; align-items: center; gap: 10px; }
+.divisor::after { display: none !important; }
+.divisor h2, .pagina section.seccion > h2, .cab-v h2 { font: 700 .82rem/1 var(--sans) !important; letter-spacing: .02em !important; color: var(--suave) !important; display: flex; align-items: center; gap: 10px; margin: 0; }
+.divisor h2::before, .pagina section.seccion > h2::before { content: "" !important; display: block; width: 4px !important; height: 14px !important; border-radius: 2px !important; border: 0 !important; background: var(--acento) !important; transform: none !important; clip-path: none !important; filter: none !important; }

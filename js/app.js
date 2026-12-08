@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.4 · 8 dic · Caja y finanzas';
+const VERSION = '2.5 · 8 dic · Rediseño de jerarquía por áreas';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -137,7 +137,7 @@ async function alRuta() {
     const modulo = await import(hallada.r[1]);
     const pagina = await modulo.default(ctx, hallada.m.slice(1).map((x) => x && decodeURIComponent(x)));
     if (marca !== estado.marca) return;
-    pagina.id = 'contenido'; pagina.setAttribute('tabindex', '-1');
+    { const ar = areaDe(ruta); const id = ar ? (ar.padre || ar.id) : 'hoy'; document.body.dataset.area = id; } pagina.id = 'contenido'; pagina.setAttribute('tabindex', '-1');
     $app.replaceChildren(pagina); window.scrollTo(0, 0); pagina.classList.add('entra'); pintarPestanas(pagina, ruta); setTimeout(() => animarCifras(pagina), 120); setTimeout(() => animarCifras(pagina), 1100);
   } catch (e) {
     if (marca !== estado.marca) return;
