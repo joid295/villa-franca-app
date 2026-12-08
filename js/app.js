@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '1.0.0';
+const VERSION = '2.0 · 8 dic · diseño Cabaña de noche';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -21,14 +21,26 @@ const ctx = {
   refrescarResumen
 };
 
-const MENU = [
-  { ruta: '/', texto: 'Hoy', icono: 'hoy', ver: () => true },
-  { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: () => puede('vender') },
-  { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, aviso: (r) => r && r.comandas && r.comandas.pendientes },
-  { ruta: '/reservas', texto: 'Reservas', icono: 'reservas', ver: () => puede('hospedaje') },
-  { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: () => puede('vender'), aviso: (r) => r && r.comandas && r.comandas.listas },
-  { ruta: '/mas', texto: 'Más', icono: 'mas', ver: () => true }
+/* Áreas de trabajo: cada una agrupa pantallas afines como pestañas. El menú inferior muestra solo las áreas que el rol puede usar. */
+const vender = () => puede('vender'), alojar = () => puede('hospedaje');
+const AREAS = [
+  { id: 'hoy', texto: 'Hoy', icono: 'hoy', ver: () => true, tabs: [{ ruta: '/', texto: 'Hoy', ver: () => true }] },
+  { id: 'servicio', texto: 'Servicio', icono: 'servicio', ver: () => vender() || sirveCocina(), tabs: [
+    { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
+    { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: vender, raiz: /^\/cuentas$/, dentro: /^\/cuenta\//, aviso: (r) => r && r.comandas && r.comandas.listas },
+    { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, raiz: /^\/cocina$/, aviso: (r) => r && r.comandas && r.comandas.pendientes }] },
+  { id: 'hospedaje', texto: 'Hospedaje', icono: 'hospedaje', ver: alojar, tabs: [
+    { ruta: '/reservas', texto: 'Calendario', icono: 'reservas', ver: alojar, raiz: /^\/reservas$/, dentro: /^\/reservas\/nueva/ },
+    { ruta: '/encasa', texto: 'En casa', icono: 'hospedaje', ver: alojar, raiz: /^\/encasa$/ },
+    { ruta: '/limpieza', texto: 'Limpieza', icono: 'hospedaje', ver: alojar, raiz: /^\/limpieza$/, aviso: (r) => r && r.limpieza && r.limpieza.length }] },
+  { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => puede('verificar_pagos'), tabs: [
+    { ruta: '/dinero', texto: 'Resumen', ver: () => puede('verificar_pagos'), raiz: /^\/dinero$/ },
+    { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar }] },
+  { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/(mas|carta)$/ }] }
 ];
+const pestanasVisibles = (a) => a.tabs.filter((t) => t.ver());
+const areaDe = (ruta) => AREAS.filter((a) => a.ver()).find((a) => a.tabs.some((t) => (t.raiz && t.raiz.test(ruta)) || (t.dentro && t.dentro.test(ruta)) || (t.ruta === '/' && ruta === '/')));
+const avisoArea = (a, r) => pestanasVisibles(a).reduce((n, t) => n + (t.aviso ? Number(t.aviso(r) || 0) : 0), 0);
 
 const RUTAS = [
   [/^\/$/, './views/hoy.js', () => true],
@@ -38,6 +50,9 @@ const RUTAS = [
   [/^\/cuentas$/, './views/cuentas.js', () => puede('vender')],
   [/^\/cuenta\/(.+)$/, './views/cuenta.js', () => puede('vender')],
   [/^\/cocina$/, './views/cocina.js', sirveCocina],
+  [/^\/encasa$/, './views/encasa.js', alojar],
+  [/^\/limpieza$/, './views/limpieza.js', alojar],
+  [/^\/dinero$/, './views/dinero.js', () => puede('verificar_pagos')],
   [/^\/verificar$/, './views/verificar.js', () => puede('verificar_pagos')],
   [/^\/carta$/, './views/carta.js', esAdmin],
   [/^\/mas$/, './views/mas.js', () => true]
@@ -46,15 +61,25 @@ const RUTAS = [
 function rutaActual() { const r = decodeURIComponent((location.hash || '#/').slice(1)) || '/'; return r.startsWith('/') ? r : '/'; }
 
 function pintarMenu(ruta) {
-  document.querySelector('nav.inferior')?.remove();
-  const r = estado.resumen;
-  const items = MENU.filter((m) => m.ver());
-  const nav = h('nav', { class: 'inferior', 'aria-label': 'Principal' }, h('div', { class: 'marca' }, h('div', { class: 'nav-sello' }, h('img', { src: 'img/emblema.png', alt: '' })), h('div', null, h('b', null, 'Villa Franca'), h('span', null, 'del Castillo'))), h('ul', null, items.map((m) => {
-    const activo = m.ruta === '/' ? ruta === '/' : ruta.startsWith(m.ruta) || (m.ruta === '/cuentas' && ruta.startsWith('/cuenta/'));
-    const n = m.aviso ? Number(m.aviso(r) || 0) : 0;
-    return h('li', null, h('a', { href: '#' + m.ruta, 'aria-current': activo ? 'page' : null }, icono(m.icono), m.texto, n > 0 ? h('span', { class: 'punto', 'aria-label': n + ' pendientes' }, n > 9 ? '9+' : n) : null));
+  document.querySelector('nav.inferior')?.remove(); document.querySelector('.fab')?.remove();
+  const r = estado.resumen, activa = areaDe(ruta);
+  const items = AREAS.filter((a) => a.ver());
+  const nav = h('nav', { class: 'inferior', 'aria-label': 'Principal' }, h('div', { class: 'marca' }, h('div', { class: 'nav-sello' }, h('img', { src: 'img/emblema.png', alt: '' })), h('div', null, h('b', null, 'Villa Franca'), h('span', null, 'del Castillo'))), h('ul', null, items.map((a) => {
+    const vis = pestanasVisibles(a), unica = vis.length === 1 ? vis[0] : null, destino = vis[0] ? vis[0].ruta : '/';
+    const n = avisoArea(a, r);
+    return h('li', null, h('a', { href: '#' + destino, 'aria-current': activa && activa.id === a.id ? 'page' : null }, icono(unica && unica.icono ? unica.icono : a.icono), unica && a.id !== 'hoy' && a.id !== 'mas' ? unica.texto : a.texto, n > 0 ? h('span', { class: 'punto', 'aria-label': n + ' pendientes' }, n > 9 ? '9+' : n) : null));
   })), h('div', { class: 'quien' }, h('b', null, estado.perfil ? estado.perfil.nombre : ''), h('span', null, estado.perfil ? estado.perfil.roles.join(', ') : '')));
   document.body.append(nav);
+  /* Pedido siempre a mano: botón flotante fuera de Hoy, Pedido, Cocina, Más y la cuenta abierta */
+  if (vender() && !/^\/(pedido|cocina|mas|carta|cuenta\/|reservas\/nueva)/.test(ruta) && ruta !== '/') document.body.append(h('a', { class: 'fab', href: '#/pedido', 'aria-label': 'Tomar un pedido' }, icono('pedido'), h('span', null, 'Pedido')));
+}
+
+function pintarPestanas(pagina, ruta) {
+  const a = areaDe(ruta); if (!a) return; const vis = pestanasVisibles(a); if (vis.length < 2) return;
+  if (!vis.some((t) => t.raiz && t.raiz.test(ruta))) return; /* dentro de una pantalla de detalle no se muestran */
+  const r = estado.resumen, act = vis.find((t) => t.raiz.test(ruta)), cab = pagina.querySelector(':scope > header.cab');
+  if (act && cab && cab.children.length === 1 && cab.textContent.trim() === act.texto) cab.classList.add('solo-lector'); /* el título ya lo dice la pestaña activa */
+  pagina.prepend(h('nav', { class: 'pestanas', 'aria-label': a.texto }, vis.map((t) => { const n = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) ? 'page' : null }, t.texto, n > 0 ? h('b', null, n > 9 ? '9+' : n) : null); })));
 }
 
 async function refrescarResumen() {
@@ -91,7 +116,7 @@ async function alRuta() {
     const pagina = await modulo.default(ctx, hallada.m.slice(1).map((x) => x && decodeURIComponent(x)));
     if (marca !== estado.marca) return;
     pagina.id = 'contenido'; pagina.setAttribute('tabindex', '-1');
-    $app.replaceChildren(pagina); window.scrollTo(0, 0); pagina.classList.add('entra'); setTimeout(() => animarCifras(pagina), 120); setTimeout(() => animarCifras(pagina), 1100);
+    $app.replaceChildren(pagina); window.scrollTo(0, 0); pagina.classList.add('entra'); pintarPestanas(pagina, ruta); setTimeout(() => animarCifras(pagina), 120); setTimeout(() => animarCifras(pagina), 1100);
   } catch (e) {
     if (marca !== estado.marca) return;
     if (e instanceof ApiError && e.codigo === 'NO_AUTORIZADO') return cerrarSesion(e.message);

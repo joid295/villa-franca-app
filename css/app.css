@@ -549,3 +549,21 @@ nav.inferior a[aria-current="page"]::before { animation: tejado 360ms var(--suav
 .estadia-caja { display: block; } .lista.plana { margin-top: var(--e3); border: 0; background: none; box-shadow: none; border-radius: 0; } .lista.plana .fila { padding-left: 0; padding-right: 0; }
 .lista.datos { display: grid; grid-template-columns: 1fr 1fr; } .lista.datos .fila { border-top: 1px solid var(--linea); min-height: 0 !important; padding: var(--e3) var(--e4); } .lista.datos .fila.ancha { grid-column: 1 / -1; } .lista.datos .fila:nth-child(-n+2) { border-top: 0; } .lista.datos .fila:nth-child(odd):not(.ancha) { border-right: 1px solid var(--linea); }
 .alp.limpia .tejado { stroke: var(--aviso); stroke-dasharray: 6 5; } .alp.limpia span { color: var(--aviso); }
+
+/* ===== 15. Áreas: pestañas dentro de cada área, botón de pedido siempre a mano, rejillas ===== */
+.pestanas { position: sticky; top: 0; z-index: 30; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: 0 0 var(--e4); background: var(--superficie); border: 1px solid var(--linea-fuerte); border-radius: 3px 14px 3px 14px; }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestanas a { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 var(--e4); border-radius: 3px 10px 3px 10px; color: var(--suave); text-decoration: none; font-weight: 800; white-space: nowrap; transition: background-color var(--d-rapida), color var(--d-rapida); }
+.pestanas a:hover { color: var(--tinta); } .pestanas a[aria-current="page"] { background: linear-gradient(180deg, #f3d27c, #d9a940); color: var(--sobre-noche); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+.pestanas a b { min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 10px; background: var(--farol); color: var(--sobre-farol); font-size: 12px; }
+.fab { position: fixed; right: var(--e4); bottom: calc(var(--nav) + var(--e4) + env(safe-area-inset-bottom)); z-index: 90; display: flex; align-items: center; gap: var(--e2); min-height: 54px; padding: 0 20px 0 16px; border-radius: 3px 22px 3px 22px; background: linear-gradient(180deg, #f59040, #dd6a20); color: var(--sobre-farol); font-weight: 800; font-size: var(--t-m); text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 235, 200, .5), 0 0 0 1px #a8480f, 0 10px 26px -6px rgba(238, 125, 46, .75); animation: aparece 400ms var(--suave-sal) both; }
+.fab:active { transform: scale(.96); } @media (min-width: 900px) { .fab { right: var(--e6); bottom: var(--e6); } }
+.rejilla { display: grid; gap: var(--e3); grid-template-columns: 1fr; align-items: start; } @media (min-width: 700px) { .rejilla { grid-template-columns: repeat(2, 1fr); } } @media (min-width: 1150px) { .rejilla { grid-template-columns: repeat(3, 1fr); } }
+.rejilla .tarjeta { margin: 0; display: grid; gap: var(--e2); } .acciones-estadia { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e2); align-items: center; } .acciones-estadia .btn { flex: 1 1 auto; text-align: center; text-decoration: none; }
+.limpieza-limpieza { border-color: var(--aviso); } .limpieza-mantenimiento { border-color: var(--error); }
+.desglose { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); margin-top: var(--e3); } .desglose > div { background: var(--superficie); border: 1px solid var(--linea); border-radius: 3px 12px 3px 12px; padding: var(--e3); display: grid; gap: 2px; text-align: center; } .desglose .cifra-m { font: 800 var(--t-l) Alegreya, serif; } .desglose span { font-size: var(--t-xs); color: var(--suave); }
+@media (min-width: 900px) { .pagina { max-width: 1160px; } .pestanas { align-self: flex-start; } }
+@media (min-width: 900px) { .pestanas { display: inline-flex; max-width: 100%; min-width: 420px; } .pestanas a { padding: 0 var(--e5); } }
+.pestanas + * { margin-top: 0; }
+.split > .pestanas, .pagina > .pestanas { grid-column: 1 / -1; } .accion .cuerpo > * { display: block; }
+@media (min-width: 900px) { .pestanas { justify-self: start; width: max-content; max-width: 100%; } }
