@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.2 · 8 dic · equipo, permisos y login seguro';
+const VERSION = '2.3 · 8 dic · Más como panel y ritmo de espacios';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -36,8 +36,11 @@ const AREAS = [
   { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => puede('verificar_pagos'), tabs: [
     { ruta: '/dinero', texto: 'Resumen', ver: () => puede('verificar_pagos'), raiz: /^\/dinero$/ },
     { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar }] },
-  { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [
-    { ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/(mas|carta)$/ },
+  { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/mas$/ }] },
+  /* Grupos que cuelgan de "Más": no tienen botón propio en el menú, pero muestran sus pestañas y un camino de vuelta. */
+  { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
+    { ruta: '/carta', texto: 'Carta', ver: esAdmin, raiz: /^\/carta$/ }] },
+  { id: 'sistema', texto: 'Sistema', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
     { ruta: '/equipo', texto: 'Equipo', ver: esAdmin, raiz: /^\/equipo$/ },
     { ruta: '/permisos', texto: 'Permisos', ver: esAdmin, raiz: /^\/permisos$/ },
     { ruta: '/modulos', texto: 'Módulos', ver: esAdmin, raiz: /^\/modulos$/ },
@@ -72,8 +75,8 @@ function rutaActual() { const r = decodeURIComponent((location.hash || '#/').sli
 
 function pintarMenu(ruta) {
   document.querySelector('nav.inferior')?.remove(); document.querySelector('.fab')?.remove();
-  const r = estado.resumen, activa = areaDe(ruta);
-  const items = AREAS.filter((a) => a.ver());
+  const r = estado.resumen, propia = areaDe(ruta), activa = propia && propia.padre ? AREAS.find((x) => x.id === propia.padre) : propia;
+  const items = AREAS.filter((a) => a.ver() && !a.oculta);
   const nav = h('nav', { class: 'inferior', 'aria-label': 'Principal' }, h('div', { class: 'marca' }, h('div', { class: 'nav-sello' }, h('img', { src: 'img/emblema.png', alt: '' })), h('div', null, h('b', null, 'Villa Franca'), h('span', null, 'del Castillo'))), h('ul', null, items.map((a) => {
     const vis = pestanasVisibles(a), unica = vis.length === 1 ? vis[0] : null, destino = vis[0] ? vis[0].ruta : '/';
     const n = avisoArea(a, r);
@@ -85,11 +88,11 @@ function pintarMenu(ruta) {
 }
 
 function pintarPestanas(pagina, ruta) {
-  const a = areaDe(ruta); if (!a) return; const vis = pestanasVisibles(a); if (vis.length < 2) return;
+  const a = areaDe(ruta); if (!a) return; const vis = pestanasVisibles(a); if (vis.length < 2 && !a.padre) return;
   if (!vis.some((t) => t.raiz && t.raiz.test(ruta))) return; /* dentro de una pantalla de detalle no se muestran */
   const r = estado.resumen, act = vis.find((t) => t.raiz.test(ruta)), cab = pagina.querySelector(':scope > header.cab');
   if (act && cab && cab.children.length === 1 && cab.textContent.trim() === act.texto) cab.classList.add('solo-lector'); /* el título ya lo dice la pestaña activa */
-  pagina.prepend(h('nav', { class: 'pestanas', 'aria-label': a.texto }, vis.map((t) => { const n = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) ? 'page' : null }, t.texto, n > 0 ? h('b', null, n > 9 ? '9+' : n) : null); })));
+  pagina.prepend(h('nav', { class: 'pestanas', 'aria-label': a.texto }, a.padre ? h('a', { class: 'atras-grupo', href: '#/' + a.padre }, icono('atras'), 'Más') : null, vis.map((t) => { const n = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) ? 'page' : null }, t.texto, n > 0 ? h('b', null, n > 9 ? '9+' : n) : null); })));
 }
 
 async function refrescarResumen() {

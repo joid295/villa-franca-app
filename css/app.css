@@ -834,3 +834,49 @@ select.entrada { appearance: none; background-image: linear-gradient(45deg, tran
 @media (max-width: 420px) { .permiso-fila b, .modulo-fila b { font-size: .95rem; } .pin-grande { font-size: 1.9rem; } }
 .bitacora-lista .fila { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; } .bitacora-lista .cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .bitacora-lista .cuerpo b { font-size: .98rem; }
 .pagina > .campo { margin-bottom: 14px; }
+
+/* §20 Contrato de layout: un solo ritmo para todas las pantallas.
+   Nivel 1 título de página · nivel 2 título de sección · nivel 3 tarjeta/fila · nivel 4 texto de apoyo.
+   Espacios: entre bloques --blq, entre secciones --sec, aire interno de tarjetas --pad. */
+:root { --gutter: 16px; --blq: 14px; --sec: 30px; --pad: 18px; --toque: 56px; }
+@media (min-width: 900px) { :root { --gutter: 32px; --blq: 18px; --sec: 40px; --pad: 22px; } }
+.pagina { display: flex; flex-direction: column; gap: var(--blq); padding-inline: var(--gutter); }
+.pagina > * { margin-block: 0 !important; }
+.pagina > .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 44px; }
+.pagina > .cab h1 { font-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.2rem); line-height: 1.1; margin: 0; }
+.pagina > p.m, .pagina > .intro { font-size: .95rem; line-height: 1.5; color: var(--suave); max-width: 64ch; margin: 0; }
+.pagina > .pestanas { margin-bottom: 0 !important; }
+.titulo-seccion { font: 400 1.2rem/1.2 var(--serif); color: var(--tinta); margin: 0; }
+.grupo-mas { display: flex; flex-direction: column; gap: 12px; padding-top: calc(var(--sec) - var(--blq)); }
+.pagina > .tarjeta, .pagina .tarjeta { padding: var(--pad); }
+.lista .fila, .lista .fila-enlace { min-height: var(--toque); }
+.pagina > .lista, .pagina > section > .lista { margin: 0; }
+
+/* Más: perfil y mosaicos de grupos */
+.perfil-tarjeta { display: flex; align-items: center; gap: 14px; background: var(--superficie); border: 1.5px solid var(--linea); border-radius: 26px; padding: var(--pad); }
+.perfil-tarjeta .av { flex: none; width: 54px; height: 54px; font-size: 1.5rem; }
+.perfil-tarjeta .cuerpo { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .perfil-tarjeta b { font: 400 1.35rem/1.1 var(--serif); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; min-height: 132px; border-radius: 24px; background: var(--superficie); border: 1.5px solid var(--linea); color: var(--tinta); text-decoration: none; transition: transform .15s, border-color .15s; }
+.tile:active { transform: scale(.97); } .tile:hover { border-color: var(--linea-fuerte, #3d5a49); }
+.tile i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 15px; margin-bottom: 8px; background: rgba(240, 138, 28, .16); color: var(--farol); }
+.tile.a2 i { background: rgba(94, 212, 154, .16); color: var(--menta); } .tile.a3 i { background: rgba(232, 180, 74, .16); color: var(--oro); } .tile.a4 i { background: rgba(107, 182, 224, .16); color: var(--lago); }
+.tile i .i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile b { font-size: 1rem; font-weight: 800; line-height: 1.2; } .tile span { font-size: .8rem; line-height: 1.35; color: var(--suave); }
+.pie-version { text-align: center; color: var(--suave); padding-top: 8px; }
+
+/* Pestañas de un grupo: "‹ Más" como camino de vuelta, distinto a las pestañas */
+.pestanas .atras-grupo { display: inline-flex; align-items: center; gap: 4px; background: transparent !important; border-color: transparent !important; color: var(--oro) !important; padding-left: 8px; }
+.pestanas .atras-grupo .i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 420px) { .tile { min-height: 124px; padding: 14px; } .perfil-tarjeta b { font-size: 1.2rem; } }
+/* Hoy: encabezado, tarjeta principal y atajos viven fuera de .pagina; usan sus mismos márgenes */
+.cab-hoy, .heroe, .atajos { width: calc(100% - 2 * var(--gutter)); max-width: 1096px; margin-inline: auto; box-sizing: border-box; }
+.cab-hoy { padding-inline: 0; }
+.heroe { margin-top: var(--blq); } .atajos { margin-top: var(--blq); margin-bottom: 0; }
+@media (min-width: 900px) { .cab-hoy, .heroe, .atajos { margin-left: auto; } }
+.sube { margin-top: 0; padding-top: var(--blq); }
+.vacio strong, .vacio h2, .tarjeta .vacio strong { font: 400 1.35rem/1.2 var(--serif); font-variant-numeric: lining-nums; }
+.vacio { padding: var(--pad); }
+.pagina > div:empty, .pagina > section:empty { display: none; }
+.cab-hoy, .heroe, .atajos { width: min(calc(100% - 2 * var(--gutter)), 1096px) !important; margin-inline: auto !important; }

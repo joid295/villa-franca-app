@@ -1,6 +1,17 @@
-/* Más — Settings: tu perfil, cambiar PIN y salir. */
-import { h, inicial, hoja, toast, conBoton } from '../ui.js';
+/* Más — panel de grupos: lo que no cabe en el menú diario, ordenado por tema, más tu cuenta.
+   Para sumar un módulo nuevo basta una línea en GRUPOS: el menú de abajo no cambia. */
+import { h, inicial, hoja, toast, conBoton, icono } from '../ui.js';
 import { cambiarPin } from '../api.js';
+
+const GRUPOS = (ctx) => [
+  { titulo: 'Negocio', tono: 'a1', items: [
+    { ruta: '/carta', icono: 'carta', titulo: 'Carta y precios', desc: 'Disponibilidad y precios de cada producto', ver: ctx.esAdmin() }] },
+  { titulo: 'Sistema', tono: 'a3', items: [
+    { ruta: '/equipo', icono: 'equipo', titulo: 'Equipo', desc: 'Personas, roles y PIN', ver: ctx.esAdmin() },
+    { ruta: '/permisos', icono: 'permisos', titulo: 'Permisos', desc: 'Qué puede hacer cada rol', ver: ctx.esAdmin() },
+    { ruta: '/modulos', icono: 'modulos', titulo: 'Módulos', desc: 'Encender o apagar partes de la app', ver: ctx.esAdmin() },
+    { ruta: '/bitacora', icono: 'bitacora', titulo: 'Bitácora', desc: 'Quién hizo qué y cuándo', ver: ctx.esAdmin() }] }
+];
 
 export default async function mas(ctx) {
   const p = ctx.perfil;
@@ -11,12 +22,14 @@ export default async function mas(ctx) {
       pie: (c) => h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { if (!/^\d{6}$/.test(a)) { err.textContent = 'El PIN debe tener 6 números.'; return; } if (a !== b) { err.textContent = 'Los PIN no coinciden.'; return; }
         try { await cambiarPin(a); c(); toast('PIN cambiado', 'ok'); } catch (x) { err.textContent = x.message; } }) }, 'Guardar PIN') });
   }
-  return h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, 'Más')),
-    h('div', { class: 'tarjeta', style: 'display:flex;gap:12px;align-items:center' }, h('span', { class: 'av' }, inicial(p.nombre)), h('div', null, h('b', null, p.nombre), h('div', { class: 'm' }, p.roles.join(', ')))),
-    h('div', { class: 'lista', style: 'margin-top:12px' },
-      ctx.esAdmin() ? h('a', { class: 'fila fila-enlace', href: '#/carta' }, h('div', { class: 'cuerpo t' }, 'Carta y disponibilidad')) : null,
-      ctx.puede('verificar_pagos') ? h('a', { class: 'fila fila-enlace', href: '#/verificar' }, h('div', { class: 'cuerpo t' }, 'Transferencias por verificar')) : null,
-      h('button', { class: 'fila fila-enlace', type: 'button', onClick: pin }, h('div', { class: 'cuerpo t' }, 'Cambiar PIN'))),
-    h('button', { class: 'btn bloque fantasma', style: 'margin-top:16px', type: 'button', onClick: ctx.cerrarSesion }, 'Cerrar sesión'),
-    h('p', { class: 'xs', style: 'text-align:center;margin-top:16px' }, 'Villa Franca v' + ctx.version));
+  const tile = (it, tono) => h('a', { class: 'tile ' + tono, href: '#' + it.ruta }, h('i', null, icono(it.icono)), h('b', null, it.titulo), h('span', null, it.desc));
+  const grupos = GRUPOS(ctx).map((g) => ({ ...g, items: g.items.filter((i) => i.ver) })).filter((g) => g.items.length);
+  return h('main', { class: 'pagina' },
+    h('header', { class: 'cab' }, h('h1', null, 'Más')),
+    h('section', { class: 'perfil-tarjeta' }, h('span', { class: 'av' }, inicial(p.nombre)), h('div', { class: 'cuerpo' }, h('b', null, p.nombre), h('div', { class: 'chips-roles' }, p.roles.map((r) => h('span', { class: 'etiqueta' + (r === 'Administrador' ? ' farol' : '') }, r))))),
+    grupos.map((g) => h('section', { class: 'grupo-mas' }, h('h2', { class: 'titulo-seccion' }, g.titulo), h('div', { class: 'tiles' }, g.items.map((i) => tile(i, g.tono))))),
+    h('section', { class: 'grupo-mas' }, h('h2', { class: 'titulo-seccion' }, 'Mi cuenta'), h('div', { class: 'lista' },
+      h('button', { class: 'fila fila-enlace', type: 'button', onClick: pin }, h('div', { class: 'cuerpo t' }, 'Cambiar mi PIN')),
+      h('button', { class: 'fila fila-enlace', type: 'button', onClick: ctx.cerrarSesion }, h('div', { class: 'cuerpo t' }, 'Cerrar sesión')))),
+    h('p', { class: 'xs pie-version' }, 'Villa Franca v' + ctx.version));
 }
