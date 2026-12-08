@@ -14,11 +14,13 @@ export default async function cocina(ctx) {
   async function mover(k, estado, btn, motivo) {
     await conBoton(btn, async () => { try { await rpc('comanda_estado', { p: { comanda: k.ID_Comanda, estado, motivo } }); await cargar(); ctx.refrescarResumen(); } catch (e) { toast(e.message, 'error'); } });
   }
+  const vistos = new Set(); let arranque = true;
   function tarjeta(k) {
+    const nuevo = !arranque && !vistos.has(k.ID_Comanda); vistos.add(k.ID_Comanda);
     const sig = k.Estado === 'Pendiente' ? ['En preparación', 'Empezar'] : k.Estado === 'En preparación' ? ['Listo', 'Marcar listo'] : ['Entregado', 'Entregado'];
     const entrega = k.Estado === 'Listo';
     const mostrar = entrega ? ctx.puede('vender') : puedeTocar(k);
-    return h('article', { class: 'pedido ' + (k.Estado === 'Listo' ? '' : k.nivel), 'data-destino': k.Destino },
+    return h('article', { class: 'pedido ' + (k.Estado === 'Listo' ? '' : k.nivel) + (nuevo ? ' nuevo' : ''), 'data-destino': k.Destino },
       h('header', null, h('b', null, k.Ubicacion || 'Sin lugar'), h('span', { class: 'xs' }, k.Destino), h('span', { class: 'tiempo' }, k.minutos + ' min'), k.Prioridad === 'Urgente' ? h('span', { class: 'etiqueta farol' }, 'URGENTE') : null),
       h('ul', null, k.items.map((i) => h('li', null, h('b', null, i.cantidad + '×'), ' ' + i.descripcion))),
       k.Notas ? h('p', { class: 'nota' }, k.Notas) : null,
@@ -44,6 +46,6 @@ export default async function cocina(ctx) {
   const pedirLuz = async () => { try { if (navigator.wakeLock && !document.hidden) luz = await navigator.wakeLock.request('screen'); } catch (e) { /* sin permiso */ } };
   pedirLuz(); document.addEventListener('visibilitychange', pedirLuz); ctx.alLimpiar(() => { document.removeEventListener('visibilitychange', pedirLuz); if (luz) luz.release().catch(() => {}); });
   raiz.append(h('header', { class: 'cab' }, h('h1', null, destino || 'Cocina y barra')), h('div', { class: 'cocina-barra' }, seg, bSon, bPan), tablero);
-  await cargar(); ctx.cada(5000, () => cargar().catch(() => {}));
+  await cargar(); arranque = false; ctx.cada(5000, () => cargar().catch(() => {}));
   return raiz;
 }

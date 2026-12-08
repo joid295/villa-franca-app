@@ -504,3 +504,45 @@ nav.inferior a { padding-top: 14px; }
 .cuerpo-entrada { margin-inline: var(--e3); }
 .linea-recibo .btn.peligro { background: none; box-shadow: none; padding: 4px 6px; min-height: 0; font-size: var(--t-xs); text-decoration: underline; color: #8a3a22; border: 0; }
 .lista { overflow: hidden; }
+
+/* ===== 14. Movimiento con propósito (100–500 ms; solo transform/opacity; se apaga con "reducir movimiento") ===== */
+:root { --d-rapida: 140ms; --d-media: 260ms; --d-lenta: 480ms; --suave-sal: cubic-bezier(.22, 1, .36, 1); }
+/* Orientación: al cambiar de pantalla el contenido entra en cascada corta */
+@keyframes aparece { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.entra > :not(.barra-accion):not(.ticket):not(dialog) { animation: aparece var(--d-lenta) var(--suave-sal) both; }
+.entra > :nth-child(2) { animation-delay: 50ms; } .entra > :nth-child(3) { animation-delay: 100ms; } .entra > :nth-child(4) { animation-delay: 150ms; } .entra > :nth-child(5) { animation-delay: 200ms; } .entra > :nth-child(n+6) { animation-delay: 250ms; }
+.entra > .escena { animation-name: aparece-suave; } @keyframes aparece-suave { from { opacity: 0; } to { opacity: 1; } }
+/* Respuesta táctil: todo lo tocable se hunde un poco */
+.btn, .chip, .ubic, .fila-enlace, .tarjeta-enlace, .aldea .alp, .teclado button, nav.inferior a, .producto .paso button { transition: transform var(--d-rapida) var(--suave-sal), background-color var(--d-rapida), box-shadow var(--d-rapida), border-color var(--d-rapida); }
+.btn:active, .chip:active, .ubic:active, .fila-enlace:active, .tarjeta-enlace:active, .aldea .alp:active, .teclado button:active { transform: scale(.96); }
+@media (hover: hover) { .ubic:hover, .tarjeta-enlace:hover { transform: translateY(-2px); border-color: var(--oro); } .btn:hover { filter: brightness(1.06); } }
+/* Hojas y avisos: entran y salen */
+dialog.hoja.sale { animation: baja var(--d-rapida) ease-in both; } dialog.hoja.sale::backdrop { opacity: 0; transition: opacity var(--d-rapida); }
+@keyframes baja { to { transform: translateY(40px); opacity: 0; } } dialog.hoja::backdrop { background: rgba(5, 3, 1, .66); animation: velo var(--d-media) ease both; } @keyframes velo { from { opacity: 0; } }
+.toast.sale { animation: sal-toast 200ms ease-in both; } @keyframes sal-toast { to { transform: translateY(12px); opacity: 0; } }
+/* Confirmación a pantalla completa: aro + visto que se dibuja (enviar, cobrar, reservar) */
+.exito { position: fixed; inset: 0; z-index: 400; display: grid; place-content: center; justify-items: center; gap: var(--e3); background: rgba(10, 6, 3, .72); animation: velo 160ms ease both; pointer-events: none; } .exito.sale { opacity: 0; transition: opacity 240ms; }
+.exito svg { width: 96px; height: 96px; fill: none; stroke-linecap: round; stroke-linejoin: round; } .exito .aro { stroke: var(--oro-claro); stroke-width: 3; stroke-dasharray: 176; stroke-dashoffset: 176; animation: dibuja 520ms var(--suave-sal) forwards; } .exito .visto { stroke: var(--ok); stroke-width: 5; stroke-dasharray: 48; stroke-dashoffset: 48; animation: dibuja 360ms 300ms var(--suave-sal) forwards; }
+.exito p { font: 800 var(--t-xl) Alegreya, serif; color: var(--tinta); animation: aparece 360ms 250ms var(--suave-sal) both; } @keyframes dibuja { to { stroke-dashoffset: 0; } }
+/* Pedido: la fila toca y destella; la barra con el total rebota al sumar */
+.producto.flash { animation: destello 600ms ease-out; } @keyframes destello { from { background: rgba(240, 203, 111, .30); } }
+.barra-accion.pop .btn.sec { animation: rebota 300ms var(--suave-sal); } @keyframes rebota { 40% { transform: scale(1.05); } }
+.producto .paso output { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 800; }
+/* Cocina: ticket nuevo entra con brillo; lo urgente respira; el tiempo se vuelve rojo despacio */
+.pedido.nuevo { animation: entra-ticket 700ms var(--suave-sal) both, brillo-ticket 2.4s ease-out; } @keyframes entra-ticket { from { opacity: 0; transform: translateX(-24px) scale(.97); } } @keyframes brillo-ticket { 0% { box-shadow: 0 0 0 0 rgba(240, 203, 111, .8); } 100% { box-shadow: 0 0 0 18px rgba(240, 203, 111, 0); } }
+.pedido.urgente { animation: respira 2.2s ease-in-out infinite; } @keyframes respira { 50% { box-shadow: 0 0 0 4px rgba(255, 156, 131, .35); } }
+.pedido .tiempo { transition: color 600ms; } .pedido .btn { transition: transform 120ms var(--suave-sal); }
+/* Calendario: las reservas crecen desde su llegada; hoy late suave */
+.bar { transform-origin: left center; animation: crece 520ms var(--suave-sal) both; } @keyframes crece { from { transform: scaleX(.2); opacity: 0; } }
+.cal-d.hoy b { animation: late-hoy 2.6s ease-in-out infinite; } @keyframes late-hoy { 50% { box-shadow: 0 0 0 5px rgba(238, 125, 46, .25); } }
+/* Aldea: las ventanas se encienden de una en una; el paisaje sube más lento al hacer scroll */
+.alp.casa .vent, .alp.llega .vent { animation: enciende 700ms var(--suave-sal) both, brilla 4s 1.2s ease-in-out infinite; } .aldea .alp:nth-child(2) .vent { animation-delay: 220ms, 1.4s; } .aldea .alp:nth-child(3) .vent { animation-delay: 440ms, 1.6s; } .aldea .alp:nth-child(4) .vent { animation-delay: 660ms, 1.8s; }
+@keyframes enciende { from { fill: #1a0f08; filter: none; } }
+.escena > .paisaje { transform: translateY(calc(var(--py, 0) * 1px)); will-change: transform; }
+/* Tejado de la pestaña activa: se asienta al llegar */
+nav.inferior a[aria-current="page"]::before { animation: tejado 360ms var(--suave-sal) both; } @keyframes tejado { from { transform: translateY(-8px) scaleY(.4); opacity: 0; } }
+/* Esqueleto de carga en tono madera */
+.esq { background: linear-gradient(100deg, var(--superficie-2) 30%, #4a3320 50%, var(--superficie-2) 70%); background-size: 220% 100%; }
+/* Sello de pagado: golpe seco */
+.sello-pagado { animation: sella 420ms var(--suave-sal) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .escena > .paisaje { transform: none; } }

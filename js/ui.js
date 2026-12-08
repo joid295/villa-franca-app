@@ -60,7 +60,7 @@ export const inicial = (n) => (String(n || '?').trim()[0] || '?').toUpperCase();
 
 export function toast(texto, tipo) {
   const cont = document.getElementById('toasts'), t = h('div', { class: 'toast ' + (tipo || ''), role: tipo === 'error' ? 'alert' : 'status' }, texto);
-  cont.append(t); setTimeout(() => t.remove(), tipo === 'error' ? 6000 : 3200);
+  cont.append(t); vibrar(tipo === 'error' ? [30, 50, 30] : 10); setTimeout(() => { t.classList.add('sale'); setTimeout(() => t.remove(), 200); }, tipo === 'error' ? 6000 : 3000);
 }
 
 export function cargando(n) { const c = h('div', { 'aria-busy': 'true', 'aria-label': 'Cargando' }); for (let i = 0; i < (n || 3); i++) c.append(h('div', { class: 'esq' })); return c; }
@@ -75,7 +75,7 @@ export function errorCaja(e, reintentar) {
 /* Hoja inferior accesible (usa <dialog>: foco atrapado, Esc cierra). cuerpo/pie reciben la hoja para cerrarla. */
 export function hoja({ titulo, cuerpo, pie, alCerrar }) {
   const d = h('dialog', { class: 'hoja', 'aria-label': titulo });
-  const cerrar = (v) => { d.dataset.valor = v === undefined ? '' : String(v); d.close(); };
+  const cerrar = (v) => { if (d.dataset.cerrando) return; d.dataset.cerrando = '1'; d.dataset.valor = v === undefined ? '' : String(v); if (reducido()) { d.close(); return; } d.classList.add('sale'); setTimeout(() => d.close(), 170); };
   d.append(h('div', { class: 'hoja-cab' }, h('h2', null, titulo), h('button', { class: 'icono-btn', type: 'button', 'aria-label': 'Cerrar', onClick: () => cerrar() }, icono('cerrar'))));
   d.append(h('div', { class: 'hoja-cuerpo' }, typeof cuerpo === 'function' ? cuerpo(cerrar) : cuerpo));
   if (pie) d.append(h('div', { class: 'hoja-pie' }, typeof pie === 'function' ? pie(cerrar) : pie));
@@ -120,3 +120,21 @@ export async function conBoton(btn, fn) {
 
 const CASITA = '<svg class="casita" viewBox="0 0 100 84" aria-hidden="true"><path class="tejado" d="M50 4 96 76H4Z"/><path class="vent" d="M50 34 69 72H31Z"/><path class="cruz" d="M50 40v32M41 58h18"/><path class="suelo" d="M0 78h100"/><g class="humo"><circle cx="76" cy="14" r="3"/><circle cx="82" cy="6" r="2.2"/></g></svg>';
 export function cabana() { const t = document.createElement('template'); t.innerHTML = CASITA; return t.content.firstChild; }
+
+/* Movimiento con propósito: cada animación confirma una acción, orienta o llama la atención. Respeta "reducir movimiento". */
+export const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const vibrar = (p) => { try { if (navigator.vibrate && !reducido()) navigator.vibrate(p); } catch (e) { /* sin vibración */ } };
+export function animarCifras(raiz) {
+  if (reducido()) return;
+  raiz.querySelectorAll('.grande, .total-grande b, .cifra b').forEach((el) => {
+    if (el.dataset.animado) return; const m = /^\$([\d,]+\.\d{2})$/.exec(el.textContent.trim()); if (!m) return;
+    el.dataset.animado = '1'; const meta = Number(m[1].replace(/,/g, '')), t0 = performance.now();
+    const paso = (t) => { const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3); el.textContent = dinero(meta * e); if (k < 1) requestAnimationFrame(paso); else el.textContent = dinero(meta); }; requestAnimationFrame(paso);
+  });
+}
+const CHECK = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="aro" cx="32" cy="32" r="28"/><path class="visto" d="M19 33l9 9 18-20"/></svg>';
+export function exito(texto) {
+  const t = document.createElement('template'); t.innerHTML = CHECK; vibrar([18, 40, 18]);
+  const el = h('div', { class: 'exito', role: 'status' }, t.content.firstChild, h('p', null, texto)); document.body.append(el);
+  setTimeout(() => el.classList.add('sale'), 950); setTimeout(() => el.remove(), 1200);
+}

@@ -1,5 +1,5 @@
 /* Nueva reserva — Form: fechas → alpinas libres → personas y paquete → cliente. El precio se calcula mientras eliges. */
-import { h, llenar, dinero, toast, conBoton } from '../ui.js';
+import { h, llenar, dinero, toast, conBoton, exito } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
 
@@ -59,7 +59,7 @@ export default async function nueva(ctx, [alpina, fecha]) {
     if (!ids.length) { err.textContent = 'Elige al menos una alpina.'; return; } if (e.nombre.trim().length < 2) { err.textContent = 'Escribe el nombre del cliente.'; document.getElementById('cn').focus(); return; }
     await conBoton(btn, async () => { try {
       const r = await rpc('crear_reserva', { p: { alpinas: ids.map((id) => ({ alpina: id, ...e.elegidas[id] })), llegada: iso(e.llegada, '15:00'), salida: iso(e.salida, '11:00'), origen: e.origen, notas: e.notas, cliente: { nombre: e.nombre.trim(), telefono: e.telefono.trim() } } });
-      toast('Reserva creada · anticipo ' + dinero(r.anticipoRequerido), 'ok'); ctx.refrescarResumen(); ctx.ir('/reservas');
+      exito('Reserva creada · anticipo ' + dinero(r.anticipoRequerido)); ctx.refrescarResumen(); ctx.ir('/reservas');
     } catch (x) { err.textContent = x.message; toast(x.message, 'error'); if (x.codigo === 'NO_DISPONIBLE') disponibilidad(); } });
   }
   pintarFechas(); pintarCliente(); pintarBarra(); disponibilidad();

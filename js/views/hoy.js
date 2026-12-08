@@ -45,5 +45,6 @@ export default async function hoy(ctx) {
   const alResumen = (e) => pintar(e.detail);
   window.addEventListener('resumen', alResumen); ctx.alLimpiar(() => window.removeEventListener('resumen', alResumen));
   const ini = ctx.resumen(); pintar(ini || {}); if (!ini) await ctx.refrescarResumen();
+  const esc = raiz.querySelector('.escena'); if (esc) { let q = 0; const mover = () => { q = 0; esc.style.setProperty('--py', Math.min(40, window.scrollY * .28).toFixed(1)); }; const alScroll = () => { if (!q) q = requestAnimationFrame(mover); }; window.addEventListener('scroll', alScroll, { passive: true }); ctx.alLimpiar(() => window.removeEventListener('scroll', alScroll)); }
   return raiz;
 }

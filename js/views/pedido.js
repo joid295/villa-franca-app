@@ -1,6 +1,6 @@
 /* Pedido — List / Index del menú. Paso 1: ¿dónde? (mesa o alpina). Paso 2: elegir y enviar.
    El mesero nunca crea cuentas a mano: la cuenta de cada lugar se abre sola y se reutiliza. */
-import { h, llenar, icono, dinero, vacio, cargando, errorCaja, hoja, toast, conBoton } from '../ui.js';
+import { h, llenar, icono, dinero, vacio, cargando, errorCaja, hoja, toast, conBoton, exito, vibrar } from '../ui.js';
 import { rpc } from '../api.js';
 
 let cacheMenu = null, cacheMenuAt = 0;
@@ -48,7 +48,7 @@ async function pantallaPedido(ctx, ubic) {
     let l = lineaDe(m);
     if (!l) { if (d < 0) return; l = { producto: m.id, nombre: nombre(m), precio: m.precio, cantidad: 0, opciones: [], nota: '' }; carrito.push(l); }
     l.cantidad = Math.min(50, l.cantidad + d); if (l.cantidad <= 0) carrito = carrito.filter((x) => x !== l);
-    guardar(); pintarLista(); pintarBarra();
+    guardar(); pintarLista(); pintarBarra(); if (d > 0) { vibrar(8); const r = lista.querySelector('[data-id="' + m.id + '"]'); if (r) r.classList.add('flash'); }
   }
   function conOpciones(m) {
     const g = m.grupo, sel = new Set(); let notaLinea = '';
@@ -74,7 +74,7 @@ async function pantallaPedido(ctx, ubic) {
       : l ? h('div', { class: 'paso' }, h('button', { type: 'button', 'aria-label': 'Quitar uno', onClick: () => agregarSimple(m, -1) }, '−'), h('output', null, l.cantidad), h('button', { type: 'button', 'aria-label': 'Agregar uno', onClick: () => agregarSimple(m, 1) }, '+'))
       : h('button', { class: 'btn chico', type: 'button', 'aria-label': 'Agregar ' + nombre(m), onClick: () => agregarSimple(m, 1) }, 'Agregar');
     const cantidadOpc = carrito.filter((x) => x.producto === m.id && (x.opciones.length || x.nota)).reduce((s, x) => s + x.cantidad, 0);
-    return h('div', { class: 'producto' + (m.agotado ? ' agotado' : '') }, h('span', { class: 'mono c' + (1 + (m.categoria.length % 4)), 'aria-hidden': 'true' }, m.producto[0].toUpperCase()), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, nombre(m)), h('div', { class: 's' }, m.descripcion ? m.descripcion + ' · ' : '', cantidadOpc ? h('b', null, cantidadOpc + ' en el pedido · ') : null, dinero(m.precio))), control);
+    return h('div', { class: 'producto' + (m.agotado ? ' agotado' : ''), 'data-id': m.id }, h('span', { class: 'mono c' + (1 + (m.categoria.length % 4)), 'aria-hidden': 'true' }, m.producto[0].toUpperCase()), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, nombre(m)), h('div', { class: 's' }, m.descripcion ? m.descripcion + ' · ' : '', cantidadOpc ? h('b', null, cantidadOpc + ' en el pedido · ') : null, dinero(m.precio))), control);
   }
   function pintarLista() {
     const q = texto.trim().toLowerCase();
@@ -86,7 +86,7 @@ async function pantallaPedido(ctx, ubic) {
   function pintarChips() { chips.replaceChildren(...cats.map((c) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c === cat), onClick: () => { cat = c; pintarChips(); pintarLista(); } }, c))); }
   function pintarBarra() {
     llenar(barra, carrito.length ? h('div', { class: 'dentro' }, h('button', { class: 'btn sec', type: 'button', onClick: revisar }, cuantos() + (cuantos() === 1 ? ' ítem' : ' ítems') + ' · ' + dinero(totalCarrito())), h('button', { class: 'btn', type: 'button', onClick: (e) => enviar(e.currentTarget) }, 'Enviar pedido')) : null);
-    barra.hidden = !carrito.length; pintarTicket();
+    barra.hidden = !carrito.length; barra.classList.remove('pop'); void barra.offsetWidth; barra.classList.add('pop'); pintarTicket();
   }
   const ticket = h('aside', { class: 'ticket', 'aria-label': 'Pedido actual' });
   function pintarTicket() {
@@ -117,7 +117,7 @@ async function pantallaPedido(ctx, ubic) {
       try {
         const cta = await rpc('cuenta_de_ubicacion', { p_nombre: ubic });
         const r = await rpc('item_agregar', { p: { cuenta: cta.ID_Cuenta, ubicacion: ubic, prioridad: urgente ? 'Urgente' : 'Normal', notaComanda: nota, items: carrito.map((l) => ({ producto: l.producto, cantidad: l.cantidad, opciones: l.opciones, nota: l.nota })) } });
-        carrito.forEach((l) => { frec[l.producto] = (frec[l.producto] || 0) + l.cantidad; }); try { localStorage.setItem('vf2_frecuentes', JSON.stringify(frec)); } catch (e) { /* ignorar */ } carrito = []; guardar(); if (cerrar) cerrar(); toast('Pedido enviado a ' + (r.comandas.length > 1 ? 'cocina y barra' : 'preparación'), 'ok'); ctx.refrescarResumen(); ctx.ir('/cuenta/' + cta.ID_Cuenta);
+        carrito.forEach((l) => { frec[l.producto] = (frec[l.producto] || 0) + l.cantidad; }); try { localStorage.setItem('vf2_frecuentes', JSON.stringify(frec)); } catch (e) { /* ignorar */ } carrito = []; guardar(); if (cerrar) cerrar(); exito('Enviado a ' + (r.comandas.length > 1 ? 'cocina y barra' : 'preparación')); ctx.refrescarResumen(); ctx.ir('/cuenta/' + cta.ID_Cuenta);
       } catch (e) {
         if (e.codigo === 'AGOTADO' || e.codigo === 'SIN_STOCK') { try { items = await menu(true); } catch (x) { /* ignorar */ } pintarLista(); }
         toast(e.message, 'error');

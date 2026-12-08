@@ -1,5 +1,5 @@
 /* Cuenta — Detail / Record: lo consumido, lo cobrado y lo que falta. La acción principal (Cobrar) siempre a mano. */
-import { h, llenar, dinero, vacio, hoja, toast, confirmar, pedirTexto, conBoton } from '../ui.js';
+import { h, llenar, dinero, vacio, hoja, toast, confirmar, pedirTexto, conBoton, exito } from '../ui.js';
 import { rpc } from '../api.js';
 import { panelLista } from './cuentas.js';
 
@@ -79,7 +79,7 @@ export default async function cuenta(ctx, [id]) {
         const monto = metodo === 'Efectivo' ? Math.min(saldo, num(recibido) || saldo) : saldo;
         const p = { cuenta: id, metodo, monto };
         if (metodo === 'Transferencia') { if (!ref) { err.textContent = 'Escribe el número del comprobante.'; return; } p.referencia = ref; }
-        try { await rpc('pago_registrar', { p }); cerrar(); toast('Cobro registrado', 'ok'); ctx.refrescarResumen(); await cargar(); }
+        try { await rpc('pago_registrar', { p }); cerrar(); exito('Cobro registrado'); ctx.refrescarResumen(); await cargar(); }
         catch (x) { err.textContent = x.message; }
       }) }, 'Registrar cobro') });
     }

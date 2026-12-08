@@ -1,7 +1,7 @@
 /* Villa Franca — arranque, navegación y sesión.
    Cada pantalla es un módulo en views/ que devuelve su página; aquí solo se decide cuál mostrar y qué menú ve cada persona. */
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
-import { h, icono, toast, cargando, errorCaja } from './ui.js';
+import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
 const VERSION = '1.0.0';
 const $app = document.getElementById('app');
@@ -59,7 +59,7 @@ function pintarMenu(ruta) {
 
 async function refrescarResumen() {
   if (!estado.perfil) return null;
-  try { estado.resumen = await rpc('resumen_hoy'); window.dispatchEvent(new CustomEvent('resumen', { detail: estado.resumen })); pintarMenu(estado.ruta); return estado.resumen; }
+  try { const antes = estado.resumen && estado.resumen.comandas ? Number(estado.resumen.comandas.listas) : null; estado.resumen = await rpc('resumen_hoy'); const ahora = estado.resumen.comandas ? Number(estado.resumen.comandas.listas) : 0; if (antes !== null && ahora > antes && puede('vender')) { vibrar([40, 70, 40]); toast('Hay un pedido listo para recoger', 'ok'); } window.dispatchEvent(new CustomEvent('resumen', { detail: estado.resumen })); pintarMenu(estado.ruta); return estado.resumen; }
   catch (e) { if (e.codigo === 'NO_AUTORIZADO') cerrarSesion(e.message); return null; }
 }
 
@@ -91,7 +91,7 @@ async function alRuta() {
     const pagina = await modulo.default(ctx, hallada.m.slice(1).map((x) => x && decodeURIComponent(x)));
     if (marca !== estado.marca) return;
     pagina.id = 'contenido'; pagina.setAttribute('tabindex', '-1');
-    $app.replaceChildren(pagina); window.scrollTo(0, 0);
+    $app.replaceChildren(pagina); window.scrollTo(0, 0); pagina.classList.add('entra'); setTimeout(() => animarCifras(pagina), 120); setTimeout(() => animarCifras(pagina), 1100);
   } catch (e) {
     if (marca !== estado.marca) return;
     if (e instanceof ApiError && e.codigo === 'NO_AUTORIZADO') return cerrarSesion(e.message);
