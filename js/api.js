@@ -2,7 +2,7 @@
    Sin librerías: una PWA liviana. La seguridad real está en la base (permisos por rol); la clave de aquí es pública por diseño. */
 const URL_BASE = 'https://fcrafpmkuqyslwvvtgfb.supabase.co';
 const CLAVE = 'sb_publishable_X5_n64vGXF4xN5s_3rT2-g_MsKnC8fP';
-const LS = 'vf2_sesion', DOMINIO = '@villafranca.app';
+const LS = 'vf2_sesion';
 
 export class ApiError extends Error { constructor(codigo, mensaje) { super(mensaje); this.codigo = codigo; } }
 
@@ -53,13 +53,19 @@ async function token() {
 export const listaUsuarios = () => http('/rest/v1/rpc/usuarios_login', { method: 'POST', body: '{}' });
 
 export async function entrar(usuario, pin) {
-  let r;
-  try { r = await http('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: String(usuario).trim().toLowerCase() + DOMINIO, password: String(pin) }) }); }
-  catch (e) { if (e.codigo === 'RED') throw e; throw new ApiError('CREDENCIALES', 'Usuario o PIN incorrecto. Revisa e inténtalo otra vez.'); }
+  /* El PIN lo revisa una función del servidor que cuenta los intentos: 5 fallos bloquean 10 minutos. */
+  let res, d = null;
+  try {
+    res = await fetch(URL_BASE + '/functions/v1/login', { method: 'POST', headers: { apikey: CLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: String(usuario).trim().toLowerCase(), pin: String(pin) }) });
+    d = await res.json().catch(() => null);
+  } catch (e) { throw new ApiError('RED', 'Sin conexión. Revisa tu internet e inténtalo de nuevo.'); }
+  if (res.status === 429) { const m = Math.max(1, Math.ceil(((d && d.segundos) || 600) / 60)); throw new ApiError('BLOQUEADO', 'Demasiados intentos. Espera ' + m + (m === 1 ? ' minuto' : ' minutos') + ' o pide al administrador que te desbloquee.'); }
+  if (res.status === 401) { const r = d && d.restantes; throw new ApiError('CREDENCIALES', 'Usuario o PIN incorrecto.' + (r > 0 && r <= 3 ? ' Te quedan ' + r + (r === 1 ? ' intento.' : ' intentos.') : (r === 0 ? ' Tu usuario se bloqueó unos minutos.' : ''))); }
+  if (!res.ok || !d || !d.access_token) throw new ApiError('ERROR', 'No pudimos entrar ahora. Inténtalo otra vez en un momento.');
   let perfil;
-  try { perfil = await http('/rest/v1/rpc/mi_perfil', { method: 'POST', body: '{}' }, r.access_token); }
+  try { perfil = await http('/rest/v1/rpc/mi_perfil', { method: 'POST', body: '{}' }, d.access_token); }
   catch (e) { throw new ApiError('CREDENCIALES', 'Este usuario está desactivado. Habla con el administrador.'); }
-  guardar({ token: r.access_token, refresh: r.refresh_token, expira: r.expires_at * 1000, perfil });
+  guardar({ token: d.access_token, refresh: d.refresh_token, expira: d.expires_at * 1000, perfil });
   return perfil;
 }
 
@@ -74,5 +80,5 @@ export async function cambiarPin(nuevo) {
   if (/^(\d)\1{5}$/.test(nuevo) || '0123456789876543210'.includes(nuevo)) throw new ApiError('VALIDACION', 'Elige un PIN menos obvio (nada de 111111 ni 123456).');
   const t = await token();
   if (!t) throw new ApiError('NO_AUTORIZADO', 'Tu sesión venció. Entra de nuevo.');
-  await http('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: nuevo }) }, t);
+  await http('/rest/v1/rpc/cambiar_pin', { method: 'POST', body: JSON.stringify({ p_nuevo: nuevo }) }, t);
 }

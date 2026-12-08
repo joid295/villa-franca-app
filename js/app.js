@@ -3,11 +3,11 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.1 · 8 dic · proporciones y vista por rol';
+const VERSION = '2.2 · 8 dic · equipo, permisos y login seguro';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
-export const puede = (p) => !!estado.perfil && (estado.perfil.modulos.includes('*') || estado.perfil.modulos.includes(p));
+export const puede = (p) => !!estado.perfil && !(estado.perfil.apagados || []).includes(p) && (estado.perfil.modulos.includes('*') || estado.perfil.modulos.includes(p));
 export const esAdmin = () => !!estado.perfil && estado.perfil.modulos.includes('*');
 const sirveCocina = () => puede('preparar_cocina') || puede('preparar_barra');
 
@@ -36,7 +36,12 @@ const AREAS = [
   { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => puede('verificar_pagos'), tabs: [
     { ruta: '/dinero', texto: 'Resumen', ver: () => puede('verificar_pagos'), raiz: /^\/dinero$/ },
     { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar }] },
-  { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/(mas|carta)$/ }] }
+  { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [
+    { ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/(mas|carta)$/ },
+    { ruta: '/equipo', texto: 'Equipo', ver: esAdmin, raiz: /^\/equipo$/ },
+    { ruta: '/permisos', texto: 'Permisos', ver: esAdmin, raiz: /^\/permisos$/ },
+    { ruta: '/modulos', texto: 'Módulos', ver: esAdmin, raiz: /^\/modulos$/ },
+    { ruta: '/bitacora', texto: 'Bitácora', ver: esAdmin, raiz: /^\/bitacora$/ }] }
 ];
 const pestanasVisibles = (a) => a.tabs.filter((t) => t.ver());
 const areaDe = (ruta) => AREAS.filter((a) => a.ver()).find((a) => a.tabs.some((t) => (t.raiz && t.raiz.test(ruta)) || (t.dentro && t.dentro.test(ruta)) || (t.ruta === '/' && ruta === '/')));
@@ -56,6 +61,10 @@ const RUTAS = [
   [/^\/dinero$/, './views/dinero.js', () => puede('verificar_pagos')],
   [/^\/verificar$/, './views/verificar.js', () => puede('verificar_pagos')],
   [/^\/carta$/, './views/carta.js', esAdmin],
+  [/^\/equipo$/, './views/equipo.js', esAdmin],
+  [/^\/permisos$/, './views/permisos.js', esAdmin],
+  [/^\/modulos$/, './views/modulos.js', esAdmin],
+  [/^\/bitacora$/, './views/bitacora.js', esAdmin],
   [/^\/mas$/, './views/mas.js', () => true]
 ];
 

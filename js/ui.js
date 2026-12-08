@@ -168,3 +168,29 @@ export function exito(texto) {
   const el = h('div', { class: 'exito', role: 'status' }, t.content.firstChild, h('p', null, texto)); document.body.append(el);
   setTimeout(() => el.classList.add('sale'), 950); setTimeout(() => el.remove(), 1200);
 }
+
+/* Interruptor accesible (role=switch). alCambiar(nuevo) puede lanzar error: se revierte solo. */
+export function interruptor({ activo, etiqueta, bloqueado, alCambiar }) {
+  const b = h('button', { class: 'interruptor', type: 'button', role: 'switch', 'aria-checked': String(!!activo), 'aria-label': etiqueta, disabled: !!bloqueado });
+  b.append(h('span', { class: 'perilla' }));
+  b.addEventListener('click', async () => {
+    const nuevo = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', String(nuevo)); b.setAttribute('aria-busy', 'true');
+    try { await alCambiar(nuevo); } catch (e) { b.setAttribute('aria-checked', String(!nuevo)); toast(e.message, 'error'); } finally { b.removeAttribute('aria-busy'); }
+  });
+  return b;
+}
+
+/* Selector de tres estados: opciones [{valor, texto}] con una activa. */
+export function segmentos({ opciones, valor, etiqueta, alCambiar }) {
+  const g = h('div', { class: 'segmentos', role: 'group', 'aria-label': etiqueta });
+  const pintar = (v) => g.replaceChildren(...opciones.map((o) => h('button', { type: 'button', 'aria-pressed': String(o.valor === v), onClick: async () => { const antes = v; v = o.valor; pintar(v); try { await alCambiar(o.valor); } catch (e) { v = antes; pintar(v); toast(e.message, 'error'); } } }, o.texto)));
+  pintar(valor); return g;
+}
+
+export function hace(iso) {
+  if (!iso) return 'Nunca ha entrado';
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 90) return 'hace un momento'; if (s < 3600) return 'hace ' + Math.round(s / 60) + ' min'; if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h';
+  const d = Math.round(s / 86400); return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+}
