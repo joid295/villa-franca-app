@@ -983,3 +983,18 @@ nav.inferior a[aria-current="page"] { color: var(--acento) !important; backgroun
 .cab-acc { display: flex; align-items: center; gap: 6px; } .alerta-alergia { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 99px; background: rgba(240, 138, 28, .16); color: var(--farol); font-size: .78rem; font-weight: 700; align-self: flex-start; }
 .huespedes { display: flex; flex-direction: column; gap: var(--blq); } .fila.consent { border-top: 1px solid var(--linea); padding-top: 14px; }
 .bloqueos { margin-top: var(--sec); }
+
+/* §23 Calendario compacto: 7 días a la vista en móvil, filas bajas, etiqueta angosta. */
+.cal-in { --et: 64px; } @media (min-width: 900px) { .cal-in { --et: 104px; } }
+.cal-et { width: var(--et) !important; padding: 4px 8px !important; } .cal-et b { font-size: .8rem !important; line-height: 1.15; } .cal-et .xs { font-size: .64rem !important; }
+.cal-fila { height: 44px !important; } .cal-cab { height: 46px !important; }
+.cal-d { font-size: .62rem !important; gap: 1px; } .cal-d b { font-size: .9rem !important; }
+.cal-d.hoy b { width: 24px; height: 24px; display: grid; place-items: center; font-size: .82rem !important; }
+.cal-c.hoy, .cal-d.hoy { background: color-mix(in srgb, var(--acento) 20%, transparent) !important; color: var(--tinta) !important; }
+.bar { font-size: .66rem !important; }
+.cal-nav { display: flex; flex-wrap: nowrap !important; gap: 6px !important; margin-bottom: 0 !important; align-items: center; } .cal-nav .chip { min-height: 34px; padding: 0 11px; font-size: .78rem; } .cal-nav .m { margin-left: auto !important; font-size: .78rem; white-space: nowrap; }
+.leyenda { gap: 6px 14px !important; font-size: .72rem !important; }
+.fila-limpia { flex-wrap: wrap; row-gap: 6px; } .fila-limpia .cuerpo { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.acc-limpia { flex: 1 1 100%; display: flex; gap: 4px; margin-left: -10px; } .acc-limpia:empty { display: none; } .acc-limpia .xs { margin-left: 10px; }
+.cab-acc .btn { white-space: nowrap; }
+.pagina > .cab:has(.cab-acc) { flex-wrap: nowrap; } .cab-acc { flex: none; } .cab-acc .btn.fantasma { padding: 0 8px; } .cab-acc .btn { padding-inline: 12px; }

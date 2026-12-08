@@ -2,7 +2,7 @@
 import { h, llenar, dinero, vacio, hoja, toast, pedirTexto, conBoton, cargando, exito, confirmar } from '../ui.js';
 import { rpc } from '../api.js';
 
-const CW = 50, DIAS = 14, EC = 5 * 3600e3;
+const CW = 34, DIAS = 14, EC = 5 * 3600e3;
 export const ecFecha = (t) => new Date((typeof t === 'number' ? t : new Date(t).getTime()) - EC).toISOString().slice(0, 10);
 const aDia = (f) => Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10)) / 864e5;
 const suma = (f, n) => new Date((aDia(f) + n) * 864e5).toISOString().slice(0, 10);
@@ -55,7 +55,7 @@ export default async function reservas(ctx) {
       return h('div', { class: 'cal-fila' }, h('div', { class: 'cal-et' }, h('b', null, a.nombre), h('span', { class: 'xs' }, a.tipo)),
         h('div', { class: 'cal-dias' }, dias.map((f) => h('button', { class: 'cal-c' + (f === hoy ? ' hoy' : ''), type: 'button', 'aria-label': 'Reservar ' + a.nombre + ' el ' + corto(f), onClick: () => ctx.ir('/reservas/nueva/' + a.id + '/' + f) })), bar));
     });
-    llenar(zona, h('div', { class: 'cal', tabindex: '0', 'aria-label': 'Calendario de reservas' }, h('div', { class: 'cal-in', style: `min-width:${84 + DIAS * CW}px` }, cab, filas)),
+    llenar(zona, h('div', { class: 'cal', tabindex: '0', 'aria-label': 'Calendario de reservas' }, h('div', { class: 'cal-in', style: `min-width:calc(var(--et) + ${DIAS * CW}px)` }, cab, filas)),
       h('div', { class: 'leyenda', style: 'flex-wrap:wrap' }, h('span', null, h('i', { class: 'k conf' }), 'Confirmada'), h('span', null, h('i', { class: 'k pend' }), 'Falta anticipo'), h('span', null, h('i', { class: 'k casa' }), 'En casa'), h('span', null, h('i', { class: 'k bloq' }), 'Bloqueada')),
       d.reservas.length ? h('section', { class: 'seccion proximas' }, h('h2', null, 'Estancias de estas dos semanas'), h('div', { class: 'lista' }, d.reservas.slice().sort((a, b) => ecFecha(a.llegada).localeCompare(ecFecha(b.llegada))).map((r) => h('button', { class: 'fila', type: 'button', onClick: () => detalle(r) },
         h('div', { class: 'cuerpo' }, h('div', { class: 't' }, r.cliente), h('div', { class: 's' }, (r.alpinas || []).map((x) => (d.alpinas.find((a) => a.id === x.id) || {}).nombre || '').join(', ') + ' · ' + corto(ecFecha(r.llegada)) + ' → ' + corto(ecFecha(r.salida)))),
@@ -128,7 +128,7 @@ export default async function reservas(ctx) {
     h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana anterior', onClick: () => { inicio = suma(inicio, -7); cargar(); } }, '‹ Semana'),
     h('button', { class: 'chip', type: 'button', onClick: () => { inicio = suma(hoy, -1); cargar(); } }, 'Hoy'),
     h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana siguiente', onClick: () => { inicio = suma(inicio, 7); cargar(); } }, 'Semana ›'), titulo);
-  raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('div', { class: 'cab-acc' }, h('button', { class: 'btn chico fantasma', type: 'button', onClick: bloquear }, 'Bloquear'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Nueva reserva'))), nav, zona, zonaBloq);
+  raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('div', { class: 'cab-acc' }, h('button', { class: 'btn chico fantasma', type: 'button', onClick: bloquear }, 'Bloquear'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Reservar'))), nav, zona, zonaBloq);
   await cargar(); cargarBloqueos(); try { const ab = sessionStorage.getItem('vf_abrir'); if (ab) { sessionStorage.removeItem('vf_abrir'); const rr = ultimo && ultimo.reservas.find((x) => x.id === ab); if (rr) detalle(rr); } } catch (e) { /* ignorar */ }
   ctx.cada(30000, () => cargar(true).catch(() => {}));
   return raiz;

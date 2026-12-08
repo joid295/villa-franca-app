@@ -9,11 +9,10 @@ export default async function limpieza(ctx) {
     const clase = { Ocupada: 'ok', Limpieza: 'farol', Mantenimiento: 'error', Disponible: 'ok' }[a.estado] || '';
     const acciones = a.estado === 'Limpieza' ? [h('button', { class: 'btn chico', type: 'button', onClick: () => poner(a, 'Disponible') }, 'Ya está lista')]
       : a.estado === 'Disponible' ? [h('button', { class: 'btn fantasma chico', type: 'button', onClick: () => poner(a, 'Limpieza') }, 'Pasar a limpieza'), h('button', { class: 'btn fantasma chico', type: 'button', onClick: async () => { const m = await pedirTexto({ titulo: 'Mantenimiento de ' + a.nombre, etiqueta: 'Qué hay que arreglar', rapidas: ['Plomería', 'Electricidad', 'Jacuzzi'], ok: 'Marcar en mantenimiento' }); if (m) poner(a, 'Mantenimiento', m); } }, 'Mantenimiento')]
-      : a.estado === 'Mantenimiento' ? [h('button', { class: 'btn chico', type: 'button', onClick: () => poner(a, 'Disponible') }, 'Volver a disponible')] : [h('span', { class: 'm' }, 'Hay huéspedes. Se libera con el check-out.')];
-    return h('article', { class: 'tarjeta limpieza-' + a.estado.toLowerCase() }, h('div', { class: 'cab-tarjeta' }, h('h2', null, a.nombre), h('span', { class: 'etiqueta ' + clase }, a.estado === 'Limpieza' ? 'Por limpiar' : a.estado)),
-      h('p', { class: 'm' }, a.tipo + ' · hasta ' + a.capacidad + ' personas' + (a.motivo ? ' · ' + a.motivo : '')), h('div', { class: 'acciones-estadia' }, acciones));
+      : a.estado === 'Mantenimiento' ? [h('button', { class: 'btn chico', type: 'button', onClick: () => poner(a, 'Disponible') }, 'Volver a disponible')] : [h('span', { class: 'xs' }, 'Se libera con el check-out')];
+    return h('div', { class: 'fila fila-limpia' }, h('div', { class: 'cuerpo' }, h('b', null, a.nombre), h('span', { class: 'm' }, a.tipo + ' · hasta ' + a.capacidad + (a.motivo ? ' · ' + a.motivo : ''))), h('span', { class: 'etiqueta ' + clase }, a.estado === 'Limpieza' ? 'Por limpiar' : a.estado), h('div', { class: 'acc-limpia' }, acciones));
   }
-  async function cargar(silencio) { if (!silencio) zona.replaceChildren(cargando(2)); const d = await rpc('alpinas_lista'); llenar(zona, d.length ? h('div', { class: 'rejilla' }, d.map(tarjeta)) : vacio('No hay alpinas registradas', 'Agrégalas desde la administración.')); }
+  async function cargar(silencio) { if (!silencio) zona.replaceChildren(cargando(2)); const d = await rpc('alpinas_lista'); llenar(zona, d.length ? h('div', { class: 'lista' }, d.map(tarjeta)) : vacio('No hay alpinas registradas', 'Agrégalas desde la administración.')); }
   await cargar(); ctx.cada(20000, () => cargar(true).catch(() => {}));
   return raiz;
 }
