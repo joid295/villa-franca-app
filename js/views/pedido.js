@@ -10,7 +10,7 @@ export default async function pedido(ctx, [ubic]) { return ubic ? pantallaPedido
 
 async function pantallaLugares(ctx) {
   const raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, '¿Dónde es el pedido?')));
-  const [lugares, abiertas, cmd] = await Promise.all([rpc('ubicaciones'), rpc('cuenta_listar', { p: { estado: 'Abierta' } }), rpc('comandas_listar', { p: {} }).catch(() => [])]);
+  const [lugares, abiertas, cmd, resv] = await Promise.all([rpc('ubicaciones'), rpc('cuenta_listar', { p: { estado: 'Abierta' } }), rpc('comandas_listar', { p: {} }).catch(() => []), rpc('mesas_reservadas_ahora').catch(() => ({}))]);
   const porNombre = {}; abiertas.forEach((c) => { porNombre[c.Nombre_Cuenta.toLowerCase()] = c; });
   const listaEn = new Set(cmd.filter((k) => k.Estado === 'Listo').map((k) => k.ID_Cuenta));
   const grupo = (tipo, titulo) => {
@@ -19,7 +19,7 @@ async function pantallaLugares(ctx) {
       const c = porNombre[x.nombre.toLowerCase()];
       const lista = c && listaEn.has(c.ID_Cuenta);
       return h('a', { class: 'ubic' + (lista ? ' lista' : c ? ' ocupada' : ''), href: '#/pedido/' + encodeURIComponent(x.nombre) }, h('b', null, x.nombre),
-        lista ? h('span', { class: 'etiqueta ok' }, 'Pedido listo') : c ? h('span', { class: 'etiqueta farol' }, 'Abierta · ' + dinero(c.Total)) : h('span', { class: 'xs' }, x.zona || 'Libre'));
+        lista ? h('span', { class: 'etiqueta ok' }, 'Pedido listo') : c ? h('span', { class: 'etiqueta farol' }, 'Abierta · ' + dinero(c.Total)) : resv[x.nombre] ? h('span', { class: 'etiqueta farol' }, 'Reservada ' + String(resv[x.nombre].hora).slice(0, 5)) : h('span', { class: 'xs' }, x.zona || 'Libre'));
     })));
   };
   raiz.append(h('div', { class: 'leyenda' }, h('span', null, h('i'), 'Libre'), h('span', { class: 'o' }, h('i'), 'Con cuenta'), h('span', { class: 'l' }, h('i'), 'Pedido listo')), grupo('Mesa', 'Mesas'), grupo('Alpina', 'Alpinas'));

@@ -7,7 +7,7 @@ import { planoChico } from './plano.js';
 export default async function hoy(ctx) {
   const nombre = (ctx.perfil.nombre || '').split(' ')[0];
   const frase_estado = h('p', { class: 'estado-linea' }), cuerpo = h('div', { class: 'hoy-grid' });
-  const ocup = h('div'), evHoy = h('div');
+  const ocup = h('div'), evHoy = h('div'), mesasHoy = h('div');
   const heroe = h('section', { class: 'heroe' }, glifoVF(), h('span', { class: 'et' }, 'Cobrado hoy'), h('div', { class: 'monto' }), h('p', { class: 'det' }, 'Aún no hay cobros hoy'), h('div', { class: 'semana' }));
   const atajos = h('nav', { class: 'atajos', 'aria-label': 'Atajos', hidden: !(ctx.puede('vender') || ctx.puede('hospedaje')) },
     ctx.puede('vender') ? h('a', { class: 'a1', href: '#/pedido' }, h('i', null, icono('pedido')), 'Pedido') : null,
@@ -25,9 +25,17 @@ export default async function hoy(ctx) {
   const raiz = h('div', null,
     h('header', { class: 'cab-hoy' }, h('span', { class: 'avatar' }, (nombre[0] || 'V').toUpperCase()), h('div', { class: 'quien' }, h('span', null, saludoHora()), h('b', null, nombre)), frase_estado),
     heroe, atajos,
-    h('main', { class: 'pagina ancha sube' }, evHoy, ocup, cuerpo));
+    h('main', { class: 'pagina ancha sube' }, evHoy, mesasHoy, ocup, cuerpo));
   if (ctx.puede('hospedaje')) cargarOcupacion();
-  cargarEventos();
+  cargarEventos(); if (ctx.puede('vender')) cargarMesas();
+  /* Reservas de mesa de hoy: cuántas faltan por llegar y la próxima. */
+  async function cargarMesas() {
+    try {
+      const d = await rpc('mesas_dia', { p_fecha: ecFecha(Date.now()) }), pend = d.reservas.filter((r) => r.estado === 'Reservada'); if (!pend.length) { llenar(mesasHoy); return; }
+      const s = pend[0], n = pend.reduce((t, r) => t + r.personas, 0);
+      llenar(mesasHoy, h('a', { class: 'aviso-fila', href: '#/mesas', style: 'text-decoration:none;color:inherit;margin-bottom:var(--e4)' }, h('b', null, pend.length + (pend.length === 1 ? ' reserva de mesa por llegar' : ' reservas de mesa por llegar')), h('span', { class: 'm' }, 'Próxima: ' + String(s.hora).slice(0, 5) + ' · ' + s.nombre + ' · ' + (s.mesaNombres || []).join(' y ') + ' · ' + n + ' personas en total')));
+    } catch (x) { /* sin permiso o sin red */ }
+  }
   /* Evento en curso: quién, qué zonas ocupa (plano) y qué cambia hoy en la operación. */
   async function cargarEventos() {
     try {

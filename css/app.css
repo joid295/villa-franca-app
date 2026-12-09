@@ -1072,3 +1072,6 @@ body[data-area="mas"] .pestanas a { padding-inline: 6px !important; gap: 4px; fo
 .ev-der { margin-left: auto; display: grid; gap: 4px; justify-items: end; text-align: right; flex: none; } .ev-der b.mal { color: var(--farol); } .ev-der b.bien { color: var(--ok); }
 .ev-datos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3) var(--e4); margin-block: var(--e3); } .ev-dato { display: grid; gap: 2px; min-width: 0; } .ev-dato b { overflow-wrap: anywhere; }
 .etq.ok { color: var(--ok); }
+.mesa-hora { flex: none; min-width: 3.4em; font: 400 1.25rem var(--serif); color: var(--oro-claro, var(--oro)); }
+.chip:disabled { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+.hoja-cuerpo .chips { flex-wrap: wrap; overflow: visible; }
