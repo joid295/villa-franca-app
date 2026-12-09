@@ -5,6 +5,7 @@ import { cambiarPin } from '../api.js';
 
 const GRUPOS = (ctx) => [
   { titulo: 'Negocio', tono: 'a1', items: [
+    { ruta: '/stock', icono: 'cuentas', titulo: 'Inventario y compras', desc: 'Stock, compras, mermas y costos de la carta', ver: ctx.puede('inventario') || ctx.puede('mermas') },
     { ruta: '/carta', icono: 'carta', titulo: 'Carta y precios', desc: 'Disponibilidad y precios de cada producto', ver: ctx.esAdmin() },
     { ruta: '/codigos', icono: 'copa', titulo: 'Códigos QR', desc: 'Para mesas y alpinas: el cliente pide desde su celular', ver: ctx.esAdmin() }] },
   { titulo: 'Sistema', tono: 'a3', items: [

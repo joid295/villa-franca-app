@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '2.9.1 · 8 dic · QR: mesa solo carta, alpina con horario';
+const VERSION = '3.0 · 8 dic · Inventario, compras, mermas y costos';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -48,6 +48,11 @@ const AREAS = [
   { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
     { ruta: '/carta', texto: 'Carta', ver: esAdmin, raiz: /^\/carta$/ },
     { ruta: '/codigos', texto: 'Códigos QR', ver: esAdmin, raiz: /^\/codigos$/ }] },
+  { id: 'inventario', texto: 'Inventario', padre: 'mas', oculta: true, ver: () => puede('inventario') || puede('mermas'), tabs: [
+    { ruta: '/stock', texto: 'Stock', ver: () => puede('inventario'), raiz: /^\/stock$/ },
+    { ruta: '/compras', texto: 'Compras', ver: () => puede('inventario'), raiz: /^\/compras$/ },
+    { ruta: '/mermas', texto: 'Mermas', ver: () => puede('mermas'), raiz: /^\/mermas$/ },
+    { ruta: '/costos', texto: 'Costos', ver: () => puede('inventario'), raiz: /^\/costos$/ }] },
   { id: 'sistema', texto: 'Sistema', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
     { ruta: '/equipo', texto: 'Equipo', ver: esAdmin, raiz: /^\/equipo$/ },
     { ruta: '/permisos', texto: 'Permisos', ver: esAdmin, raiz: /^\/permisos$/ },
@@ -67,6 +72,10 @@ const RUTAS = [
   [/^\/cuenta\/(.+)$/, './views/cuenta.js', () => puede('vender')],
   [/^\/avisos$/, './views/avisos.js', () => puede('vender')],
   [/^\/codigos$/, './views/codigos.js', esAdmin],
+  [/^\/stock$/, './views/inventario.js', () => puede('inventario')],
+  [/^\/compras$/, './views/compras.js', () => puede('inventario')],
+  [/^\/mermas$/, './views/mermas.js', () => puede('mermas')],
+  [/^\/costos$/, './views/costos.js', () => puede('inventario')],
   [/^\/pasadia$/, './views/pasadia.js', () => puede('vender')],
   [/^\/cocina$/, './views/cocina.js', sirveCocina],
   [/^\/encasa$/, './views/encasa.js', alojar],

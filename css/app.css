@@ -1021,3 +1021,15 @@ body[data-area="qr"] { --acento: #e8b44a; } body[data-area="qr"] #app, body[data
 .qr-rejilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; } @media (min-width: 700px) { .qr-rejilla { grid-template-columns: repeat(4, 1fr); } }
 .qr-ficha { margin: 0; padding: 14px; border-radius: 20px; background: #fbf6e8; color: #1b2a20; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; break-inside: avoid; } .qr-img svg { width: 100%; max-width: 150px; height: auto; display: block; } .qr-ficha figcaption { display: flex; flex-direction: column; gap: 2px; width: 100%; } .qr-ficha figcaption b { font: 400 1.25rem var(--serif); } .qr-ficha .m { color: #5a5a40; } .qr-ficha .btn { color: #5e3008; }
 @media print { nav.inferior, .pestanas, .cab .btn, .no-imprimir, .pagina > p.m, #progreso { display: none !important; } body { background: #fff !important; } .titulo-seccion { color: #000 !important; } .qr-ficha { border: 1px solid #ccc; } }
+
+/* §25 Inventario: cifras arriba, listas debajo; el stock se lee de un vistazo y lo que falta llama la atención. */
+.resumen-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e3); } .resumen-fila .dato { margin: 0; min-width: 0; } .resumen-fila .dato b { font-size: 1.35rem; overflow-wrap: anywhere; } .resumen-fila .dato.mal b { color: var(--farol); } .resumen-fila:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stock-n { flex: none; font: 400 1.25rem var(--serif); min-width: 3.2em; text-align: right; } .stock-n small { font: 600 .72rem var(--sans); color: var(--suave); }
+.conteo-caja { flex: none; display: flex; align-items: center; gap: 8px; } .conteo-in { width: 92px; min-height: 46px; text-align: right; font-weight: 700; }
+.fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); align-items: end; } .fila-2 .campo { margin: 0; }
+.total-compra { margin: var(--e3) 0 0; text-align: right; font-size: 1.05rem; } .total-compra b { font: 400 1.6rem var(--serif); color: var(--oro); }
+.aviso-fila { display: flex; flex-direction: column; gap: 2px; padding: var(--e3) var(--e4); border-radius: 16px; background: rgba(232, 180, 74, .12); border-left: 4px solid var(--oro); } .aviso-fila.mal { background: rgba(240, 138, 28, .14); border-left-color: var(--farol); }
+.check { display: flex; align-items: center; gap: 10px; min-height: var(--toque); } .check input { width: 22px; height: 22px; accent-color: var(--farol); }
+body[data-area="inventario"] { --acento: #8fcf9a; }
+body[data-area="inventario"] .pestanas a { padding-inline: 7px !important; gap: 4px; } body[data-area="inventario"] .pestanas { gap: 2px; }
+.hoja-cuerpo .titulo-seccion, dialog .titulo-seccion { margin-top: var(--e5); }
