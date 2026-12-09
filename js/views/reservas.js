@@ -47,7 +47,7 @@ export default async function reservas(ctx) {
     })));
     const filas = d.alpinas.map((a) => {
       const bar = [];
-      d.bloqueos.filter((b) => b.alpina === a.id).forEach((b) => { const i0 = Math.max(0, aDia(b.desde) - aDia(inicio)), i1 = Math.min(DIAS, aDia(b.hasta) - aDia(inicio) + 1); if (i1 > i0) bar.push(h('button', { class: 'bar bloq', type: 'button', style: `left:${i0 / DIAS * 100}%;width:calc(${(i1 - i0) / DIAS * 100}% - 2px)`, 'aria-label': 'Bloqueada: ' + b.motivo, onClick: () => detalleBloqueo(b, a) }, 'Bloqueada · ' + b.motivo)); });
+      d.bloqueos.filter((b) => b.alpina === a.id).forEach((b) => { const i0 = Math.max(0, aDia(b.desde) - aDia(inicio)), i1 = Math.min(DIAS, aDia(b.hasta) - aDia(inicio) + 1); if (i1 > i0) bar.push(h('button', { class: 'bar bloq', type: 'button', style: `left:calc(${i0 / DIAS * 100}% + 2px);width:calc(${(i1 - i0) / DIAS * 100}% - 4px)`, 'aria-label': 'Bloqueada: ' + b.motivo, onClick: () => detalleBloqueo(b, a) }, i1 - i0 < 3 ? 'Bloq.' : 'Bloqueada · ' + b.motivo)); });
       d.reservas.filter((r) => r.alpinas && r.alpinas.some((x) => x.id === a.id)).forEach((r) => {
         const i0 = aDia(ecFecha(r.llegada)) - aDia(inicio) + .5, i1 = aDia(ecFecha(r.salida)) - aDia(inicio) + .5, x0 = Math.max(0, i0), x1 = Math.min(DIAS, i1);
         if (x1 > x0) bar.push(h('button', { class: 'bar ' + (COLOR[r.estado] || 'conf'), type: 'button', style: `left:calc(${x0 / DIAS * 100}% + 2px);width:calc(${(x1 - x0) / DIAS * 100}% - 4px)`, 'aria-label': r.cliente + ', ' + r.estado, onClick: () => detalle(r) }, r.cliente.split(' ')[0]));

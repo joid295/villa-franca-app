@@ -985,7 +985,7 @@ nav.inferior a[aria-current="page"] { color: var(--acento) !important; backgroun
 .bloqueos { margin-top: var(--sec); }
 
 /* §23 Calendario compacto: 7 días a la vista en móvil, filas bajas, etiqueta angosta. */
-.cal-in { --et: 64px; } @media (min-width: 900px) { .cal-in { --et: 104px; } }
+.cal-in { --et: 90px; } @media (min-width: 900px) { .cal-in { --et: 104px; } }
 .cal-et { width: var(--et) !important; padding: 4px 8px !important; } .cal-et b { font-size: .8rem !important; line-height: 1.15; } .cal-et .xs { font-size: .64rem !important; }
 .cal-fila { height: 44px !important; } .cal-cab { height: 46px !important; }
 .cal-d { font-size: .62rem !important; gap: 1px; } .cal-d b { font-size: .9rem !important; }
@@ -1053,3 +1053,7 @@ body[data-area="mas"] .pestanas a { padding-inline: 6px !important; gap: 4px; fo
 /* §28 Aviso de conexión: banda fija arriba, sin mover la página. */
 #sinred { position: fixed; inset: 0 0 auto 0; z-index: 240; padding: 6px var(--e3); text-align: center; font-size: var(--t-xs); font-weight: 600; background: var(--farol-velo, #3a2a10); color: var(--dorado, #e8c46a); border-bottom: 1px solid currentColor; }
 #sinred[hidden] { display: none; }
+
+/* §29 Calendario: las barras siguen la altura real de la fila compacta (44px) y el nombre de la alpina cabe sin pisar la cuadrícula. */
+.cal-fila > .cal-dias > .bar { top: 5px !important; height: 34px !important; line-height: 34px; padding: 0 6px !important; border-radius: 6px; }
+.cal-et b { white-space: nowrap; }
