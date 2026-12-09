@@ -9,7 +9,10 @@ const GRUPOS = (ctx) => [
     { ruta: '/mantenimiento', icono: 'modulos', titulo: 'Mantenimiento', desc: 'Problemas por arreglar y revisiones periódicas', ver: ctx.puede('mantenimiento') || ctx.puede('reportar_problema') || ctx.puede('resolver_mantenimiento') },
     { ruta: '/objetos', icono: 'llave', titulo: 'Objetos olvidados', desc: 'Lo que dejan los huéspedes, hasta entregarlo', ver: ctx.puede('bitacora') },
     { ruta: '/emergencias', icono: 'permisos', titulo: 'Emergencias', desc: 'Teléfonos, qué hacer paso a paso e incidentes', ver: ctx.puede('bitacora') }] },
+  { titulo: 'Clientes', tono: 'a1', items: [
+    { ruta: '/clientes', icono: 'equipo', titulo: 'Clientes y reseñas', desc: 'Fichas, fechas especiales, WhatsApp y opiniones', ver: ctx.puede('ficha_cliente') || ctx.puede('mensajes') || ctx.puede('resenas') }] },
   { titulo: 'Negocio', tono: 'a1', items: [
+    { ruta: '/reportes', icono: 'bitacora', titulo: 'Reportes', desc: 'Ventas del día y del mes, presupuesto y archivo para el contador', ver: ctx.puede('reportes') || ctx.puede('finanzas') },
     { ruta: '/stock', icono: 'cuentas', titulo: 'Inventario y compras', desc: 'Stock, compras, mermas y costos de la carta', ver: ctx.puede('inventario') || ctx.puede('mermas') },
     { ruta: '/carta', icono: 'carta', titulo: 'Carta y precios', desc: 'Disponibilidad y precios de cada producto', ver: ctx.esAdmin() },
     { ruta: '/codigos', icono: 'copa', titulo: 'Códigos QR', desc: 'Para mesas y alpinas: el cliente pide desde su celular', ver: ctx.esAdmin() }] },

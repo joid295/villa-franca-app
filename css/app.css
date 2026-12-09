@@ -1041,3 +1041,11 @@ body[data-area="mas"] .pestanas a { padding-inline: 6px !important; gap: 4px; fo
 .acordeon { background: var(--superficie); border-radius: 18px; margin-top: 10px; padding: 0 var(--e4); } .acordeon summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; cursor: pointer; } .acordeon summary::-webkit-details-marker { display: none; } .acordeon[open] { padding-bottom: var(--e4); }
 .pasos { margin: 0 0 var(--e3); padding-left: 1.4em; display: flex; flex-direction: column; gap: 10px; } .pasos li::marker { font-weight: 800; color: var(--oro); }
 .paso-edit { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted var(--suave); text-underline-offset: 4px; cursor: pointer; }
+
+/* §27 Clientes y reportes: barra de periodo, cifras compactas, acciones en columna. */
+.barra-ctl { display: flex; flex-direction: column; gap: var(--e3); margin-block: var(--e3) var(--e4); }
+.selector-mes { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.selector-mes b { font-family: var(--display); font-size: var(--t-l, 1.1rem); }
+.cifras.rep { gap: var(--e2); } .cifras.rep .cifra b { font-size: 1.05rem; overflow-wrap: anywhere; }
+.acciones-col { display: grid; gap: var(--e2); margin-top: var(--e5, 24px); }
+.estrellas { display: flex; flex-wrap: wrap; gap: var(--e2); }

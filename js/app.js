@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '3.1 · 8 dic · Turno, mantenimiento, emergencias y objetos';
+const VERSION = '3.2 · 8 dic · Clientes, reseñas y reportes';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -45,9 +45,14 @@ const AREAS = [
     { ruta: '/pagosfijos', texto: 'Pagos fijos', ver: () => puede('finanzas'), raiz: /^\/pagosfijos$/, aviso: (r) => r && r.fijos && r.fijos.vencidos }] },
   { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/mas$/ }] },
   /* Grupos que cuelgan de "Más": no tienen botón propio en el menú, pero muestran sus pestañas y un camino de vuelta. */
-  { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
+  { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin() || puede('reportes'), tabs: [
+    { ruta: '/reportes', texto: 'Reportes', ver: () => puede('reportes') || puede('finanzas'), raiz: /^\/reportes$/ },
     { ruta: '/carta', texto: 'Carta', ver: esAdmin, raiz: /^\/carta$/ },
     { ruta: '/codigos', texto: 'Códigos QR', ver: esAdmin, raiz: /^\/codigos$/ }] },
+  { id: 'clientes', texto: 'Clientes', padre: 'mas', oculta: true, ver: () => puede('ficha_cliente') || puede('mensajes') || puede('resenas'), tabs: [
+    { ruta: '/clientes', texto: 'Clientes', ver: () => puede('ficha_cliente'), raiz: /^\/clientes$/ },
+    { ruta: '/mensajes', texto: 'Mensajes', ver: () => puede('mensajes'), raiz: /^\/mensajes$/ },
+    { ruta: '/resenas', texto: 'Reseñas', ver: () => puede('resenas'), raiz: /^\/resenas$/ }] },
   { id: 'operacion', texto: 'Operación', padre: 'mas', oculta: true, ver: () => puede('bitacora'), tabs: [
     { ruta: '/turno', texto: 'Turno', ver: () => puede('bitacora'), raiz: /^\/turno$/ },
     { ruta: '/mantenimiento', texto: 'Arreglos', ver: () => puede('mantenimiento') || puede('reportar_problema') || puede('resolver_mantenimiento'), raiz: /^\/mantenimiento$/, aviso: (r) => r && r.mant && (Number(r.mant.urgentes) + Number(r.mant.vencidos)) },
@@ -79,6 +84,10 @@ const RUTAS = [
   [/^\/codigos$/, './views/codigos.js', esAdmin],
   [/^\/turno$/, './views/turno.js', () => puede('bitacora')],
   [/^\/mantenimiento$/, './views/mantenimiento.js', () => puede('mantenimiento') || puede('reportar_problema') || puede('resolver_mantenimiento')],
+  [/^\/clientes$/, './views/clientes.js', () => puede('ficha_cliente')],
+  [/^\/mensajes$/, './views/mensajes.js', () => puede('mensajes')],
+  [/^\/resenas$/, './views/resenas.js', () => puede('resenas')],
+  [/^\/reportes$/, './views/reportes.js', () => puede('reportes') || puede('finanzas')],
   [/^\/objetos$/, './views/objetos.js', () => puede('bitacora')],
   [/^\/emergencias$/, './views/emergencias.js', () => puede('bitacora')],
   [/^\/stock$/, './views/inventario.js', () => puede('inventario')],
