@@ -1098,3 +1098,17 @@ nav.inferior .sub { display: none; }
 }
 .plegable { margin-top: var(--e4); }
 .plegable > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--suave); font-size: .92rem; }
+
+/* §33 Ritmo y respuesta: las listas entran en cascada corta (solo las 8 primeras filas), el submenú se despliega y los contadores "saltan" al cambiar.
+   Todo transform/opacity; el bloque de reducir movimiento de §14 lo apaga. */
+@keyframes fila-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lista > .fila:nth-child(-n+8) { animation: fila-entra var(--d-media) var(--suave-sal) both; }
+.lista > .fila:nth-child(2) { animation-delay: 30ms; } .lista > .fila:nth-child(3) { animation-delay: 60ms; } .lista > .fila:nth-child(4) { animation-delay: 90ms; }
+.lista > .fila:nth-child(5) { animation-delay: 120ms; } .lista > .fila:nth-child(6) { animation-delay: 150ms; } .lista > .fila:nth-child(n+7) { animation-delay: 180ms; }
+@keyframes sub-abre { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+nav.inferior .sub { animation: sub-abre var(--d-media) var(--suave-sal) both; }
+@keyframes salta { 40% { transform: scale(1.25); } }
+.punto, nav.inferior .sub a b, .pestanas a b { animation: salta var(--d-media) var(--suave-sal) 1; }
+.mas-acc { margin-top: var(--e3); } .mas-acc > summary { list-style: none; justify-content: center; border: 1px dashed var(--linea-fuerte); border-radius: var(--r-m); color: var(--oro-claro); }
+.mas-acc[open] > summary { margin-bottom: var(--e3); } .mas-acc > summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: reduce) { .lista > .fila, nav.inferior .sub, .punto { animation: none !important; } }

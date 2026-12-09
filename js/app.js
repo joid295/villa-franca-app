@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '5.0 · 9 dic · Navegación lateral';
+const VERSION = '5.1 · 9 dic · Ajustes y alertas';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -117,6 +117,7 @@ const RUTAS = [
   [/^\/consumo$/, './views/consumo.js', () => puede('vender') || puede('finanzas')],
   [/^\/verificar$/, './views/verificar.js', () => puede('verificar_pagos')],
   [/^\/carta$/, './views/carta.js', esAdmin],
+  [/^\/ajustes$/, './views/ajustes.js', () => puede('finanzas')],
   [/^\/equipo$/, './views/equipo.js', esAdmin],
   [/^\/permisos$/, './views/permisos.js', esAdmin],
   [/^\/modulos$/, './views/modulos.js', esAdmin],

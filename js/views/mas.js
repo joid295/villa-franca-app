@@ -19,6 +19,7 @@ const GRUPOS = (ctx) => [
     { ruta: '/carta', icono: 'carta', titulo: 'Carta y precios', desc: 'Disponibilidad y precios de cada producto', ver: ctx.esAdmin() },
     { ruta: '/codigos', icono: 'copa', titulo: 'Códigos QR', desc: 'Para mesas y alpinas: el cliente pide desde su celular', ver: ctx.esAdmin() }] },
   { titulo: 'Sistema', tono: 'a3', items: [
+    { ruta: '/ajustes', icono: 'modulos', titulo: 'Ajustes del negocio', desc: 'Horarios, precios, anticipo, IVA y textos para clientes', ver: ctx.puede('finanzas') },
     { ruta: '/equipo', icono: 'equipo', titulo: 'Equipo', desc: 'Personas, roles y PIN', ver: ctx.esAdmin() },
     { ruta: '/permisos', icono: 'permisos', titulo: 'Permisos', desc: 'Qué puede hacer cada rol', ver: ctx.esAdmin() },
     { ruta: '/modulos', icono: 'modulos', titulo: 'Módulos', desc: 'Encender o apagar partes de la app', ver: ctx.esAdmin() },
