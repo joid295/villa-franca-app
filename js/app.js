@@ -1,9 +1,9 @@
 /* Villa Franca — arranque, navegación y sesión.
    Cada pantalla es un módulo en views/ que devuelve su página; aquí solo se decide cuál mostrar y qué menú ve cada persona. */
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
-import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
+import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.1 · 9 dic · Ajustes y alertas';
+const VERSION = '5.2 · 9 dic · Distribución móvil';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -30,24 +30,24 @@ const AREAS = [
     { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
     { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: vender, raiz: /^\/cuentas$/, dentro: /^\/cuenta\//, aviso: (r) => r && r.comandas && r.comandas.listas },
     { ruta: '/avisos', texto: 'Clientes', icono: 'cuentas', ver: vender, raiz: /^\/avisos$/, aviso: (r) => r && r.clientes && (Number(r.clientes.pedidos) + Number(r.clientes.llamadas)) },
-    { ruta: '/comidas', texto: 'Comidas', icono: 'servicio', ver: () => puede('preparar_cocina') || puede('hospedaje') || puede('vender'), raiz: /^\/comidas$/ },
-    { ruta: '/mesas', texto: 'Mesas', icono: 'servicio', ver: vender, raiz: /^\/mesas$/ },
-    { ruta: '/pasadia', texto: 'Pasadía', icono: 'servicio', ver: vender, raiz: /^\/pasadia$/ },
+    { sec: true, ruta: '/comidas', texto: 'Comidas', icono: 'servicio', ver: () => puede('preparar_cocina') || puede('hospedaje') || puede('vender'), raiz: /^\/comidas$/ },
+    { sec: true, ruta: '/mesas', texto: 'Mesas', icono: 'servicio', ver: vender, raiz: /^\/mesas$/ },
+    { sec: true, ruta: '/pasadia', texto: 'Pasadía', icono: 'servicio', ver: vender, raiz: /^\/pasadia$/ },
     { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, raiz: /^\/cocina$/, aviso: (r) => r && r.comandas && r.comandas.pendientes }] },
   { id: 'hospedaje', texto: 'Hospedaje', icono: 'hospedaje', ver: alojar, tabs: [
     { ruta: '/reservas', texto: 'Calendario', icono: 'reservas', ver: alojar, raiz: /^\/reservas$/, dentro: /^\/reservas\/nueva/ },
     { ruta: '/encasa', texto: 'En casa', icono: 'hospedaje', ver: alojar, raiz: /^\/encasa$/, dentro: /^\/alpina\// },
     { ruta: '/limpieza', texto: 'Limpieza', icono: 'hospedaje', ver: alojar, raiz: /^\/limpieza$/, aviso: (r) => r && r.limpieza && r.limpieza.length },
-    { ruta: '/eventos', texto: 'Eventos', icono: 'reservas', ver: () => puede('hospedaje') || puede('finanzas'), raiz: /^\/eventos$/ },
-    { ruta: '/faltantes', texto: 'Faltantes', icono: 'hospedaje', ver: alojar, raiz: /^\/faltantes$/ }] },
+    { sec: true, ruta: '/eventos', texto: 'Eventos', icono: 'reservas', ver: () => puede('hospedaje') || puede('finanzas'), raiz: /^\/eventos$/ },
+    { sec: true, ruta: '/faltantes', texto: 'Faltantes', icono: 'hospedaje', ver: alojar, raiz: /^\/faltantes$/ }] },
   { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => verDinero(), tabs: [
     { ruta: '/dinero', texto: 'Resumen', ver: verDinero, raiz: /^\/dinero$/ },
     { ruta: '/caja', texto: 'Caja', ver: cajero, raiz: /^\/caja$/ },
-    { ruta: '/movimientos', texto: 'Movimientos', ver: () => puede('finanzas'), raiz: /^\/movimientos(?:\?.*)?$/ },
+    { sec: true, ruta: '/movimientos', texto: 'Movimientos', ver: () => puede('finanzas'), raiz: /^\/movimientos(?:\?.*)?$/ },
     { ruta: '/porcobrar', texto: 'Por cobrar', ver: () => puede('verificar_pagos'), raiz: /^\/porcobrar$/ },
     { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar },
-    { ruta: '/personal', texto: 'Personal', ver: () => puede('finanzas'), raiz: /^\/personal$/ },
-    { ruta: '/pagosfijos', texto: 'Pagos fijos', ver: () => puede('finanzas'), raiz: /^\/pagosfijos$/, aviso: (r) => r && r.fijos && r.fijos.vencidos }] },
+    { sec: true, ruta: '/personal', texto: 'Personal', ver: () => puede('finanzas'), raiz: /^\/personal$/ },
+    { sec: true, ruta: '/pagosfijos', texto: 'Pagos fijos', ver: () => puede('finanzas'), raiz: /^\/pagosfijos$/, aviso: (r) => r && r.fijos && r.fijos.vencidos }] },
   { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/mas$/ }] },
   /* Grupos que cuelgan de "Más": no tienen botón propio en el menú, pero muestran sus pestañas y un camino de vuelta. */
   { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin() || puede('reportes'), tabs: [
@@ -148,7 +148,9 @@ function pintarPestanas(pagina, ruta) {
   if (!vis.some((t) => t.raiz && t.raiz.test(ruta))) return; /* dentro de una pantalla de detalle no se muestran */
   const r = estado.resumen, act = vis.find((t) => t.raiz.test(ruta)), cab = pagina.querySelector(':scope > header.cab');
   if (act && cab && cab.children.length === 1 && cab.textContent.trim() === act.texto) cab.classList.add('solo-lector'); /* el título ya lo dice la pestaña activa */
-  pagina.prepend(h('nav', { class: 'pestanas', 'aria-label': a.texto }, a.padre ? h('a', { class: 'atras-grupo', href: '#/' + a.padre }, icono('atras'), 'Más') : null, vis.map((t) => { const n = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) ? 'page' : null }, t.texto, n > 0 ? h('b', null, n > 9 ? '9+' : n) : null); })));
+  const prim = vis.filter((t) => !t.sec || t === act), segs = vis.filter((t) => t.sec && t !== act);
+  if (cab) cab.classList.add('con-pestanas');
+  pagina.prepend(h('nav', { class: 'pestanas', 'aria-label': a.texto }, a.padre ? h('a', { class: 'atras-grupo', href: '#/' + a.padre }, icono('atras'), 'Más') : null, segs.length ? null : null, prim.map((t) => { const n = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) ? 'page' : null }, t.texto, n > 0 ? h('b', null, n > 9 ? '9+' : n) : null); }), segs.length ? h('button', { class: 'pestana-mas', type: 'button', 'aria-haspopup': 'dialog', onClick: () => hoja({ titulo: a.texto, cuerpo: [h('div', { class: 'lista' }, segs.map((t) => h('a', { class: 'fila fila-enlace', href: '#' + t.ruta, onClick: () => document.querySelector('dialog.hoja')?.close() }, h('div', { class: 'cuerpo' }, h('b', null, t.texto)), (t.aviso && Number(t.aviso(r) || 0) > 0) ? h('b', { class: 'punto-m' }, Number(t.aviso(r)) > 9 ? '9+' : Number(t.aviso(r))) : null)))], pie: (c) => [h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cerrar')] }) }, 'Más', segs.some((t) => t.aviso && Number(t.aviso(r) || 0) > 0) ? h('b', null, '·') : null) : null));
 }
 
 async function refrescarResumen() {

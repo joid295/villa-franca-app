@@ -1112,3 +1112,19 @@ nav.inferior .sub { animation: sub-abre var(--d-media) var(--suave-sal) both; }
 .mas-acc { margin-top: var(--e3); } .mas-acc > summary { list-style: none; justify-content: center; border: 1px dashed var(--linea-fuerte); border-radius: var(--r-m); color: var(--oro-claro); }
 .mas-acc[open] > summary { margin-bottom: var(--e3); } .mas-acc > summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { .lista > .fila, nav.inferior .sub, .punto { animation: none !important; } }
+
+/* §34 Distribución móvil (guías de UX: pulgar, divulgación progresiva, una acción principal).
+   - Pestañas: solo lo diario; lo ocasional va en "Más" (hoja).
+   - El título se oculta si ya lo dice la pestaña; la acción secundaria queda arriba y la principal flota abajo, al alcance del pulgar. */
+.pestana-mas { flex: 0 0 auto; min-height: 42px; padding: 0 var(--e4); border: 0; background: none; color: var(--suave); font: inherit; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; border-radius: var(--r-m); }
+.pestana-mas b { color: var(--oro-claro); }
+.punto-m { min-width: 22px; height: 22px; border-radius: 11px; background: var(--farol, #f0a52c); color: #1a1208; display: grid; place-items: center; font-size: .75rem; padding: 0 6px; }
+@media (max-width: 899px) {
+  .pagina > .cab.con-pestanas h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pagina > .cab.con-pestanas { justify-content: flex-end; min-height: 0; }
+  .pagina > .cab.con-pestanas > .btn:not(.sec):not(.fantasma):last-child, .pagina > .cab.con-pestanas .cab-acc > .btn:not(.sec):not(.fantasma):last-child { position: fixed; right: var(--e4); bottom: calc(var(--nav) + var(--e4) + env(safe-area-inset-bottom)); z-index: 90; min-height: 54px; padding: 0 var(--e5); border-radius: 27px; box-shadow: var(--sombra); font-weight: 700; }
+  .pagina > .cab.con-pestanas:not(:has(.btn.sec, .btn.fantasma)) { display: contents; }
+  .pagina:has(> .cab.con-pestanas .btn:last-child) { padding-bottom: calc(var(--nav) + 96px); }
+}
+.entra > .cab.con-pestanas { animation-name: aparece-suave; }
+.entra > header.cab.con-pestanas { animation: none !important; transform: none !important; }
