@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '3.7 · 8 dic · Reprogramación y créditos';
+const VERSION = '3.8 · 8 dic · Eventos por zonas';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -36,6 +36,7 @@ const AREAS = [
     { ruta: '/reservas', texto: 'Calendario', icono: 'reservas', ver: alojar, raiz: /^\/reservas$/, dentro: /^\/reservas\/nueva/ },
     { ruta: '/encasa', texto: 'En casa', icono: 'hospedaje', ver: alojar, raiz: /^\/encasa$/, dentro: /^\/alpina\// },
     { ruta: '/limpieza', texto: 'Limpieza', icono: 'hospedaje', ver: alojar, raiz: /^\/limpieza$/, aviso: (r) => r && r.limpieza && r.limpieza.length },
+    { ruta: '/eventos', texto: 'Eventos', icono: 'reservas', ver: () => puede('hospedaje') || puede('finanzas'), raiz: /^\/eventos$/ },
     { ruta: '/faltantes', texto: 'Faltantes', icono: 'hospedaje', ver: alojar, raiz: /^\/faltantes$/ }] },
   { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => verDinero(), tabs: [
     { ruta: '/dinero', texto: 'Resumen', ver: verDinero, raiz: /^\/dinero$/ },
@@ -90,6 +91,7 @@ const RUTAS = [
   [/^\/resenas$/, './views/resenas.js', () => puede('resenas')],
   [/^\/reportes$/, './views/reportes.js', () => puede('reportes') || puede('finanzas')],
   [/^\/faltantes$/, './views/revision.js', () => puede('hospedaje')],
+  [/^\/eventos$/, './views/eventos.js', () => puede('hospedaje') || puede('finanzas')],
   [/^\/objetos$/, './views/objetos.js', () => puede('bitacora')],
   [/^\/emergencias$/, './views/emergencias.js', () => puede('bitacora')],
   [/^\/stock$/, './views/inventario.js', () => puede('inventario')],

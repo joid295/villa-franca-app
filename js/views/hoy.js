@@ -2,11 +2,12 @@
 import { h, llenar, icono, toast, conBoton, dinero, saludoHora, fechaLarga, vacio, fase, frase, paisaje, cabana, mapaVilla, glifoVF } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
+import { planoChico } from './plano.js';
 
 export default async function hoy(ctx) {
   const nombre = (ctx.perfil.nombre || '').split(' ')[0];
   const frase_estado = h('p', { class: 'estado-linea' }), cuerpo = h('div', { class: 'hoy-grid' });
-  const ocup = h('div');
+  const ocup = h('div'), evHoy = h('div');
   const heroe = h('section', { class: 'heroe' }, glifoVF(), h('span', { class: 'et' }, 'Cobrado hoy'), h('div', { class: 'monto' }), h('p', { class: 'det' }, 'Aún no hay cobros hoy'), h('div', { class: 'semana' }));
   const atajos = h('nav', { class: 'atajos', 'aria-label': 'Atajos', hidden: !(ctx.puede('vender') || ctx.puede('hospedaje')) },
     ctx.puede('vender') ? h('a', { class: 'a1', href: '#/pedido' }, h('i', null, icono('pedido')), 'Pedido') : null,
@@ -24,8 +25,20 @@ export default async function hoy(ctx) {
   const raiz = h('div', null,
     h('header', { class: 'cab-hoy' }, h('span', { class: 'avatar' }, (nombre[0] || 'V').toUpperCase()), h('div', { class: 'quien' }, h('span', null, saludoHora()), h('b', null, nombre)), frase_estado),
     heroe, atajos,
-    h('main', { class: 'pagina ancha sube' }, ocup, cuerpo));
+    h('main', { class: 'pagina ancha sube' }, evHoy, ocup, cuerpo));
   if (ctx.puede('hospedaje')) cargarOcupacion();
+  cargarEventos();
+  /* Evento en curso: quién, qué zonas ocupa (plano) y qué cambia hoy en la operación. */
+  async function cargarEventos() {
+    try {
+      const ev = await rpc('eventos_hoy'); if (!ev.length) { llenar(evHoy); return; }
+      llenar(evHoy, ev.map((e) => h('section', { class: 'tarjeta ev-hoy' },
+        h('div', { class: 'ev-hoy-t' }, h('span', { class: 'etq ok' }, 'Evento hoy'), h('b', null, e.nombre), h('span', { class: 'm' }, [e.tipo, e.horaInicio ? String(e.horaInicio).slice(0, 5) + (e.horaFin ? '–' + String(e.horaFin).slice(0, 5) : '') : null, e.personas ? e.personas + ' personas' : null].filter(Boolean).join(' · '))),
+        planoChico([...(e.usaComun ? ['comun'] : []), ...e.alpinas], {}),
+        e.usaComun ? h('p', { class: 'aviso-fila' }, 'El área común es del evento: no se venden pasadías y la piscina es solo para ellos.') : h('p', { class: 'm' }, 'El área común sigue abierta para los huéspedes.'),
+        Number(e.saldo) > 0 && ctx.puede('hospedaje') ? h('a', { class: 'btn chico sec', href: '#/eventos' }, 'Falta cobrar $' + Number(e.saldo).toFixed(2)) : null)));
+    } catch (x) { /* sin permiso o sin red: no se muestra */ }
+  }
   async function cargarOcupacion() {
     try {
       const hoyF = ecFecha(Date.now()), d = await rpc('reservas_rango', { p_desde: hoyF, p_hasta: hoyF });

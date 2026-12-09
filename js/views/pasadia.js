@@ -26,11 +26,12 @@ export default async function pasadia(ctx) {
   }
   async function cargar() {
     try {
-      est = await rpc('pasadia_estado'); const vendidos = est.hoy.filter((x) => x.estado === 'Vendido'), suma = vendidos.reduce((s, x) => s + Number(x.total), 0), pers = vendidos.reduce((s, x) => s + x.adultos + x.ninos, 0);
+      est = await rpc('pasadia_estado'); let evs = []; try { evs = (await rpc('eventos_hoy')).filter((e) => e.usaComun); } catch (x) { /* sin permiso */ } const cerrado = evs.length > 0; const vendidos = est.hoy.filter((x) => x.estado === 'Vendido'), suma = vendidos.reduce((s, x) => s + Number(x.total), 0), pers = vendidos.reduce((s, x) => s + x.adultos + x.ninos, 0);
       const seg = segmentos({ etiqueta: 'Forma de pago', opciones: [{ valor: 'Efectivo', texto: 'Efectivo' }, { valor: 'Transferencia', texto: 'Transferencia' }], valor: metodo, alCambiar: async (v) => { metodo = v; campoRef.hidden = v !== 'Transferencia'; } }); seg.classList.add('dos');
       campoRef.hidden = metodo !== 'Transferencia';
       llenar(zona,
-        h('section', { class: 'tarjeta pase-caja' }, paso('Adultos', dinero(precio('Adulto')) + ' cada uno', () => ad, (v) => { ad = v; }), paso('Niños', dinero(precio('Niño')) + ' cada uno', () => ni, (v) => { ni = v; }),
+        cerrado ? h('p', { class: 'aviso-fila mal' }, h('b', null, 'Hoy no se venden pasadías'), h('span', null, 'El área común está ocupada por el evento "' + evs[0].nombre + '".')) : null,
+        cerrado ? null : h('section', { class: 'tarjeta pase-caja' }, paso('Adultos', dinero(precio('Adulto')) + ' cada uno', () => ad, (v) => { ad = v; }), paso('Niños', dinero(precio('Niño')) + ' cada uno', () => ni, (v) => { ni = v; }),
           h('div', { class: 'pase-resumen' }, h('span', null, 'Total'), totalEl), seg, campoRef, err, btn,
           !est.cajaAbierta && metodo === 'Efectivo' ? h('p', { class: 'm' }, 'La caja está cerrada: para cobrar en efectivo hay que abrirla primero.') : null),
         h('section', { class: 'grupo-d' }, h('h2', { class: 'titulo-seccion' }, 'Vendido hoy'), vendidos.length ? h('p', { class: 'm' }, pers + (pers === 1 ? ' persona' : ' personas') + ' · ' + dinero(suma)) : null,
