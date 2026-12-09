@@ -9,6 +9,8 @@ const GRUPOS = (ctx) => [
     { ruta: '/mantenimiento', icono: 'modulos', titulo: 'Mantenimiento', desc: 'Problemas por arreglar y revisiones periódicas', ver: ctx.puede('mantenimiento') || ctx.puede('reportar_problema') || ctx.puede('resolver_mantenimiento') },
     { ruta: '/objetos', icono: 'llave', titulo: 'Objetos olvidados', desc: 'Lo que dejan los huéspedes, hasta entregarlo', ver: ctx.puede('bitacora') },
     { ruta: '/emergencias', icono: 'permisos', titulo: 'Emergencias', desc: 'Teléfonos, qué hacer paso a paso e incidentes', ver: ctx.puede('bitacora') }] },
+  { titulo: 'Equipo de trabajo', tono: 'a1', items: [
+    { ruta: '/consumo', icono: 'cuentas', titulo: 'Consumo del personal', desc: 'Anotar lo que consume el equipo; se descuenta del sueldo', ver: ctx.puede('vender') || ctx.puede('finanzas') }] },
   { titulo: 'Clientes', tono: 'a1', items: [
     { ruta: '/clientes', icono: 'equipo', titulo: 'Clientes y reseñas', desc: 'Fichas, fechas especiales, WhatsApp y opiniones', ver: ctx.puede('ficha_cliente') || ctx.puede('mensajes') || ctx.puede('resenas') }] },
   { titulo: 'Negocio', tono: 'a1', items: [

@@ -2,7 +2,8 @@
    (área común y/o alpinas). Lo marcado se bloquea solo (alpinas) o cierra el pasadía (área común); los cobros entran a Dinero. */
 import { h, llenar, toast, conBoton, dinero, vacio, cargando, errorCaja, hoja, confirmar, pedirTexto, segmentos, interruptor, exito } from '../ui.js';
 import { rpc } from '../api.js';
-import { num } from './dinero_comun.js';
+import { num as numCrudo } from './dinero_comun.js';
+const num = (v) => { const n = numCrudo(v); return Number.isFinite(n) ? n : 0; }; /* vacío o texto raro = 0, nunca NaN */
 import { plano, ORDEN_ALPINAS } from './plano.js';
 import { fechaCorta } from './clientes.js';
 

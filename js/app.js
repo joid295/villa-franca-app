@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '3.9 · 9 dic · Reserva de mesas';
+const VERSION = '4.0 · 9 dic · Personal y nómina';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -45,6 +45,7 @@ const AREAS = [
     { ruta: '/movimientos', texto: 'Movimientos', ver: () => puede('finanzas'), raiz: /^\/movimientos(?:\?.*)?$/ },
     { ruta: '/porcobrar', texto: 'Por cobrar', ver: () => puede('verificar_pagos'), raiz: /^\/porcobrar$/ },
     { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar },
+    { ruta: '/personal', texto: 'Personal', ver: () => puede('finanzas'), raiz: /^\/personal$/ },
     { ruta: '/pagosfijos', texto: 'Pagos fijos', ver: () => puede('finanzas'), raiz: /^\/pagosfijos$/, aviso: (r) => r && r.fijos && r.fijos.vencidos }] },
   { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/mas$/ }] },
   /* Grupos que cuelgan de "Más": no tienen botón propio en el menú, pero muestran sus pestañas y un camino de vuelta. */
@@ -110,6 +111,8 @@ const RUTAS = [
   [/^\/movimientos(?:\?.*)?$/, './views/movimientos.js', () => puede('finanzas')],
   [/^\/porcobrar$/, './views/porcobrar.js', () => puede('verificar_pagos')],
   [/^\/pagosfijos$/, './views/pagosfijos.js', () => puede('finanzas')],
+  [/^\/personal$/, './views/personal.js', () => puede('finanzas')],
+  [/^\/consumo$/, './views/consumo.js', () => puede('vender') || puede('finanzas')],
   [/^\/verificar$/, './views/verificar.js', () => puede('verificar_pagos')],
   [/^\/carta$/, './views/carta.js', esAdmin],
   [/^\/equipo$/, './views/equipo.js', esAdmin],
