@@ -1,6 +1,7 @@
 /* Reservas — Calendar: una fila por alpina, un día por columna. Toca una reserva para verla o una celda libre para reservar. */
 import { h, llenar, dinero, vacio, hoja, toast, pedirTexto, conBoton, cargando, exito, confirmar } from '../ui.js';
 import { rpc } from '../api.js';
+import { dejarMinibar } from './minibar.js';
 
 const CW = 34, DIAS = 14, EC = 5 * 3600e3;
 export const ecFecha = (t) => new Date((typeof t === 'number' ? t : new Date(t).getTime()) - EC).toISOString().slice(0, 10);
@@ -103,7 +104,8 @@ export default async function reservas(ctx) {
   function entradaHecha(r, x) {
     const msg = encodeURIComponent('Hola ' + r.cliente.split(' ')[0] + ', bienvenido a Villa Franca del Castillo. Tu código de estadía es ' + x.codigo + '. Con él puedes pedir desde tu alpina.');
     hoja({ titulo: 'Check-in hecho', cuerpo: [h('p', null, r.cliente + ' ya está en casa.'), h('div', { class: 'cifra', style: 'text-align:center;margin:16px 0' }, h('span', { class: 'm' }, 'Código de estadía'), h('b', { style: 'display:block;font-size:var(--t-2xl);letter-spacing:.2em' }, x.codigo)),
-      r.telefono ? h('a', { class: 'btn sec bloque', href: 'https://wa.me/593' + r.telefono.replace(/\D/g, '').replace(/^0/, '') + '?text=' + msg, target: '_blank', rel: 'noopener' }, 'Enviar código por WhatsApp') : null],
+      r.telefono ? h('a', { class: 'btn sec bloque', href: 'https://wa.me/593' + r.telefono.replace(/\D/g, '').replace(/^0/, '') + '?text=' + msg, target: '_blank', rel: 'noopener' }, 'Enviar código por WhatsApp') : null,
+      (r.alpinas || []).map((a) => h('button', { class: 'btn bloque', type: 'button', style: 'margin-top:8px', onClick: () => dejarMinibar(ctx, x.estadia, a.id, a.nombre || a.id, [], null) }, 'Dejar minibar · ' + (a.nombre || a.id)))],
       pie: (c) => h('button', { class: 'btn bloque', type: 'button', onClick: () => c() }, 'Listo') });
   }
 

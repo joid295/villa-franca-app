@@ -59,7 +59,7 @@ export default async function alpina(ctx, id) {
             prox ? h('div', { class: 'datos' }, dato('Huésped', (prox.cliente || '').split(' ').slice(0, 2).join(' ')), dato('Llega', ecFecha(prox.llegada).split('-').reverse().slice(0, 2).join('/')), dato('Sale', ecFecha(prox.salida).split('-').reverse().slice(0, 2).join('/')), dato('Estado', prox.estado === 'Confirmada' ? 'Confirmada' : 'Falta anticipo')) : h('p', { class: 'm' }, 'En los próximos 45 días esta alpina está libre.')),
           a.motivo ? h('p', { class: 'nota' }, a.motivo) : null,
           e ? seccionHuespedes(ctx, e.estadia, a.id, e.cliente) : null,
-          e ? seccionMinibar(ctx, e.estadia, a.id, () => { ctx.refrescarResumen(); cargar(true); }) : null),
+          e ? seccionMinibar(ctx, e.estadia, a.id, () => { ctx.refrescarResumen(); cargar(true); }, a.nombre) : null),
         h('div', { class: 'col acciones-ficha' }, acciones)));
   }
   await cargar(); ctx.cada(20000, () => cargar(true).catch(() => {}));
