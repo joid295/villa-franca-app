@@ -13,7 +13,7 @@ export async function enviarWA(ctx, cliente, reserva, cfg) {
   function pon() { const x = act.find((y) => y.id === sel.value); if (!x) return; const r = armar(x.texto, datos); area.value = r.texto; aviso.textContent = r.falta.length ? 'Completa a mano: ' + [...new Set(r.falta)].map((k) => '{' + k + '}').join(', ') : ''; }
   pon();
   hoja({ titulo: 'Escribir a ' + cliente.nombre, cuerpo: [h('div', { class: 'campo' }, h('label', { for: 'wa-p' }, 'Mensaje'), sel), h('div', { class: 'campo' }, h('label', { for: 'wa-t' }, 'Texto (puedes editarlo)'), area, aviso)],
-    pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => { if (!tel593(cliente.telefono)) { toast('Este cliente no tiene teléfono', 'error'); return; } window.open('https://wa.me/' + tel593(cliente.telefono) + '?text=' + encodeURIComponent(area.value), '_blank', 'noopener'); c(); } }, 'Abrir WhatsApp'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cancelar')] });
+    pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => { if (!tel593(cliente.telefono)) { toast('Este cliente no tiene teléfono', 'error'); return; } window.open('https://wa.me/' + tel593(cliente.telefono) + '?text=' + encodeURIComponent(area.value), '_blank', 'noopener'); const pl1 = act.find((y) => y.id === sel.value); rpc('mensaje_registrar', { p: { cliente: cliente.nombre, plantilla: pl1 ? pl1.nombre : '', texto: area.value } }).catch(() => {}); c(); } }, 'Abrir WhatsApp'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cancelar')] });
 }
 
 export default async function clientes(ctx) {

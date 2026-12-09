@@ -1,5 +1,5 @@
 /* Clientes · Mensajes — Textos listos para WhatsApp. Se usan desde la ficha de cada cliente; aquí se editan. */
-import { h, llenar, hoja, toast, conBoton, vacio, cargando, errorCaja, segmentos } from '../ui.js';
+import { h, llenar, hoja, toast, conBoton, vacio, cargando, errorCaja, segmentos, hace } from '../ui.js';
 import { rpc } from '../api.js';
 
 const MOMENTOS = ['Antes', 'Durante', 'Después', 'Fecha especial', 'General'];
@@ -16,7 +16,8 @@ export default async function mensajes(ctx) {
   async function cargar() {
     try {
       const d = await rpc('plantilla_lista'), por = {}; d.forEach((p) => { (por[p.momento] = por[p.momento] || []).push(p); });
-      llenar(zona, d.length ? h('div', { class: 'd-cuerpo' }, MOMENTOS.filter((m) => por[m]).map((m) => h('section', { class: 'grupo-d' }, h('h2', { class: 'titulo-seccion' }, m), h('div', { class: 'lista' }, por[m].map((p) => h('button', { class: 'fila fila-enlace' + (p.activa ? '' : ' anulado'), type: 'button', onClick: () => editar(p) }, h('div', { class: 'cuerpo' }, h('b', null, p.nombre), h('span', { class: 'm' }, p.texto.slice(0, 90) + (p.texto.length > 90 ? '…' : ''))), p.activa ? null : h('span', { class: 'sello' }, 'Apagado'))))))) : vacio('Sin mensajes', 'Crea el primero.'));
+      let env = []; try { env = await rpc('mensajes_enviados_listar'); } catch (_) { /* sin historial */ }
+      llenar(zona, d.length ? h('div', { class: 'd-cuerpo' }, MOMENTOS.filter((m) => por[m]).map((m) => h('section', { class: 'grupo-d' }, h('h2', { class: 'titulo-seccion' }, m), h('div', { class: 'lista' }, por[m].map((p) => h('button', { class: 'fila fila-enlace' + (p.activa ? '' : ' anulado'), type: 'button', onClick: () => editar(p) }, h('div', { class: 'cuerpo' }, h('b', null, p.nombre), h('span', { class: 'm' }, p.texto.slice(0, 90) + (p.texto.length > 90 ? '…' : ''))), p.activa ? null : h('span', { class: 'sello' }, 'Apagado'))))))) : vacio('Sin mensajes', 'Crea el primero.'), h('section', { class: 'grupo-d' }, h('h2', { class: 'titulo-seccion' }, 'Enviados'), env.length ? h('div', { class: 'lista' }, env.map((m) => h('div', { class: 'fila' }, h('div', { class: 'cuerpo' }, h('b', null, (m.cliente || 'Cliente') + (m.plantilla ? ' · ' + m.plantilla : '')), h('span', { class: 'm' }, m.texto.slice(0, 100) + (m.texto.length > 100 ? '…' : '')), h('span', { class: 'xs' }, (m.por || '') + ' · ' + hace(m.enviado)))))) : vacio('Aún no se ha enviado ninguno', 'Aparecerán aquí al abrir WhatsApp desde un cliente.')));
     } catch (e) { llenar(zona, errorCaja(e, cargar)); }
   }
   llenar(zona, cargando(4)); await cargar();
