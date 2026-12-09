@@ -1,7 +1,7 @@
 /* Más — panel de grupos: lo que no cabe en el menú diario, ordenado por tema, más tu cuenta.
    Para sumar un módulo nuevo basta una línea en GRUPOS: el menú de abajo no cambia. */
 import { h, inicial, hoja, toast, conBoton, icono } from '../ui.js';
-import { cambiarPin } from '../api.js';
+import { cambiarPin, rpc } from '../api.js';
 
 const GRUPOS = (ctx) => [
   { titulo: 'Operación', tono: 'a2', items: [
@@ -32,13 +32,31 @@ export default async function mas(ctx) {
       pie: (c) => h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { if (!/^\d{6}$/.test(a)) { err.textContent = 'El PIN debe tener 6 números.'; return; } if (a !== b) { err.textContent = 'Los PIN no coinciden.'; return; }
         try { await cambiarPin(a); c(); toast('PIN cambiado', 'ok'); } catch (x) { err.textContent = x.message; } }) }, 'Guardar PIN') });
   }
+  /* Avisos en este celular: pide permiso, se suscribe y guarda la suscripción en la base. Cada dispositivo se activa por separado. */
+  const b64 = (t) => { const p = '='.repeat((4 - (t.length % 4)) % 4), r = atob((t + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+  const soportaPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const estadoPush = h('span', { class: 'xs' }, '');
+  const filaPush = soportaPush ? h('button', { class: 'fila fila-enlace', type: 'button', onClick: (e) => conBoton(e.currentTarget, alternarPush) }, h('div', { class: 'cuerpo' }, h('b', null, 'Avisos en este celular'), h('span', { class: 'm' }, 'Llamadas de mesa, pedidos y arreglos urgentes, aunque la app esté cerrada')), estadoPush) : null;
+  async function suscripcion() { const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+  async function pintarPush() { try { estadoPush.textContent = (await suscripcion()) ? 'Activados' : (Notification.permission === 'denied' ? 'Bloqueados' : 'Apagados'); } catch (e) { estadoPush.textContent = ''; } }
+  async function alternarPush() {
+    try {
+      const reg = await navigator.serviceWorker.ready, ya = await reg.pushManager.getSubscription();
+      if (ya) { await rpc('push_baja', { p: { endpoint: ya.endpoint } }); await ya.unsubscribe(); toast('Avisos apagados en este celular', 'ok'); return pintarPush(); }
+      if (Notification.permission === 'denied') { toast('Los avisos están bloqueados en este navegador. Actívalos en los ajustes del sitio.', 'error'); return; }
+      if ((await Notification.requestPermission()) !== 'granted') { toast('No diste permiso para los avisos', 'error'); return; }
+      const clave = await rpc('push_clave'), sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(clave) }), j = sub.toJSON();
+      await rpc('push_suscribir', { p: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth } }); toast('Avisos activados en este celular', 'ok'); pintarPush();
+    } catch (x) { toast(x.message || 'No se pudieron activar los avisos', 'error'); }
+  }
+  pintarPush();
   const tile = (it, tono) => h('a', { class: 'tile ' + tono, href: '#' + it.ruta }, h('i', null, icono(it.icono)), h('b', null, it.titulo), h('span', null, it.desc));
   const grupos = GRUPOS(ctx).map((g) => ({ ...g, items: g.items.filter((i) => i.ver) })).filter((g) => g.items.length);
   return h('main', { class: 'pagina' },
     h('header', { class: 'cab' }, h('h1', null, 'Más')),
     h('section', { class: 'perfil-tarjeta' }, h('span', { class: 'av' }, inicial(p.nombre)), h('div', { class: 'cuerpo' }, h('b', null, p.nombre), h('div', { class: 'chips-roles' }, p.roles.map((r) => h('span', { class: 'etiqueta' + (r === 'Administrador' ? ' farol' : '') }, r))))),
     grupos.map((g) => h('section', { class: 'grupo-mas' }, h('h2', { class: 'titulo-seccion' }, g.titulo), h('div', { class: 'tiles' }, g.items.map((i) => tile(i, g.tono))))),
-    h('section', { class: 'grupo-mas' }, h('h2', { class: 'titulo-seccion' }, 'Mi cuenta'), h('div', { class: 'lista' },
+    h('section', { class: 'grupo-mas' }, h('h2', { class: 'titulo-seccion' }, 'Mi cuenta'), h('div', { class: 'lista' }, filaPush,
       h('button', { class: 'fila fila-enlace', type: 'button', onClick: pin }, h('div', { class: 'cuerpo t' }, 'Cambiar mi PIN')),
       h('button', { class: 'fila fila-enlace', type: 'button', onClick: ctx.cerrarSesion }, h('div', { class: 'cuerpo t' }, 'Cerrar sesión')))),
     h('p', { class: 'xs pie-version' }, 'Villa Franca v' + ctx.version));

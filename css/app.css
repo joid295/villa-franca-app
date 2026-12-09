@@ -1049,3 +1049,7 @@ body[data-area="mas"] .pestanas a { padding-inline: 6px !important; gap: 4px; fo
 .cifras.rep { gap: var(--e2); } .cifras.rep .cifra b { font-size: 1.05rem; overflow-wrap: anywhere; }
 .acciones-col { display: grid; gap: var(--e2); margin-top: var(--e5, 24px); }
 .estrellas { display: flex; flex-wrap: wrap; gap: var(--e2); }
+
+/* §28 Aviso de conexión: banda fija arriba, sin mover la página. */
+#sinred { position: fixed; inset: 0 0 auto 0; z-index: 240; padding: 6px var(--e3); text-align: center; font-size: var(--t-xs); font-weight: 600; background: var(--farol-velo, #3a2a10); color: var(--dorado, #e8c46a); border-bottom: 1px solid currentColor; }
+#sinred[hidden] { display: none; }

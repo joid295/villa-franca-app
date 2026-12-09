@@ -9,7 +9,15 @@ export class ApiError extends Error { constructor(codigo, mensaje) { super(mensa
 const leer = () => { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } };
 const guardar = (s) => { try { s ? localStorage.setItem(LS, JSON.stringify(s)) : localStorage.removeItem(LS); } catch (e) { /* ignorar */ } };
 export const sesionGuardada = () => leer();
-export const salir = () => guardar(null);
+export const salir = () => { guardar(null); try { Object.keys(localStorage).filter((k) => k.startsWith(CACHE)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignorar */ } };
+
+/* Modo sin internet: las CONSULTAS (solo lectura) guardan su última respuesta y, si no hay red, se muestra esa copia con un aviso.
+   Las ACCIONES (cobrar, pedir, anular…) nunca se guardan ni se reintentan solas: así no se duplica un cobro ni se pierde un pedido sin saberlo. */
+const CACHE = 'vf2_c:';
+const LECTURAS = new Set('alpinas_lista auditoria_lista bloqueos_listar caja_resumen carta_obtener cliente_ficha cliente_lista clientes_fechas clientes_pendientes comandas_listar compras_listar config_mensajes costos_menu cuenta_listar cuenta_obtener cuenta_de_ubicacion dinero_resumen disponibilidad emergencias_info equipo_lista estadia_de_reserva estadias_activas gastos_fijos_listar huespedes_listar inventario_listar mant_listar menu_obtener mermas_listar mi_perfil movimientos_listar objetos_listar pagos_pendientes permisos_matriz plantilla_lista por_cobrar proveedores_listar qr_lugares reporte_dia reporte_mes resena_lista reservas_rango resumen_hoy turno_hoy ubicaciones usuario_permisos'.split(' '));
+const claveC = (n, a) => CACHE + n + ':' + JSON.stringify(a || {});
+export const hayCopia = { desde: null };
+const avisarCopia = (t) => { hayCopia.desde = t; try { window.dispatchEvent(new CustomEvent('vf-copia', { detail: t })); } catch (e) { /* ignorar */ } };
 
 // La base responde "CODIGO: mensaje". Se separan para mostrar solo el mensaje, con una acción posible.
 function traducir(e) {
@@ -47,7 +55,7 @@ async function token() {
     const r = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh }) });
     guardar({ ...s, token: r.access_token, refresh: r.refresh_token, expira: r.expires_at * 1000 });
     return r.access_token;
-  } catch (e) { if (e.codigo === 'RED') throw e; guardar(null); return null; }
+  } catch (e) { if (e.codigo === 'RED') return s.token; guardar(null); return null; }
 }
 
 export const listaUsuarios = () => http('/rest/v1/rpc/usuarios_login', { method: 'POST', body: '{}' });
@@ -72,7 +80,18 @@ export async function entrar(usuario, pin) {
 export async function rpc(nombre, args) {
   const t = await token();
   if (!t) throw new ApiError('NO_AUTORIZADO', 'Tu sesión venció. Entra de nuevo.');
-  return http('/rest/v1/rpc/' + nombre, { method: 'POST', body: JSON.stringify(args || {}) }, t);
+  const lectura = LECTURAS.has(nombre), k = claveC(nombre, args);
+  try {
+    const r = await http('/rest/v1/rpc/' + nombre, { method: 'POST', body: JSON.stringify(args || {}) }, t);
+    if (lectura) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: r })); } catch (e) { /* sin espacio: se omite */ } if (hayCopia.desde) avisarCopia(null); }
+    return r;
+  } catch (e) {
+    if (e.codigo === 'RED') {
+      if (lectura) { let c = null; try { c = JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { /* ignorar */ } if (c) { avisarCopia(c.t); return c.d; } }
+      else throw new ApiError('RED', 'Sin conexión. Esta acción necesita internet para no duplicar cobros ni pedidos: inténtalo cuando vuelva la señal.');
+    }
+    throw e;
+  }
 }
 
 /* Llamadas sin sesión: solo para las funciones públicas del QR (menú, pedir, llamar). */

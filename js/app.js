@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '3.2 · 8 dic · Clientes, reseñas y reportes';
+const VERSION = '3.3 · 8 dic · Avisos push y modo sin internet';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -186,6 +186,12 @@ async function alRuta() {
 
 ctx.cerrarSesion = () => cerrarSesion('');
 window.addEventListener('hashchange', alRuta);
+/* Aviso de conexión: fijo arriba, no empuja el contenido. Dice si lo que ves es una copia y de cuándo. */
+{ const b = document.getElementById('sinred'); let desde = null;
+  const pinta = () => { const off = navigator.onLine === false; b.hidden = !(off || desde);
+    b.textContent = desde ? 'Sin conexión · mostrando lo último guardado (' + new Date(desde).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) + ')' : off ? 'Sin conexión · puedes consultar lo que ya abriste; cobrar y pedir esperan a la señal' : ''; };
+  window.addEventListener('vf-copia', (e) => { desde = e.detail; pinta(); });
+  window.addEventListener('offline', pinta); window.addEventListener('online', () => { desde = null; pinta(); alRuta(); }); pinta(); }
 window.addEventListener('online', () => { document.getElementById('red').hidden = true; refrescarResumen(); });
 window.addEventListener('offline', () => { document.getElementById('red').hidden = false; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarResumen(); });
