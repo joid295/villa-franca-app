@@ -1,4 +1,4 @@
-/* Página pública del cliente (QR de mesa o alpina): ver la carta, armar un pedido y llamar al mesero. Sin sesión.
+/* Página pública del cliente (QR de mesa o alpina): ver la carta y llamar al mesero; en alpinas, además, pedir dentro del horario. Sin sesión.
    El pedido no entra directo: el mesero lo confirma. Aquí solo se puede pedir para ese lugar. */
 import { h, llenar, hoja, dinero, conBoton, cargando, glifoVF } from '../ui.js';
 import { rpcPublico } from '../api.js';
@@ -39,7 +39,7 @@ export default async function qr(ctx, token) {
       }) }, 'Enviar pedido'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Seguir viendo la carta')] }); cerrar = hj.cerrar;
   }
   function enviado() {
-    hoja({ titulo: '¡Pedido enviado!', cuerpo: [h('p', null, 'Ya le avisamos al equipo. Un mesero lo confirma y te lo lleva a ' + lugar.nombre + '.')], pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => c() }, 'Listo')] });
+    hoja({ titulo: '¡Pedido enviado!', cuerpo: [h('p', null, 'Ya le avisamos al equipo. Lo confirman y te lo llevan a ' + lugar.nombre + '.')], pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => c() }, 'Listo')] });
   }
   async function llamar(motivo) {
     try { await rpcPublico('qr_llamar', { p: { token, motivo } }); hoja({ titulo: motivo === 'Cuenta' ? 'Pedimos tu cuenta' : 'Ya avisamos al mesero', cuerpo: [h('p', null, 'Enseguida te atienden en ' + lugar.nombre + '.')], pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => c() }, 'Listo')] }); }
@@ -49,12 +49,12 @@ export default async function qr(ctx, token) {
     const cats = [...new Set(lugar.menu.map((m) => m.categoria))]; if (!activa || !cats.includes(activa)) activa = cats[0];
     chips.replaceChildren(...cats.map((c) => h('button', { type: 'button', role: 'tab', class: 'qr-cat', 'aria-selected': String(c === activa), onClick: () => { activa = c; pintarMenu(); } }, c)));
     llenar(lista, lugar.menu.filter((m) => m.categoria === activa).map((m) => h('div', { class: 'qr-prod' }, h('div', { class: 'cuerpo' }, h('b', null, nombreProd(m)), m.descripcion ? h('span', { class: 'm' }, m.descripcion) : null, h('span', { class: 'qr-precio' }, dinero(m.precio))),
-      h('button', { class: 'btn chico', type: 'button', 'aria-label': 'Agregar ' + nombreProd(m), onClick: () => elegir(m) }, 'Agregar'))));
+      lugar.puede_pedir ? h('button', { class: 'btn chico', type: 'button', 'aria-label': 'Agregar ' + nombreProd(m), onClick: () => elegir(m) }, 'Agregar') : null)));
   }
   llenar(raiz, h('div', { class: 'qr-carga' }, cargando(3)));
   try {
     lugar = await rpcPublico('qr_contexto', { p_token: token });
-    llenar(raiz, h('header', { class: 'qr-cab' }, h('span', { class: 'qr-marca' }, glifoVF(), h('span', null, 'Villa Franca del Castillo')), h('h1', null, lugar.nombre), h('p', { class: 'm' }, lugar.tipo === 'Mesa' ? 'Pide desde tu mesa. El mesero confirma tu pedido.' : 'Pide desde tu alpina. Te lo llevamos.')),
+    llenar(raiz, h('header', { class: 'qr-cab' }, h('span', { class: 'qr-marca' }, glifoVF(), h('span', null, 'Villa Franca del Castillo')), h('h1', null, lugar.nombre), h('p', { class: 'm' }, lugar.tipo === 'Mesa' ? 'Mira nuestra carta. Cuando estés listo, llama al mesero y él toma tu pedido.' : lugar.puede_pedir ? 'Pide desde tu alpina. El equipo lo confirma y te lo lleva.' : 'Pedidos desde la alpina de ' + lugar.pedidos_abre + ' a ' + lugar.pedidos_cierra + '. Ahora estamos fuera de ese horario; vuelve a pedir desde las ' + lugar.pedidos_abre + '. Mientras, puedes mirar la carta o llamar al equipo.')),
       h('div', { class: 'qr-llamar' }, h('button', { class: 'btn sec chico', type: 'button', onClick: () => llamar('Mesero') }, 'Llamar al mesero'), h('button', { class: 'btn sec chico', type: 'button', onClick: () => llamar('Cuenta') }, 'Pedir la cuenta')),
       chips, lista, barra);
     pintarMenu();

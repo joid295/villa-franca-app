@@ -8,12 +8,12 @@ function svg(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); const t 
 
 export default async function codigos(ctx) {
   const zona = h('div'), raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, 'Códigos QR'), h('button', { class: 'btn chico', type: 'button', onClick: () => window.print() }, 'Imprimir todos')),
-    h('p', { class: 'm' }, 'Pega cada código en su mesa o alpina. El cliente lo escanea con la cámara del celular, ve la carta y pide; el mesero confirma. Si un código se difunde por error, cámbialo y el anterior deja de funcionar.'), zona);
+    h('p', { class: 'm' }, 'Pega cada código en su mesa o alpina. En la mesa, el cliente ve la carta y llama al mesero, que toma el pedido. En la alpina, el cliente pide desde su celular (de 7:30 a 20:30) y el equipo confirma. Si un código se difunde por error, cámbialo y el anterior deja de funcionar.'), zona);
   async function cargar() {
     try {
       const d = await rpc('qr_lugares');
       llenar(zona, ['Mesa', 'Alpina'].map((tipo) => h('section', { class: 'grupo-d' }, h('h2', { class: 'titulo-seccion' }, tipo === 'Mesa' ? 'Mesas' : 'Alpinas'),
-        h('div', { class: 'qr-rejilla' }, d.filter((x) => x.tipo === tipo).map((x) => h('figure', { class: 'qr-ficha' }, h('div', { class: 'qr-img' }, svg(urlDe(x.token))), h('figcaption', null, h('b', null, x.nombre), h('span', { class: 'm' }, 'Escanea para pedir'),
+        h('div', { class: 'qr-rejilla' }, d.filter((x) => x.tipo === tipo).map((x) => h('figure', { class: 'qr-ficha' }, h('div', { class: 'qr-img' }, svg(urlDe(x.token))), h('figcaption', null, h('b', null, x.nombre), h('span', { class: 'm' }, x.tipo === 'Mesa' ? 'Escanea para ver la carta' : 'Escanea para pedir'),
           h('button', { class: 'btn chico fantasma no-imprimir', type: 'button', onClick: async () => { if (!(await confirmar({ titulo: 'Cambiar el código de ' + x.nombre, texto: 'El código impreso actual dejará de funcionar. Tendrás que imprimir y pegar el nuevo.', ok: 'Cambiar código', peligro: true }))) return; try { await rpc('qr_regenerar', { p_tipo: x.tipo, p_id: x.id }); toast('Código nuevo listo', 'ok'); cargar(); } catch (e) { toast(e.message, 'error'); } } }, 'Cambiar código'))))))));
     } catch (e) { llenar(zona, errorCaja(e, cargar)); }
   }
