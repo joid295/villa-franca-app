@@ -2,6 +2,7 @@
 import { h, llenar, dinero, toast, conBoton, exito } from '../ui.js';
 import { rpc } from '../api.js';
 import { ecFecha } from './reservas.js';
+import { confirmacionReserva } from './despedida.js';
 
 const suma = (f, n) => { const d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10)) + n * 864e5); return d.toISOString().slice(0, 10); };
 const ORIGENES = ['WhatsApp', 'Instagram', 'Facebook', 'Llamada', 'Presencial'];
@@ -59,7 +60,7 @@ export default async function nueva(ctx, [alpina, fecha]) {
     if (!ids.length) { err.textContent = 'Elige al menos una alpina.'; return; } if (e.nombre.trim().length < 2) { err.textContent = 'Escribe el nombre del cliente.'; document.getElementById('cn').focus(); return; }
     await conBoton(btn, async () => { try {
       const r = await rpc('crear_reserva', { p: { alpinas: ids.map((id) => ({ alpina: id, ...e.elegidas[id] })), llegada: iso(e.llegada, '15:00'), salida: iso(e.salida, '11:00'), origen: e.origen, notas: e.notas, cliente: { nombre: e.nombre.trim(), telefono: e.telefono.trim() } } });
-      exito('Reserva creada · anticipo ' + dinero(r.anticipoRequerido)); ctx.refrescarResumen(); ctx.ir('/reservas');
+      exito('Reserva creada · anticipo ' + dinero(r.anticipoRequerido)); ctx.refrescarResumen(); ctx.ir('/reservas'); setTimeout(() => confirmacionReserva({ nombre: e.nombre.trim(), telefono: e.telefono.trim(), llegada: e.llegada, salida: e.salida, anticipo: r.anticipoRequerido }), 900);
     } catch (x) { err.textContent = x.message; toast(x.message, 'error'); if (x.codigo === 'NO_DISPONIBLE') disponibilidad(); } });
   }
   pintarFechas(); pintarCliente(); pintarBarra(); disponibilidad();

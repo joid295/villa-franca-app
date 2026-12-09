@@ -1,9 +1,9 @@
 /* Villa Franca — arranque, navegación y sesión.
    Cada pantalla es un módulo en views/ que devuelve su página; aquí solo se decide cuál mostrar y qué menú ve cada persona. */
-import { sesionGuardada, salir, rpc, ApiError } from './api.js';
+import { sesionGuardada, salir, rpc, ApiError, cambiarPin } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.5 · 9 dic · Pronóstico, despedida y cobro dividido';
+const VERSION = '5.6 · 9 dic · PIN provisional y confirmación con dirección';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -127,6 +127,20 @@ const RUTAS = [
   [/^\/mas$/, './views/mas.js', () => true]
 ];
 
+
+/* PIN provisional: quien entra con el PIN que le dio el administrador debe crear el suyo antes de usar la app. No se puede cerrar. */
+function exigirPin() {
+  if (!estado.perfil || !estado.perfil.pinProvisional || document.querySelector('dialog.forzada')) return;
+  let a = '', b = ''; const err = h('p', { class: 'err', role: 'alert' });
+  const v = hoja({ titulo: 'Crea tu PIN personal', alCerrar: () => { if (estado.perfil && estado.perfil.pinProvisional) setTimeout(exigirPin, 150); },
+    cuerpo: [h('p', { class: 'm' }, 'Entraste con un PIN provisional. Elige uno que solo tú sepas: 6 números, sin repetir ni en secuencia.'),
+      h('div', { class: 'campo' }, h('label', { for: 'fp1' }, 'Nuevo PIN (6 números)'), h('input', { class: 'entrada', id: 'fp1', type: 'password', inputmode: 'numeric', maxlength: '6', autocomplete: 'new-password', onInput: (e) => { a = e.target.value; } })),
+      h('div', { class: 'campo' }, h('label', { for: 'fp2' }, 'Repite el PIN'), h('input', { class: 'entrada', id: 'fp2', type: 'password', inputmode: 'numeric', maxlength: '6', autocomplete: 'new-password', onInput: (e) => { b = e.target.value; } }), err)],
+    pie: (c) => h('button', { class: 'btn bloque', type: 'button', onClick: async (ev) => { const bt = ev.currentTarget; if (!/^\d{6}$/.test(a)) { err.textContent = 'El PIN debe tener 6 números.'; return; } if (a !== b) { err.textContent = 'Los PIN no coinciden.'; return; }
+      bt.disabled = true; try { await cambiarPin(a); estado.perfil.pinProvisional = false; c(); toast('Listo, tu PIN quedó guardado', 'ok'); } catch (x) { err.textContent = x.message; bt.disabled = false; } } }, 'Guardar mi PIN') });
+  v.el.classList.add('forzada'); v.el.addEventListener('cancel', (ev) => ev.preventDefault());
+}
+
 function rutaActual() { const r = decodeURIComponent((location.hash || '#/').slice(1)) || '/'; return r.startsWith('/') ? r : '/'; }
 
 function pintarMenu(ruta) {
@@ -194,7 +208,7 @@ async function alRuta() {
     const pagina = await modulo.default(ctx, hallada.m.slice(1).map((x) => x && decodeURIComponent(x)));
     if (marca !== estado.marca) return;
     { const ar = areaDe(ruta); const id = ar ? (ar.padre || ar.id) : 'hoy'; document.body.dataset.area = id; } pagina.id = 'contenido'; pagina.setAttribute('tabindex', '-1');
-    $app.replaceChildren(pagina); window.scrollTo(0, 0); pagina.classList.add('entra'); pintarPestanas(pagina, ruta); setTimeout(() => animarCifras(pagina), 120); setTimeout(() => animarCifras(pagina), 1100);
+    $app.replaceChildren(pagina); window.scrollTo(0, 0); pagina.classList.add('entra'); pintarPestanas(pagina, ruta); exigirPin(); setTimeout(() => animarCifras(pagina), 120); setTimeout(() => animarCifras(pagina), 1100);
   } catch (e) {
     if (marca !== estado.marca) return;
     if (e instanceof ApiError && e.codigo === 'NO_AUTORIZADO') return cerrarSesion(e.message);

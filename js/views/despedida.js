@@ -14,3 +14,15 @@ export async function despedida(r) {
   hoja({ titulo: 'Despedir a ' + String(c.nombre || '').split(' ')[0], cuerpo: [h('p', { class: 'm' }, 'Mensaje de gracias con el resumen. Revísalo y envía.'), enlace ? null : h('p', { class: 'aviso-fila' }, 'Falta el enlace de reseñas: agrégalo en Más → Ajustes del negocio y saldrá en este mensaje.'), h('div', { class: 'campo' }, h('label', { for: 'dp-t' }, 'Mensaje'), area)],
     pie: (cer) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => { window.open('https://wa.me/' + tel593(c.telefono) + '?text=' + encodeURIComponent(area.value), '_blank', 'noopener'); rpc('mensaje_registrar', { p: { cliente: c.nombre, plantilla: 'Despedida', texto: area.value } }).catch(() => {}); cer(); } }, 'Abrir WhatsApp'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => cer() }, 'Ahora no')] });
 }
+
+/* Confirmación al registrar una reserva: mensaje de confirmación + dirección, listo para enviar por WhatsApp. */
+export async function confirmacionReserva(r) {
+  if (!r || !tel593(r.telefono)) return;
+  let cfg = {}, plantillas = []; try { [cfg, plantillas] = await Promise.all([rpc('config_mensajes'), rpc('plantilla_lista')]); } catch (e) { return; }
+  const pl = plantillas.find((x) => x.activa && x.nombre === 'Confirmación de reserva'), ubic = (cfg.Ubicacion_Texto || '').trim(), nom = String(r.nombre || '').split(' ')[0];
+  const base = pl ? armar(pl.texto, { nombre: nom, llegada: fechaCorta(r.llegada), salida: fechaCorta(r.salida) }).texto : 'Hola ' + nom + ', tu reserva en Villa Franca del Castillo del ' + fechaCorta(r.llegada) + ' al ' + fechaCorta(r.salida) + ' quedó registrada.';
+  const anticipo = Number(r.anticipo) > 0 ? '\n\nPara confirmarla necesitamos un anticipo de ' + dinero(Number(r.anticipo)) + '.' : '';
+  const area = h('textarea', { class: 'entrada', id: 'cr-t', rows: '9' }); area.value = base + anticipo + (ubic ? '\n\nCómo llegar: ' + ubic : '');
+  hoja({ titulo: 'Enviar confirmación a ' + nom, cuerpo: [h('p', { class: 'm' }, 'Incluye la dirección para que el cliente sepa cómo llegar.'), ubic ? null : h('p', { class: 'aviso-fila' }, 'Falta la ubicación: agrégala en Más → Ajustes del negocio y saldrá en este mensaje.'), h('div', { class: 'campo' }, h('label', { for: 'cr-t' }, 'Mensaje'), area)],
+    pie: (cer) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => { window.open('https://wa.me/' + tel593(r.telefono) + '?text=' + encodeURIComponent(area.value), '_blank', 'noopener'); rpc('mensaje_registrar', { p: { cliente: r.nombre, plantilla: 'Confirmación de reserva', texto: area.value } }).catch(() => {}); cer(); } }, 'Abrir WhatsApp'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => cer() }, 'Ahora no')] });
+}

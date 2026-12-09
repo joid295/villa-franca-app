@@ -1144,3 +1144,5 @@ button.ubic { font: inherit; color: inherit; text-align: left; cursor: pointer; 
 .pr-b { display: grid; grid-template-rows: 1fr auto; height: 100%; justify-items: center; gap: 4px; }
 .pr-b i { align-self: end; width: 100%; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--oro-claro, #f0cb6f); opacity: .85; }
 .pr-b span { font-size: .68rem; color: var(--suave); }
+
+dialog.hoja.forzada .hoja-cab .icono-btn { display: none; }
