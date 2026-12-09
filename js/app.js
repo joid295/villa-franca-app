@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '4.0 · 9 dic · Personal y nómina';
+const VERSION = '4.1 · 9 dic · Comidas del paquete';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -30,6 +30,7 @@ const AREAS = [
     { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
     { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: vender, raiz: /^\/cuentas$/, dentro: /^\/cuenta\//, aviso: (r) => r && r.comandas && r.comandas.listas },
     { ruta: '/avisos', texto: 'Clientes', icono: 'cuentas', ver: vender, raiz: /^\/avisos$/, aviso: (r) => r && r.clientes && (Number(r.clientes.pedidos) + Number(r.clientes.llamadas)) },
+    { ruta: '/comidas', texto: 'Comidas', icono: 'servicio', ver: () => puede('preparar_cocina') || puede('hospedaje') || puede('vender'), raiz: /^\/comidas$/ },
     { ruta: '/mesas', texto: 'Mesas', icono: 'servicio', ver: vender, raiz: /^\/mesas$/ },
     { ruta: '/pasadia', texto: 'Pasadía', icono: 'servicio', ver: vender, raiz: /^\/pasadia$/ },
     { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, raiz: /^\/cocina$/, aviso: (r) => r && r.comandas && r.comandas.pendientes }] },
@@ -102,6 +103,7 @@ const RUTAS = [
   [/^\/costos$/, './views/costos.js', () => puede('inventario')],
   [/^\/pasadia$/, './views/pasadia.js', () => puede('vender')],
   [/^\/mesas$/, './views/mesas.js', () => puede('vender')],
+  [/^\/comidas$/, './views/comidas.js', () => puede('preparar_cocina') || puede('hospedaje') || puede('vender')],
   [/^\/cocina$/, './views/cocina.js', sirveCocina],
   [/^\/encasa$/, './views/encasa.js', alojar],
   [/^\/alpina\/(.+)$/, './views/alpina.js', alojar],
