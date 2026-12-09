@@ -26,7 +26,7 @@ export default async function hoy(ctx) {
   const raiz = h('div', null,
     h('header', { class: 'cab-hoy' }, h('span', { class: 'avatar' }, (nombre[0] || 'V').toUpperCase()), h('div', { class: 'quien' }, h('span', null, saludoHora()), h('b', null, nombre)), frase_estado),
     heroe, atajos,
-    h('main', { class: 'pagina ancha sube' }, evHoy, mesasHoy, ocup, cuerpo));
+    h('main', { class: 'pagina ancha sube' }, evHoy, mesasHoy, ...(modo === 'dinero' ? [cuerpo, ocup] : [ocup, cuerpo])));
   if (ctx.puede('hospedaje')) cargarOcupacion();
   cargarEventos(); if (ctx.puede('vender')) cargarMesas();
   /* Reservas de mesa de hoy: cuántas faltan por llegar y la próxima. */

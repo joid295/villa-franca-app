@@ -31,7 +31,7 @@ export default async function cuenta(ctx, [id]) {
         h('button', { class: 'btn fantasma', type: 'button', onClick: cerrarAdmin }, 'Cerrar cuenta')) : null,
       abierta && Number(c.Saldo) > 0 ? h('div', { class: 'barra-accion' }, h('div', { class: 'dentro' },
         h('a', { class: 'btn sec', href: '#/pedido/' + encodeURIComponent(c.Nombre_Cuenta) }, 'Agregar'),
-        h('button', { class: 'btn', type: 'button', onClick: cobrar }, 'Cobrar ' + dinero(c.Saldo)))) : null);
+        h('button', { class: 'btn', type: 'button', onClick: () => cobrar() }, 'Cobrar ' + dinero(c.Saldo)))) : null);
 
     async function anularLinea(i) {
       const m = await pedirTexto({ titulo: 'Anular ' + i.Descripcion, etiqueta: '¿Por qué se anula?', rapidas: ['Se equivocó', 'No lo quiso', 'Error al tomar'], ok: 'Anular ítem' });
@@ -56,30 +56,30 @@ export default async function cuenta(ctx, [id]) {
       if (!m) return;
       try { await rpc('cuenta_cerrar_admin', { p: { cuenta: id, motivo: m } }); toast('Cuenta cerrada', 'ok'); ctx.refrescarResumen(); await cargar(); } catch (x) { toast(x.message, 'error'); }
     }
-    function cobrar() {
-      let metodo = 'Efectivo', recibido = '', ref = '', partes = 1;
-      const saldo = Number(c.Saldo), cuerpo = h('div'), err = h('p', { class: 'err', role: 'alert' });
+    function cobrar(prev) {
+      let metodo = 'Efectivo', recibido = '', ref = '', partes = prev ? prev.partes : 1; const hechas = prev ? prev.hechas : 0;
+      const saldo = Number(c.Saldo), r2 = (v) => Math.round(v * 100) / 100, deber = () => (partes > 1 && partes - hechas > 1 ? Math.min(saldo, r2(saldo / (partes - hechas))) : saldo), cuerpo = h('div'), err = h('p', { class: 'err', role: 'alert' });
       const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
       const pintarC = () => {
-        const cambio = Math.max(0, num(recibido) - saldo);
+        const cambio = Math.max(0, num(recibido) - deber());
         llenar(cuerpo, 
           h('div', { class: 'seg', role: 'group', 'aria-label': 'Forma de pago' }, ['Efectivo', 'Transferencia'].map((m) => h('button', { type: 'button', 'aria-pressed': String(metodo === m), onClick: () => { metodo = m; pintarC(); } }, m))),
-          h('div', { class: 'total-grande' }, h('span', null, 'A cobrar'), h('b', null, dinero(saldo))),
-          metodo === 'Efectivo' ? h('div', { class: 'campo' }, h('label', { for: 'rc' }, 'Recibido ($)'), h('input', { class: 'entrada', id: 'rc', inputmode: 'decimal', value: recibido, onInput: (e) => { recibido = e.target.value; const cb = document.getElementById('cb'); if (cb) cb.textContent = num(recibido) > saldo ? 'Cambio: ' + dinero(num(recibido) - saldo) : ''; } }),
-            h('div', { class: 'rapidos' }, [['Exacto', saldo], ...[5, 10, 20, 50].filter((v) => v >= saldo).slice(0, 3).map((v) => [dinero(v), v])].map(([t, v]) => h('button', { class: 'chip', type: 'button', onClick: () => { recibido = String(v); pintarC(); } }, t))),
+          h('div', { class: 'total-grande' }, h('span', null, partes > 1 ? 'Persona ' + (hechas + 1) + ' de ' + partes : 'A cobrar'), h('b', null, dinero(deber()))),
+          metodo === 'Efectivo' ? h('div', { class: 'campo' }, h('label', { for: 'rc' }, 'Recibido ($)'), h('input', { class: 'entrada', id: 'rc', inputmode: 'decimal', value: recibido, onInput: (e) => { recibido = e.target.value; const cb = document.getElementById('cb'); if (cb) cb.textContent = num(recibido) > deber() ? 'Cambio: ' + dinero(num(recibido) - deber()) : ''; } }),
+            h('div', { class: 'rapidos' }, [['Exacto', deber()], ...[5, 10, 20, 50].filter((v) => v >= deber()).slice(0, 3).map((v) => [dinero(v), v])].map(([t, v]) => h('button', { class: 'chip', type: 'button', onClick: () => { recibido = String(v); pintarC(); } }, t))),
             h('p', { class: 'm', id: 'cb', style: 'font-weight:700' }, cambio > 0 ? 'Cambio: ' + dinero(cambio) : ''))
             : h('div', { class: 'campo' }, h('label', { for: 'rf' }, 'Número de comprobante'), h('input', { class: 'entrada', id: 'rf', autocomplete: 'off', value: ref, onInput: (e) => { ref = e.target.value.trim(); } }), h('p', { class: 'm' }, 'Un gerente confirmará que el dinero llegó.')),
-          h('div', { class: 'dividir' }, h('span', null, h('b', null, 'Dividir entre'), h('div', { class: 'xs' }, partes > 1 ? dinero(saldo / partes) + ' por persona' : 'Solo para calcular')),
-            h('div', { class: 'paso' }, h('button', { type: 'button', 'aria-label': 'Menos personas', onClick: () => { partes = Math.max(1, partes - 1); pintarC(); } }, '−'), h('output', null, partes), h('button', { type: 'button', 'aria-label': 'Más personas', onClick: () => { partes = Math.min(20, partes + 1); pintarC(); } }, '+'))),
+          hechas === 0 ? h('div', { class: 'dividir' }, h('span', null, h('b', null, 'Dividir entre'), h('div', { class: 'xs' }, partes > 1 ? dinero(saldo / partes) + ' por persona · cada una paga y la cuenta sigue abierta' : 'Cada persona paga su parte')),
+            h('div', { class: 'paso' }, h('button', { type: 'button', 'aria-label': 'Menos personas', onClick: () => { partes = Math.max(1, partes - 1); pintarC(); } }, '−'), h('output', null, partes), h('button', { type: 'button', 'aria-label': 'Más personas', onClick: () => { partes = Math.min(20, partes + 1); pintarC(); } }, '+'))) : null,
           err);
       };
       pintarC();
       hoja({ titulo: 'Cobrar ' + c.Nombre_Cuenta, cuerpo, pie: (cerrar) => h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => {
         err.textContent = '';
-        const monto = metodo === 'Efectivo' ? Math.min(saldo, num(recibido) || saldo) : saldo;
+        const monto = metodo === 'Efectivo' ? Math.min(deber(), num(recibido) || deber()) : deber();
         const p = { cuenta: id, metodo, monto };
         if (metodo === 'Transferencia') { if (!ref) { err.textContent = 'Escribe el número del comprobante.'; return; } p.referencia = ref; }
-        try { await rpc('pago_registrar', { p }); cerrar(); exito('Cobro registrado'); ctx.refrescarResumen(); await cargar(); }
+        try { await rpc('pago_registrar', { p }); cerrar(); ctx.refrescarResumen(); await cargar(); if (partes > 1 && hechas + 1 < partes && Number(c.Saldo) > 0.005) { toast('Parte ' + (hechas + 1) + ' de ' + partes + ' cobrada', 'ok'); cobrar({ partes, hechas: hechas + 1 }); } else exito('Cobro registrado'); }
         catch (x) { err.textContent = x.message; }
       }) }, 'Registrar cobro') });
     }

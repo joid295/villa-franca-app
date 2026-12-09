@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.4 · 9 dic · Entrada rápida y Pasadía';
+const VERSION = '5.5 · 9 dic · Pronóstico, despedida y cobro dividido';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -66,8 +66,9 @@ const AREAS = [
   { id: 'inventario', texto: 'Inventario', padre: 'mas', oculta: true, ver: () => puede('inventario') || puede('mermas'), tabs: [
     { ruta: '/stock', texto: 'Stock', ver: () => puede('inventario'), raiz: /^\/stock$/ },
     { ruta: '/compras', texto: 'Compras', ver: () => puede('inventario'), raiz: /^\/compras$/ },
-    { ruta: '/mermas', texto: 'Mermas', ver: () => puede('mermas'), raiz: /^\/mermas$/ },
-    { ruta: '/costos', texto: 'Costos', ver: () => puede('inventario'), raiz: /^\/costos$/ }] },
+    { ruta: '/pronostico', texto: 'Pronóstico', ver: () => puede('inventario'), raiz: /^\/pronostico$/ },
+    { sec: true, ruta: '/mermas', texto: 'Mermas', ver: () => puede('mermas'), raiz: /^\/mermas$/ },
+    { sec: true, ruta: '/costos', texto: 'Costos', ver: () => puede('inventario'), raiz: /^\/costos$/ }] },
   { id: 'sistema', texto: 'Sistema', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
     { ruta: '/equipo', texto: 'Equipo', ver: esAdmin, raiz: /^\/equipo$/ },
     { ruta: '/permisos', texto: 'Permisos', ver: esAdmin, raiz: /^\/permisos$/ },
@@ -118,6 +119,7 @@ const RUTAS = [
   [/^\/verificar$/, './views/verificar.js', () => puede('verificar_pagos')],
   [/^\/carta$/, './views/carta.js', esAdmin],
   [/^\/ajustes$/, './views/ajustes.js', () => puede('finanzas')],
+  [/^\/pronostico$/, './views/pronostico.js', () => puede('inventario')],
   [/^\/equipo$/, './views/equipo.js', esAdmin],
   [/^\/permisos$/, './views/permisos.js', esAdmin],
   [/^\/modulos$/, './views/modulos.js', esAdmin],

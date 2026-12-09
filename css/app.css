@@ -1138,3 +1138,9 @@ button.ubic { font: inherit; color: inherit; text-align: left; cursor: pointer; 
 .ubic.reservada { border-style: dashed; border-color: var(--farol-fuerte); }
 .pila-acc { display: grid; gap: var(--e3); }
 .atajos .a5 i { background: rgba(107, 182, 224, .18); color: var(--lago, #6bb6e0); } .atajos { gap: var(--e2); } .atajos a { min-width: 0; font-size: .82rem; }
+
+/* §36 Pronóstico: barras de personas por día */
+.pr-barras { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 84px; margin-top: var(--e3); }
+.pr-b { display: grid; grid-template-rows: 1fr auto; height: 100%; justify-items: center; gap: 4px; }
+.pr-b i { align-self: end; width: 100%; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--oro-claro, #f0cb6f); opacity: .85; }
+.pr-b span { font-size: .68rem; color: var(--suave); }
