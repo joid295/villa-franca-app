@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError, cambiarPin } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.9 · 9 dic · Sueldo editable al pagar y base limpia';
+const VERSION = '6.0 · 9 dic · Aviso de versión nueva con botón Actualizar';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -235,5 +235,16 @@ window.addEventListener('offline', () => { document.getElementById('red').hidden
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarResumen(); });
 if (!navigator.onLine) document.getElementById('red').hidden = false;
 setInterval(() => { if (!document.hidden && estado.perfil) refrescarResumen(); }, 15000);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Actualización: la versión nueva se descarga sola, pero solo se activa cuando la persona toca "Actualizar" (no se corta lo que está haciendo). */
+if ('serviceWorker' in navigator) {
+  let pedido = false;
+  const aviso = (reg) => { if (!reg.waiting || document.querySelector('.aviso-version')) return;
+    const b = h('div', { class: 'aviso-version', role: 'status' }, h('span', null, 'Hay una versión nueva de la app'), h('button', { class: 'btn chico', type: 'button', onClick: () => { b.querySelector('button').disabled = true; pedido = true; reg.waiting.postMessage('saltar'); } }, 'Actualizar'), h('button', { class: 'btn chico fantasma', type: 'button', 'aria-label': 'Ahora no', onClick: () => b.remove() }, 'Luego'));
+    document.body.append(b); };
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    aviso(reg); reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed' && navigator.serviceWorker.controller) aviso(reg); }); });
+    const buscar = () => reg.update().catch(() => {}); setInterval(buscar, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) buscar(); });
+  }).catch(() => {});
+  let recargando = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (recargando || !pedido) return; recargando = true; location.reload(); });
+}
 alRuta(); if (sesionGuardada()) refrescarResumen();

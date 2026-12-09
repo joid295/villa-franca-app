@@ -1196,3 +1196,7 @@ dialog.hoja.forzada .hoja-cab .icono-btn { display: none; }
 .pan-pista i.g { background: var(--farol); } .pan-pista i.p { background: var(--tenue); opacity: .6; }
 @media (max-width: 480px) { .pan-barra { grid-template-columns: 1fr auto; } .pan-barra .pan-pista { grid-column: 1 / -1; order: 3; } }
 @media (prefers-reduced-motion: reduce) { .pan-pista i { transition: none; } }
+
+/* §41 Aviso de versión nueva */
+.aviso-version { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: var(--e3); padding: var(--e3) var(--e4); background: var(--superficie-2); border: 1px solid var(--farol); border-radius: var(--r-l); box-shadow: 0 10px 30px rgba(0,0,0,.45); max-width: calc(100vw - 24px); font-size: var(--t-s); }
+@media (min-width: 900px) { .aviso-version { bottom: 24px; } }
