@@ -17,7 +17,13 @@ export default async function reservas(ctx) {
   const raiz = h('main', { class: 'pagina ancha' }), zona = h('div');
   const titulo = h('p', { class: 'm', 'aria-live': 'polite' });
 
-  const zonaBloq = h('section', { class: 'seccion bloqueos' });
+  const zonaBloq = h('section', { class: 'seccion bloqueos' }), zonaCred = h('section', { class: 'seccion bloqueos' });
+  async function cargarCreditos() {
+    try {
+      const c = (await rpc('creditos_listar')).filter((x) => x.estado === 'Vigente');
+      llenar(zonaCred, c.length ? [h('h2', null, 'Créditos de clientes'), h('div', { class: 'lista' }, c.map((x) => h('div', { class: 'fila' }, h('div', { class: 'cuerpo' }, h('b', null, x.cliente + ' · ' + dinero(x.monto)), h('span', { class: 'm' }, 'Anticipo de ' + x.origen + ' · vale hasta el ' + corto(x.vence)))))), h('p', { class: 'm' }, 'Para usarlo: abre la nueva reserva del cliente y toca "Usar crédito".')] : null);
+    } catch (e) { /* sin permiso: no se muestra */ }
+  }
   async function cargarBloqueos() {
     try {
       const b = await rpc('bloqueos_listar');
@@ -65,8 +71,24 @@ export default async function reservas(ctx) {
     const cal = zona.querySelector('.cal'); if (cal) cal.scrollLeft = sl;
   }
 
+  function reprogramar(r) {
+    const ll = h('input', { class: 'entrada', type: 'date', id: 'rp-ll', value: ecFecha(r.llegada), min: hoy }), sa = h('input', { class: 'entrada', type: 'date', id: 'rp-sa', value: ecFecha(r.salida), min: hoy }), mo = h('input', { class: 'entrada', id: 'rp-mo', maxlength: '120', autocomplete: 'off' }), err = h('p', { class: 'err', role: 'alert' });
+    const quedan = 2 - (r.reprogramaciones || 0);
+    hoja({ titulo: 'Reprogramar a ' + r.cliente, cuerpo: [h('p', { class: 'm' }, 'El anticipo se mantiene. Se puede hasta el día de la llegada y 2 veces por reserva: quedan ' + quedan + '. Los precios se recalculan con las nuevas fechas.'), h('div', { class: 'fila-2' }, h('div', { class: 'campo' }, h('label', { for: 'rp-ll' }, 'Nueva llegada'), ll), h('div', { class: 'campo' }, h('label', { for: 'rp-sa' }, 'Nueva salida'), sa)), h('div', { class: 'campo' }, h('label', { for: 'rp-mo' }, 'Motivo (opcional)'), mo), err],
+      pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { if (!ll.value || !sa.value) { err.textContent = 'Elige las dos fechas.'; return; }
+        try { const x = await rpc('reprogramar_reserva', { p: { reserva: r.id, llegada: ll.value + 'T' + hora(r.llegada) + ':00-05:00', salida: sa.value + 'T' + hora(r.salida) + ':00-05:00', motivo: mo.value } }); c(); toast('Reprogramada · total ' + dinero(x.total) + (x.quedan ? '' : ' · ya no se puede reprogramar más'), 'ok'); ctx.refrescarResumen(); cargar(); } catch (z) { err.textContent = z.message; } }) }, 'Reprogramar'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cancelar')] });
+  }
+  async function usarCredito(r) {
+    let l; try { l = (await rpc('creditos_listar', { p: { cliente: r.id_cliente } })).filter((x) => x.estado === 'Vigente'); } catch (e) { toast(e.message, 'error'); return; }
+    if (!l.length) { toast('Este cliente no tiene crédito vigente', 'error'); return; }
+    hoja({ titulo: 'Crédito de ' + r.cliente, cuerpo: [h('p', { class: 'm' }, 'Se pasa el anticipo anterior a esta reserva. No entra ni sale dinero de caja.'), h('div', { class: 'lista' }, l.map((x) => h('button', { class: 'fila fila-enlace', type: 'button', onClick: async () => { try { await rpc('credito_aplicar', { p: { credito: x.id, reserva: r.id } }); cerrarHoja(); toast('Crédito aplicado · ' + dinero(x.monto), 'ok'); cargar(); cargarCreditos(); } catch (e) { toast(e.message, 'error'); } } }, h('div', { class: 'cuerpo' }, h('b', null, dinero(x.monto)), h('span', { class: 'm' }, 'De ' + x.origen + ' · vale hasta el ' + corto(x.vence))), h('span', { class: 'xs' }, 'Usar'))))],
+      pie: (c) => { cerrarHoja = c; return h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cerrar'); } });
+  }
+  let cerrarHoja = () => {};
+
   function detalle(r) {
     const falta = Math.max(0, Number(r.anticipoRequerido) - Number(r.pagado));
+    const puedeReprog = (r.estado === 'Pendiente de anticipo' || r.estado === 'Confirmada') && (r.reprogramaciones || 0) < 2 && hoy <= ecFecha(r.llegada);
     hoja({ titulo: r.cliente, cuerpo: (cerrar) => [
       h('p', null, h('span', { class: 'etiqueta ' + (r.estado === 'Confirmada' ? 'ok' : r.estado === 'En casa' ? 'ok' : 'farol') }, r.estado)),
       h('div', { class: 'lista datos', style: 'margin-top:12px' },
@@ -79,7 +101,9 @@ export default async function reservas(ctx) {
         r.estado === 'Pendiente de anticipo' || r.estado === 'Confirmada' ? h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { const x = await rpc('checkin_reserva', { p: { reserva: r.id } }); cerrar(); ctx.refrescarResumen(); cargar(); entradaHecha(r, x); } catch (er) { toast(er.message, 'error'); } }) }, 'Hacer check-in') : null,
         falta > 0 && r.estado !== 'En casa' ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); cobrarAnticipo(r, falta); } }, 'Cobrar anticipo ' + dinero(falta)) : null,
         r.estado === 'En casa' ? h('div', { class: 'estadia-caja', 'data-reserva': r.id }, cargando(1)) : null,
-        r.estado !== 'En casa' ? h('button', { class: 'btn peligro bloque', type: 'button', onClick: async () => { const m = await pedirTexto({ titulo: 'Cancelar reserva de ' + r.cliente, etiqueta: 'Motivo', rapidas: ['El cliente canceló', 'No pagó el anticipo'], ok: 'Cancelar reserva' }); if (!m) return; try { await rpc('cambiar_estado_reserva', { p_id: r.id, p_estado: 'Cancelada', p_motivo: m }); cerrar(); toast('Reserva cancelada', 'ok'); cargar(); } catch (e) { toast(e.message, 'error'); } } }, 'Cancelar reserva') : null] });
+        puedeReprog ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); reprogramar(r); } }, 'Reprogramar' + (2 - (r.reprogramaciones || 0) === 1 ? ' (última vez)' : '')) : null,
+        r.estado === 'Pendiente de anticipo' || r.estado === 'Confirmada' ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); usarCredito(r); } }, 'Usar crédito del cliente') : null,
+        r.estado !== 'En casa' ? h('button', { class: 'btn peligro bloque', type: 'button', onClick: async () => { const m = await pedirTexto({ titulo: 'Cancelar reserva de ' + r.cliente, etiqueta: 'Motivo', rapidas: ['El cliente canceló', 'No pagó el anticipo'], ok: 'Cancelar reserva' }); if (!m) return; try { await rpc('cambiar_estado_reserva', { p_id: r.id, p_estado: 'Cancelada', p_motivo: m }); cerrar(); toast(Number(r.anticipoPagado) > 0 ? 'Reserva cancelada · el anticipo quedó como crédito por un mes' : 'Reserva cancelada', 'ok'); cargar(); cargarCreditos(); } catch (e) { toast(e.message, 'error'); } } }, 'Cancelar reserva') : null] });
     if (r.estado === 'En casa') estadiaEnHoja(r);
     function fila(a, b, ancha) { return h('div', { class: 'fila' + (ancha ? ' ancha' : ''), style: 'min-height:48px' }, h('div', { class: 'cuerpo' }, h('div', { class: 's' }, a), h('div', { class: 't' }, b))); }
   }
@@ -132,8 +156,8 @@ export default async function reservas(ctx) {
     h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana anterior', onClick: () => { inicio = suma(inicio, -7); cargar(); } }, '‹ Semana'),
     h('button', { class: 'chip', type: 'button', onClick: () => { inicio = suma(hoy, -1); cargar(); } }, 'Hoy'),
     h('button', { class: 'chip', type: 'button', 'aria-label': 'Semana siguiente', onClick: () => { inicio = suma(inicio, 7); cargar(); } }, 'Semana ›'), titulo);
-  raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('div', { class: 'cab-acc' }, h('button', { class: 'btn chico fantasma', type: 'button', onClick: bloquear }, 'Bloquear'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Reservar'))), nav, zona, zonaBloq);
-  await cargar(); cargarBloqueos(); try { const ab = sessionStorage.getItem('vf_abrir'); if (ab) { sessionStorage.removeItem('vf_abrir'); const rr = ultimo && ultimo.reservas.find((x) => x.id === ab); if (rr) detalle(rr); } } catch (e) { /* ignorar */ }
+  raiz.append(h('header', { class: 'cab' }, h('h1', null, 'Reservas'), h('div', { class: 'cab-acc' }, h('button', { class: 'btn chico fantasma', type: 'button', onClick: bloquear }, 'Bloquear'), h('a', { class: 'btn chico', href: '#/reservas/nueva' }, 'Reservar'))), nav, zona, zonaBloq, zonaCred);
+  await cargar(); cargarBloqueos(); cargarCreditos(); try { const ab = sessionStorage.getItem('vf_abrir'); if (ab) { sessionStorage.removeItem('vf_abrir'); const rr = ultimo && ultimo.reservas.find((x) => x.id === ab); if (rr) detalle(rr); } } catch (e) { /* ignorar */ }
   ctx.cada(30000, () => cargar(true).catch(() => {}));
   return raiz;
 }
