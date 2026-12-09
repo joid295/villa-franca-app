@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.2 · 9 dic · Distribución móvil';
+const VERSION = '5.3 · 9 dic · Salón';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -27,7 +27,7 @@ const cajero = () => puede('turno_caja') || puede('verificar_pagos') || puede('f
 const AREAS = [
   { id: 'hoy', texto: 'Hoy', icono: 'hoy', ver: () => true, tabs: [{ ruta: '/', texto: 'Hoy', ver: () => true }] },
   { id: 'servicio', texto: 'Servicio', icono: 'servicio', ver: () => vender() || sirveCocina(), tabs: [
-    { ruta: '/pedido', texto: 'Pedido', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
+    { ruta: '/pedido', texto: 'Salón', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
     { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: vender, raiz: /^\/cuentas$/, dentro: /^\/cuenta\//, aviso: (r) => r && r.comandas && r.comandas.listas },
     { ruta: '/avisos', texto: 'Clientes', icono: 'cuentas', ver: vender, raiz: /^\/avisos$/, aviso: (r) => r && r.clientes && (Number(r.clientes.pedidos) + Number(r.clientes.llamadas)) },
     { sec: true, ruta: '/comidas', texto: 'Comidas', icono: 'servicio', ver: () => puede('preparar_cocina') || puede('hospedaje') || puede('vender'), raiz: /^\/comidas$/ },

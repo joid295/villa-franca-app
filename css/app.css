@@ -1128,3 +1128,12 @@ nav.inferior .sub { animation: sub-abre var(--d-media) var(--suave-sal) both; }
 }
 .entra > .cab.con-pestanas { animation-name: aparece-suave; }
 .entra > header.cab.con-pestanas { animation: none !important; transform: none !important; }
+
+/* §35 Salón: resumen de un vistazo y mesas como botones grandes con estado */
+.sal-resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e3); margin-bottom: var(--e4); }
+.sal-dato { display: grid; gap: 2px; padding: var(--e3) var(--e4); border: 1px solid var(--linea-fuerte); border-radius: var(--r-m); background: var(--superficie, #162318); }
+.sal-dato b { font: 700 var(--t-xl) var(--serif); line-height: 1; } .sal-dato span { font-size: var(--t-xs); color: var(--suave); }
+.sal-dato.o b { color: var(--farol); } .sal-dato.l b { color: var(--ok); }
+button.ubic { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.ubic.reservada { border-style: dashed; border-color: var(--farol-fuerte); }
+.pila-acc { display: grid; gap: var(--e3); }

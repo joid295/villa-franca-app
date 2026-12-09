@@ -9,20 +9,36 @@ async function menu(forzar) { if (!forzar && cacheMenu && Date.now() - cacheMenu
 export default async function pedido(ctx, [ubic]) { return ubic ? pantallaPedido(ctx, ubic) : pantallaLugares(ctx); }
 
 async function pantallaLugares(ctx) {
-  const raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, '¿Dónde es el pedido?')));
-  const [lugares, abiertas, cmd, resv] = await Promise.all([rpc('ubicaciones'), rpc('cuenta_listar', { p: { estado: 'Abierta' } }), rpc('comandas_listar', { p: {} }).catch(() => []), rpc('mesas_reservadas_ahora').catch(() => ({}))]);
-  const porNombre = {}; abiertas.forEach((c) => { porNombre[c.Nombre_Cuenta.toLowerCase()] = c; });
-  const listaEn = new Set(cmd.filter((k) => k.Estado === 'Listo').map((k) => k.ID_Cuenta));
-  const grupo = (tipo, titulo) => {
-    const l = lugares.filter((x) => x.tipo === tipo); if (!l.length) return null;
-    return h('section', { class: 'seccion' }, h('h2', null, titulo), h('div', { class: 'ubicaciones' }, l.map((x) => {
-      const c = porNombre[x.nombre.toLowerCase()];
-      const lista = c && listaEn.has(c.ID_Cuenta);
-      return h('a', { class: 'ubic' + (lista ? ' lista' : c ? ' ocupada' : ''), href: '#/pedido/' + encodeURIComponent(x.nombre) }, h('b', null, x.nombre),
-        lista ? h('span', { class: 'etiqueta ok' }, 'Pedido listo') : c ? h('span', { class: 'etiqueta farol' }, 'Abierta · ' + dinero(c.Total)) : resv[x.nombre] ? h('span', { class: 'etiqueta farol' }, 'Reservada ' + String(resv[x.nombre].hora).slice(0, 5)) : h('span', { class: 'xs' }, x.zona || 'Libre'));
-    })));
-  };
-  raiz.append(h('div', { class: 'leyenda' }, h('span', null, h('i'), 'Libre'), h('span', { class: 'o' }, h('i'), 'Con cuenta'), h('span', { class: 'l' }, h('i'), 'Pedido listo')), grupo('Mesa', 'Mesas'), grupo('Alpina', 'Alpinas'));
+  const zona = h('div'), raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, 'Salón')), zona);
+  /* Un toque: libre → tomar pedido; con cuenta → hoja con lo que se hace ahí (pedir, ver cuenta, cobrar). */
+  function abrir(x, c, lista, resv) {
+    if (!c) { location.hash = '#/pedido/' + encodeURIComponent(x.nombre); return; }
+    hoja({ titulo: x.nombre, cuerpo: [h('p', { class: 'm' }, (lista ? 'Hay un pedido listo para llevar. ' : '') + 'Cuenta abierta: ' + dinero(c.Total) + (resv ? ' · Reservada ' + String(resv.hora).slice(0, 5) : '')),
+      h('div', { class: 'pila-acc' },
+        h('a', { class: 'btn bloque', href: '#/pedido/' + encodeURIComponent(x.nombre), onClick: () => document.querySelector('dialog.hoja')?.close() }, 'Agregar pedido'),
+        h('a', { class: 'btn bloque sec', href: '#/cuenta/' + c.ID_Cuenta, onClick: () => document.querySelector('dialog.hoja')?.close() }, ctx.puede('verificar_pagos') || ctx.puede('vender') ? 'Ver cuenta y cobrar' : 'Ver cuenta'))],
+    pie: (cer) => [h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => cer() }, 'Cerrar')] });
+  }
+  async function cargar() {
+    try {
+      const [lugares, abiertas, cmd, resv] = await Promise.all([rpc('ubicaciones'), rpc('cuenta_listar', { p: { estado: 'Abierta' } }), rpc('comandas_listar', { p: {} }).catch(() => []), rpc('mesas_reservadas_ahora').catch(() => ({}))]);
+      const porNombre = {}; abiertas.forEach((c) => { porNombre[c.Nombre_Cuenta.toLowerCase()] = c; });
+      const listaEn = new Set(cmd.filter((k) => k.Estado === 'Listo').map((k) => k.ID_Cuenta));
+      let nL = 0, nC = 0; lugares.forEach((x) => { const c = porNombre[x.nombre.toLowerCase()]; if (c) { nC += 1; if (listaEn.has(c.ID_Cuenta)) nL += 1; } });
+      const dato = (n, t, k) => h('div', { class: 'sal-dato ' + (k || '') }, h('b', null, String(n)), h('span', null, t));
+      const grupo = (tipo, titulo) => {
+        const l = lugares.filter((x) => x.tipo === tipo); if (!l.length) return null;
+        return h('section', { class: 'seccion' }, h('h2', null, titulo), h('div', { class: 'ubicaciones' }, l.map((x) => {
+          const c = porNombre[x.nombre.toLowerCase()], lista = c && listaEn.has(c.ID_Cuenta), rv = resv[x.nombre];
+          return h('button', { type: 'button', class: 'ubic' + (lista ? ' lista' : c ? ' ocupada' : rv ? ' reservada' : ''), onClick: () => abrir(x, c, lista, rv) }, h('b', null, x.nombre),
+            lista ? h('span', { class: 'etiqueta ok' }, 'Pedido listo · ' + dinero(c.Total)) : c ? h('span', { class: 'etiqueta farol' }, 'Cuenta · ' + dinero(c.Total)) : rv ? h('span', { class: 'etiqueta farol' }, 'Reservada ' + String(rv.hora).slice(0, 5)) : h('span', { class: 'xs' }, x.zona || 'Libre'));
+        })));
+      };
+      llenar(zona, h('div', { class: 'sal-resumen' }, dato(lugares.length - nC, 'libres'), dato(nC, 'con cuenta', nC ? 'o' : ''), dato(nL, 'pedido listo', nL ? 'l' : '')),
+        h('div', { class: 'leyenda' }, h('span', null, h('i'), 'Libre'), h('span', { class: 'o' }, h('i'), 'Con cuenta'), h('span', { class: 'l' }, h('i'), 'Pedido listo')), grupo('Mesa', 'Mesas'), grupo('Alpina', 'Alpinas'));
+    } catch (e) { llenar(zona, errorCaja(e, cargar)); }
+  }
+  llenar(zona, cargando(3)); await cargar(); ctx.cada(15000, () => cargar());
   return raiz;
 }
 
