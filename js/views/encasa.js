@@ -1,12 +1,14 @@
 /* En casa — lista de estadías activas: quién está, qué debe, y las acciones del día (pedido, cuenta, check-out). */
 import { h, llenar, dinero, vacio, cargando, toast, conBoton, confirmar, exito } from '../ui.js';
 import { rpc } from '../api.js';
+import { revisionAntesDeSalir } from './revision.js';
 
 const cuando = (s) => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '';
 
 export default async function encasa(ctx) {
   const zona = h('div'), raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, 'En casa')), zona);
   async function salida(e, confirma) {
+    if (!confirma && !(await revisionAntesDeSalir(ctx, e.estadia))) return;
     try { await rpc('checkout_estadia', { p: { estadia: e.estadia, confirmaComandas: !!confirma } }); exito('Check-out hecho · la alpina pasa a limpieza'); ctx.refrescarResumen(); await cargar(); }
     catch (er) {
       if (er.codigo === 'COMANDAS_ABIERTAS') { if (await confirmar({ titulo: 'Hay pedidos sin entregar', texto: er.message, ok: 'Salir de todos modos' })) return salida(e, true); return; }

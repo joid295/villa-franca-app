@@ -2,6 +2,7 @@
 import { h, llenar, dinero, vacio, hoja, toast, pedirTexto, conBoton, cargando, exito, confirmar } from '../ui.js';
 import { rpc } from '../api.js';
 import { dejarMinibar } from './minibar.js';
+import { revisionAntesDeSalir } from './revision.js';
 
 const CW = 34, DIAS = 14, EC = 5 * 3600e3;
 export const ecFecha = (t) => new Date((typeof t === 'number' ? t : new Date(t).getTime()) - EC).toISOString().slice(0, 10);
@@ -96,6 +97,7 @@ export default async function reservas(ctx) {
     } catch (er) { caja.replaceChildren(h('p', { class: 'err' }, er.message)); }
   }
   async function salida(e, dlg, confirmaComandas) {
+    if (!confirmaComandas && !(await revisionAntesDeSalir(ctx, e.estadia))) return;
     try { await rpc('checkout_estadia', { p: { estadia: e.estadia, confirmaComandas: !!confirmaComandas } }); if (dlg) dlg.close(); exito('Check-out hecho · la alpina pasa a limpieza'); ctx.refrescarResumen(); cargar(); }
     catch (er) {
       if (er.codigo === 'COMANDAS_ABIERTAS') { if (await confirmar({ titulo: 'Hay pedidos sin entregar', texto: er.message.replace(/^COMANDAS_ABIERTAS: ?/, ''), ok: 'Salir de todos modos' })) return salida(e, dlg, true); return; }
