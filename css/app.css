@@ -1081,3 +1081,20 @@ body[data-area="mas"] .pestanas a { padding-inline: 6px !important; gap: 4px; fo
 .comida { display: grid; gap: var(--e2); margin-bottom: var(--e3); } .comida .acciones { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .plato-sel { display: grid; gap: var(--e2); padding-block: var(--e2); border-bottom: 1px solid var(--linea); } .cant { display: flex; align-items: center; gap: var(--e2); flex: none; } .cant b { min-width: 1.5em; text-align: center; }
 .base-asignada { display: grid; gap: var(--e2); margin-bottom: var(--e4); border-color: var(--farol); }
+
+/* §32 Navegación de escritorio (≥900px): una sola barra lateral. El área activa se despliega con sus secciones;
+   las pestañas de arriba solo quedan en móvil. Ítems alineados a la izquierda: área 48px, sección 38px. */
+nav.inferior .sub { display: none; }
+@media (min-width: 900px) {
+  nav.inferior > ul { display: flex; flex-direction: column; gap: var(--e1); padding: 0 var(--e3); }
+  nav.inferior > ul > li > a { justify-content: flex-start; text-align: left; }
+  nav.inferior .punto { position: static; margin-left: auto; }
+  nav.inferior .sub { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: var(--e1) 0 var(--e2) calc(var(--e3) + 11px); padding: 0 0 0 var(--e3); border-left: 1px solid var(--linea-fuerte); }
+  nav.inferior .sub a { min-height: 38px; padding: 0 var(--e3); font-size: .92rem; font-weight: 500; flex-direction: row; justify-content: flex-start; border-radius: 8px; color: var(--suave); background: none; box-shadow: none; }
+  nav.inferior .sub a b { margin-left: auto; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 10px; background: var(--oro-claro, #f0cb6f); color: #1a1208; font-size: .72rem; }
+  nav.inferior .sub a[aria-current="page"] { color: var(--oro-claro); background: rgba(240, 203, 111, .1); }
+  nav.inferior .sub a::before { display: none; }
+  nav.pestanas:not(:has(.atras-grupo)) { display: none !important; }
+}
+.plegable { margin-top: var(--e4); }
+.plegable > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--suave); font-size: .92rem; }

@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '4.3 · 9 dic · Mensajes enviados';
+const VERSION = '5.0 · 9 dic · Navegación lateral';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -133,7 +133,9 @@ function pintarMenu(ruta) {
   const nav = h('nav', { class: 'inferior', 'aria-label': 'Principal' }, h('div', { class: 'marca' }, h('div', { class: 'nav-sello' }, h('img', { src: 'img/emblema.png', alt: '' })), h('div', null, h('b', null, 'Villa Franca'), h('span', null, 'del Castillo'))), h('ul', null, items.map((a) => {
     const vis = pestanasVisibles(a), unica = vis.length === 1 ? vis[0] : null, destino = vis[0] ? vis[0].ruta : '/';
     const n = avisoArea(a, r);
-    return h('li', null, h('a', { href: '#' + destino, 'aria-current': activa && activa.id === a.id ? 'page' : null }, icono(unica && unica.icono ? unica.icono : a.icono), unica && a.id !== 'hoy' && a.id !== 'mas' ? unica.texto : a.texto, n > 0 ? h('span', { class: 'punto', 'aria-label': n + ' pendientes' }, n > 9 ? '9+' : n) : null));
+    const esActiva = activa && activa.id === a.id, hijas = esActiva && a.id !== 'hoy' && a.id !== 'mas' ? vis : [];
+    return h('li', { class: esActiva ? 'activa' : null }, h('a', { href: '#' + destino, 'aria-current': activa && activa.id === a.id ? 'page' : null }, icono(unica && unica.icono ? unica.icono : a.icono), unica && a.id !== 'hoy' && a.id !== 'mas' ? unica.texto : a.texto, n > 0 ? h('span', { class: 'punto', 'aria-label': n + ' pendientes' }, n > 9 ? '9+' : n) : null),
+      hijas.length > 1 ? h('ul', { class: 'sub' }, hijas.map((t) => { const m = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('li', null, h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) || (t.dentro && t.dentro.test(ruta)) ? 'page' : null }, t.texto, m > 0 ? h('b', null, m > 9 ? '9+' : m) : null)); })) : null);
   })), h('div', { class: 'quien' }, h('b', null, estado.perfil ? estado.perfil.nombre : ''), h('span', null, estado.perfil ? estado.perfil.roles.join(', ') : '')));
   document.body.append(nav);
   /* Pedido siempre a mano: botón flotante fuera de Hoy, Pedido, Cocina, Más y la cuenta abierta */

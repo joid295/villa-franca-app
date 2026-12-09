@@ -33,7 +33,7 @@ export default async function mesas(ctx) {
     try {
       datos = await rpc('mesas_dia', { p_fecha: dia });
       const vivas = datos.reservas.filter((r) => r.estado === 'Reservada' || r.estado === 'Llegó'), personas = vivas.reduce((s, r) => s + r.personas, 0);
-      llenar(zona, datos.reservas.length ? [h('p', { class: 'm' }, vivas.length + (vivas.length === 1 ? ' reserva' : ' reservas') + ' · ' + personas + ' personas'), h('div', { class: 'lista' }, datos.reservas.map(fila))]
+      llenar(zona, datos.reservas.length ? [h('p', { class: 'm' }, vivas.length + (vivas.length === 1 ? ' reserva' : ' reservas') + ' · ' + personas + ' personas'), vivas.length || !datos.reservas.some((r) => r.estado === 'Atendida') ? h('div', { class: 'lista' }, datos.reservas.filter((r) => r.estado !== 'Cancelada' && r.estado !== 'No llegó').map(fila)) : null, datos.reservas.some((r) => r.estado === 'Cancelada' || r.estado === 'No llegó') ? h('details', { class: 'plegable' }, h('summary', null, 'Canceladas y no llegaron (' + datos.reservas.filter((r) => r.estado === 'Cancelada' || r.estado === 'No llegó').length + ')'), h('div', { class: 'lista' }, datos.reservas.filter((r) => r.estado === 'Cancelada' || r.estado === 'No llegó').map(fila))) : null]
         : vacio('Sin reservas este día', 'Toca "Reservar mesa" para agregar una.', h('button', { class: 'btn', type: 'button', onClick: () => formulario() }, 'Reservar mesa')));
     } catch (e) { llenar(zona, errorCaja(e, cargar)); }
   }
