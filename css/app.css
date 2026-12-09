@@ -1137,3 +1137,4 @@ nav.inferior .sub { animation: sub-abre var(--d-media) var(--suave-sal) both; }
 button.ubic { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
 .ubic.reservada { border-style: dashed; border-color: var(--farol-fuerte); }
 .pila-acc { display: grid; gap: var(--e3); }
+.atajos .a5 i { background: rgba(107, 182, 224, .18); color: var(--lago, #6bb6e0); } .atajos { gap: var(--e2); } .atajos a { min-width: 0; font-size: .82rem; }

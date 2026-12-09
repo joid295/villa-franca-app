@@ -13,6 +13,7 @@ export default async function hoy(ctx) {
     ctx.puede('vender') ? h('a', { class: 'a1', href: '#/pedido' }, h('i', null, icono('pedido')), 'Pedido') : null,
     ctx.puede('vender') ? h('a', { class: 'a2', href: '#/cuentas' }, h('i', null, icono('cuentas')), 'Cobrar') : null,
     ctx.puede('hospedaje') ? h('a', { class: 'a3', href: '#/reservas/nueva' }, h('i', null, icono('reservas')), 'Reservar') : null,
+    ctx.puede('vender') ? h('a', { class: 'a5', href: '#/pasadia' }, h('i', null, icono('servicio')), 'Pasadía') : null,
     ctx.puede('vender') && (ctx.puede('preparar_cocina') || ctx.puede('preparar_barra')) ? h('a', { class: 'a4', href: '#/cocina' }, h('i', null, icono('cocina')), 'Cocina') : (ctx.puede('hospedaje') ? h('a', { class: 'a4', href: '#/encasa' }, h('i', null, icono('hospedaje')), 'En casa') : null));
   const modo = ctx.puede('verificar_pagos') ? 'dinero' : ctx.puede('vender') ? 'mesero' : 'cocina';
   function pintarHeroe(r) {
