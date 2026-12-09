@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError, cambiarPin } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.6 · 9 dic · PIN provisional y confirmación con dirección';
+const VERSION = '5.7 · 9 dic · Turno primero, historial y cierre guiado';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 

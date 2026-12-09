@@ -43,10 +43,29 @@ export default async function nueva(ctx, [alpina, fecha]) {
           c && c.error ? h('p', { class: 'err' }, c.error) : null);
       }), !libres.some((a) => a.libre) && !cargandoDisp && libres.length ? h('p', { class: 'aviso', style: 'margin-top:12px' }, 'No queda ninguna alpina libre en esas fechas. Prueba otras fechas.') : null));
   }
+  /* Si el teléfono ya es de un cliente, se muestra su historial: visitas, última estadía, alergias y fechas especiales. */
+  const historial = h('div', { class: 'historial' }); let tH = null, ultimoTel = '';
+  function buscarHistorial() {
+    clearTimeout(tH); const dig = e.telefono.replace(/\D/g, ''); if (dig.length < 9) { ultimoTel = ''; llenar(historial); return; }
+    tH = setTimeout(async () => {
+      if (dig === ultimoTel) return; ultimoTel = dig;
+      try {
+        const c = await rpc('cliente_por_telefono', { p_tel: e.telefono }); if (dig !== e.telefono.replace(/\D/g, '')) return;
+        if (!c) { llenar(historial, h('p', { class: 'm' }, 'Cliente nuevo: se guardará su ficha al reservar.')); return; }
+        const fc = (f) => new Date(String(f).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-EC', { day: 'numeric', month: 'short' });
+        llenar(historial, h('div', { class: 'hist-card' }, h('b', null, c.nombre + ' · ' + (c.visitas ? c.visitas + (c.visitas === 1 ? ' visita' : ' visitas') : 'sin visitas aún')),
+          c.ultima ? h('span', { class: 'm' }, 'Última estadía: ' + fc(c.ultima.llegada) + ' al ' + fc(c.ultima.salida) + ' · ' + c.ultima.paquete) : null,
+          c.alergias ? h('span', { class: 'hist-alerta' }, 'Alergias: ' + c.alergias) : null, c.preferencias ? h('span', { class: 'm' }, 'Prefiere: ' + c.preferencias) : null, c.notas ? h('span', { class: 'm' }, c.notas) : null,
+          c.cumple || c.aniversario ? h('span', { class: 'm' }, [c.cumple ? 'Cumpleaños ' + fc(c.cumple) : '', c.aniversario ? 'Aniversario ' + fc(c.aniversario) : ''].filter(Boolean).join(' · ')) : null,
+          !e.nombre.trim() ? h('button', { class: 'btn chico sec', type: 'button', onClick: () => { e.nombre = c.nombre; pintarCliente(); buscarHistorial(); } }, 'Usar el nombre') : null));
+      } catch (x) { /* sin permiso o sin red: no se muestra */ }
+    }, 350);
+  }
   function pintarCliente() {
     llenar(zonaCli, h('div', { class: 'tarjeta' }, h('h2', null, 'Cliente'),
       h('div', { class: 'campo' }, h('label', { for: 'cn' }, 'Nombre'), h('input', { class: 'entrada', id: 'cn', autocomplete: 'off', value: e.nombre, onInput: (ev) => { e.nombre = ev.target.value; } })),
-      h('div', { class: 'campo' }, h('label', { for: 'ct' }, 'Teléfono'), h('input', { class: 'entrada', id: 'ct', type: 'tel', inputmode: 'tel', autocomplete: 'off', value: e.telefono, onInput: (ev) => { e.telefono = ev.target.value; } })),
+      h('div', { class: 'campo' }, h('label', { for: 'ct' }, 'Teléfono'), h('input', { class: 'entrada', id: 'ct', type: 'tel', inputmode: 'tel', autocomplete: 'off', value: e.telefono, onInput: (ev) => { e.telefono = ev.target.value; buscarHistorial(); } })),
+      historial,
       h('div', { class: 'campo' }, h('span', { class: 'etq' }, '¿Cómo llegó?'), h('div', { class: 'chips', style: 'flex-wrap:wrap' }, ORIGENES.map((o) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(e.origen === o), onClick: () => { e.origen = o; pintarCliente(); } }, o)))),
       h('div', { class: 'campo' }, h('label', { for: 'cs' }, 'Notas (opcional)'), h('input', { class: 'entrada', id: 'cs', maxlength: '160', value: e.notas, onInput: (ev) => { e.notas = ev.target.value; } }))));
   }

@@ -7,7 +7,7 @@ import { planoChico } from './plano.js';
 export default async function hoy(ctx) {
   const nombre = (ctx.perfil.nombre || '').split(' ')[0];
   const frase_estado = h('p', { class: 'estado-linea' }), cuerpo = h('div', { class: 'hoy-grid' });
-  const ocup = h('div'), evHoy = h('div'), mesasHoy = h('div');
+  const ocup = h('div'), evHoy = h('div'), mesasHoy = h('div'), turnoEl = h('div', { class: 'turno-zona' });
   const heroe = h('section', { class: 'heroe' }, glifoVF(), h('span', { class: 'et' }, 'Cobrado hoy'), h('div', { class: 'monto' }), h('p', { class: 'det' }, 'Aún no hay cobros hoy'), h('div', { class: 'semana' }));
   const atajos = h('nav', { class: 'atajos', 'aria-label': 'Atajos', hidden: !(ctx.puede('vender') || ctx.puede('hospedaje')) },
     ctx.puede('vender') ? h('a', { class: 'a1', href: '#/pedido' }, h('i', null, icono('pedido')), 'Pedido') : null,
@@ -25,7 +25,7 @@ export default async function hoy(ctx) {
   pintarHeroe({});
   const raiz = h('div', null,
     h('header', { class: 'cab-hoy' }, h('span', { class: 'avatar' }, (nombre[0] || 'V').toUpperCase()), h('div', { class: 'quien' }, h('span', null, saludoHora()), h('b', null, nombre)), frase_estado),
-    heroe, atajos,
+    turnoEl, heroe, atajos,
     h('main', { class: 'pagina ancha sube' }, evHoy, mesasHoy, ...(modo === 'dinero' ? [cuerpo, ocup] : [ocup, cuerpo])));
   if (ctx.puede('hospedaje')) cargarOcupacion();
   cargarEventos(); if (ctx.puede('vender')) cargarMesas();
@@ -80,7 +80,10 @@ export default async function hoy(ctx) {
     if (r.fijos && r.fijos.vencidos > 0) acc.push(h('a', { class: 'accion alta', href: '#/pagosfijos' }, h('span', { class: 'n' }, r.fijos.vencidos), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, r.fijos.vencidos === 1 ? 'Pago fijo vencido' : 'Pagos fijos vencidos'), h('div', { class: 's' }, 'Revisa cuáles faltan por pagar'))));
     if (r.caja && r.caja.abierta === false && ctx.puede('turno_caja') && (r.cuentas || r.cobradoHoy)) acc.push(h('a', { class: 'accion', href: '#/caja' }, h('span', { class: 'n' }, '·'), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, 'La caja está cerrada'), h('div', { class: 's' }, 'Ábrela para empezar el turno'))));
     let opN = 0; const hr = new Date().getHours();
-    if (r.turno) { const m = hr >= 16 ? ['cierre', 'Cierre del día'] : ['apertura', 'Apertura del día'], t = r.turno[m[0]]; if (t && t.total > 0 && t.hechos < t.total && (m[0] === 'cierre' || hr < 16)) { opN += 1; acc.push(h('a', { class: 'accion', href: '#/turno' }, h('span', { class: 'n' }, t.hechos + '/' + t.total), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, m[1]), h('div', { class: 's' }, 'Tareas pendientes de marcar')))); } }
+    if (r.turno) { const m = hr >= 16 ? ['cierre', 'Cierre del día'] : ['apertura', 'Apertura del día'], t = r.turno[m[0]];
+      if (t && t.total > 0) { const falta = t.hechos < t.total, pct = Math.round((t.hechos / t.total) * 100); if (falta) opN += 1;
+        llenar(turnoEl, h('a', { class: 'turno-card' + (falta ? ' pide' : ' listo'), href: '#/turno' }, h('div', { class: 'tc-txt' }, h('span', { class: 'tc-et' }, falta ? 'Turno · pendiente' : 'Turno · al día'), h('b', null, m[1]), h('span', { class: 'm' }, falta ? (t.total - t.hechos) + (t.total - t.hechos === 1 ? ' tarea por marcar' : ' tareas por marcar') : 'Todas las tareas marcadas')),
+          h('div', { class: 'tc-prog', role: 'img', 'aria-label': pct + ' por ciento hecho' }, h('i', { style: 'width:' + pct + '%' })), h('span', { class: 'tc-n' }, t.hechos + '/' + t.total))); } else llenar(turnoEl); }
     if (r.mant && (r.mant.urgentes > 0 || r.mant.vencidos > 0)) { opN += r.mant.urgentes + r.mant.vencidos; acc.push(h('a', { class: 'accion alta', href: '#/mantenimiento' }, h('span', { class: 'n' }, r.mant.urgentes + r.mant.vencidos), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, 'Mantenimiento'), h('div', { class: 's' }, [r.mant.urgentes ? r.mant.urgentes + (r.mant.urgentes === 1 ? ' problema urgente' : ' problemas urgentes') : '', r.mant.vencidos ? r.mant.vencidos + (r.mant.vencidos === 1 ? ' revisión vencida' : ' revisiones vencidas') : ''].filter(Boolean).join(' · '))))); }
     if (r.stock && r.stock.bajos > 0) { opN += 1; acc.push(h('a', { class: 'accion alta', href: '#/stock' }, h('span', { class: 'n' }, r.stock.bajos), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, r.stock.bajos === 1 ? 'Insumo con stock bajo' : 'Insumos con stock bajo'), h('div', { class: 's' }, 'Por debajo del mínimo: toca comprar')))); }
     if (r.compras && r.compras.vencidas > 0) { opN += 1; acc.push(h('a', { class: 'accion alta', href: '#/stock' }, h('span', { class: 'n' }, r.compras.vencidas), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, r.compras.vencidas === 1 ? 'Compra por pagar vencida' : 'Compras por pagar vencidas'), h('div', { class: 's' }, 'Pasó la fecha de pago al proveedor')))); }
