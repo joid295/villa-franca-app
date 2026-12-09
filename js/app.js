@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError, cambiarPin } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.8 · 9 dic · Cola de acciones, ficha de estadía, Gastos y Panorama';
+const VERSION = '5.9 · 9 dic · Sueldo editable al pagar y base limpia';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
