@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError, cambiarPin } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '6.0 · 9 dic · Aviso de versión nueva con botón Actualizar';
+const VERSION = '6.1 · 9 dic · Mesas administrables, turno a un toque, Pasadía a mano';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -28,11 +28,11 @@ const AREAS = [
   { id: 'hoy', texto: 'Hoy', icono: 'hoy', ver: () => true, tabs: [{ ruta: '/', texto: 'Hoy', ver: () => true }] },
   { id: 'servicio', texto: 'Servicio', icono: 'servicio', ver: () => vender() || sirveCocina(), tabs: [
     { ruta: '/pedido', texto: 'Salón', icono: 'pedido', ver: vender, raiz: /^\/pedido\/?$/, dentro: /^\/pedido\// },
+    { ruta: '/pasadia', texto: 'Pasadía', icono: 'servicio', ver: vender, raiz: /^\/pasadia$/ },
     { ruta: '/cuentas', texto: 'Cuentas', icono: 'cuentas', ver: vender, raiz: /^\/cuentas$/, dentro: /^\/cuenta\//, aviso: (r) => r && r.comandas && r.comandas.listas },
     { ruta: '/avisos', texto: 'Clientes', icono: 'cuentas', ver: vender, raiz: /^\/avisos$/, aviso: (r) => r && r.clientes && (Number(r.clientes.pedidos) + Number(r.clientes.llamadas)) },
     { sec: true, ruta: '/comidas', texto: 'Comidas', icono: 'servicio', ver: () => puede('preparar_cocina') || puede('hospedaje') || puede('vender'), raiz: /^\/comidas$/ },
     { sec: true, ruta: '/mesas', texto: 'Mesas', icono: 'servicio', ver: vender, raiz: /^\/mesas$/ },
-    { ruta: '/pasadia', texto: 'Pasadía', icono: 'servicio', ver: vender, raiz: /^\/pasadia$/ },
     { ruta: '/cocina', texto: 'Cocina', icono: 'cocina', ver: sirveCocina, raiz: /^\/cocina$/, aviso: (r) => r && r.comandas && r.comandas.pendientes }] },
   { id: 'hospedaje', texto: 'Hospedaje', icono: 'hospedaje', ver: alojar, tabs: [
     { ruta: '/reservas', texto: 'Calendario', icono: 'reservas', ver: alojar, raiz: /^\/reservas$/, dentro: /^\/reservas\/nueva/ },

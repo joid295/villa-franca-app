@@ -7,13 +7,13 @@ import { planoChico } from './plano.js';
 export default async function hoy(ctx) {
   const nombre = (ctx.perfil.nombre || '').split(' ')[0];
   const frase_estado = h('p', { class: 'estado-linea' }), cuerpo = h('div', { class: 'hoy-grid' });
-  const ocup = h('div'), evHoy = h('div'), mesasHoy = h('div'), turnoEl = h('div', { class: 'turno-zona' });
+  const miTurno = h('div', { class: 'mi-turno-zona' }), ocup = h('div'), evHoy = h('div'), mesasHoy = h('div'), turnoEl = h('div', { class: 'turno-zona' });
   const heroe = h('section', { class: 'heroe' }, glifoVF(), h('span', { class: 'et' }, 'Cobrado hoy'), h('div', { class: 'monto' }), h('p', { class: 'det' }, 'Aún no hay cobros hoy'), h('div', { class: 'semana' }));
   const atajos = h('nav', { class: 'atajos', 'aria-label': 'Atajos', hidden: !(ctx.puede('vender') || ctx.puede('hospedaje')) },
     ctx.puede('vender') ? h('a', { class: 'a1', href: '#/pedido' }, h('i', null, icono('pedido')), 'Pedido') : null,
     ctx.puede('vender') ? h('a', { class: 'a2', href: '#/cuentas' }, h('i', null, icono('cuentas')), 'Cobrar') : null,
-    ctx.puede('hospedaje') ? h('a', { class: 'a3', href: '#/reservas/nueva' }, h('i', null, icono('reservas')), 'Reservar') : null,
     ctx.puede('vender') ? h('a', { class: 'a5', href: '#/pasadia' }, h('i', null, icono('servicio')), 'Pasadía') : null,
+    ctx.puede('hospedaje') ? h('a', { class: 'a3', href: '#/reservas/nueva' }, h('i', null, icono('reservas')), 'Reservar') : null,
     ctx.puede('vender') && (ctx.puede('preparar_cocina') || ctx.puede('preparar_barra')) ? h('a', { class: 'a4', href: '#/cocina' }, h('i', null, icono('cocina')), 'Cocina') : (ctx.puede('hospedaje') ? h('a', { class: 'a4', href: '#/encasa' }, h('i', null, icono('hospedaje')), 'En casa') : null));
   const modo = ctx.puede('verificar_pagos') ? 'dinero' : ctx.puede('vender') ? 'mesero' : 'cocina';
   function pintarHeroe(r) {
@@ -25,10 +25,19 @@ export default async function hoy(ctx) {
   pintarHeroe({});
   const raiz = h('div', null,
     h('header', { class: 'cab-hoy' }, h('span', { class: 'avatar' }, (nombre[0] || 'V').toUpperCase()), h('div', { class: 'quien' }, h('span', null, saludoHora()), h('b', null, nombre)), frase_estado),
-    turnoEl, heroe, atajos,
+    turnoEl, miTurno, heroe, atajos,
     h('main', { class: 'pagina ancha sube' }, evHoy, mesasHoy, ...(modo === 'dinero' ? [cuerpo, ocup] : [ocup, cuerpo])));
+  if (ctx.puede('vender')) cargarMiTurno();
   if (ctx.puede('hospedaje')) cargarOcupacion();
   cargarEventos(); if (ctx.puede('vender')) cargarMesas();
+  /* Turno de servicio a un toque: las llamadas de mesa llegan solo a quien lo marcó. */
+  async function cargarMiTurno() {
+    try {
+      const t = await rpc('turno_servicio'), yo = t.equipo.find((x) => x.id === t.yo_id); if (!yo) { llenar(miTurno); return; }
+      const pintarT = (on) => llenar(miTurno, h('button', { class: 'mi-turno' + (on ? ' activo' : ''), type: 'button', 'aria-pressed': String(on), onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await rpc('turno_servicio_set', { p: { usuario: t.yo_id, en_turno: !on } }); toast(on ? 'Turno terminado' : 'Turno marcado · recibes las llamadas', 'ok'); pintarT(!on); } catch (x) { toast(x.message, 'error'); b.disabled = false; } } }, h('i', null), h('b', null, on ? 'Estás de turno' : 'Marcar mi turno'), h('span', null, on ? 'Toca para terminar' : 'Para recibir llamadas de mesa')));
+      pintarT(!!yo.en_turno);
+    } catch (x) { llenar(miTurno); }
+  }
   /* Reservas de mesa de hoy: cuántas faltan por llegar y la próxima. */
   async function cargarMesas() {
     try {

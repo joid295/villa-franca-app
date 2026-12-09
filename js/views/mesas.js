@@ -12,8 +12,9 @@ const etiquetaDia = (f) => { const t = new Date(f + 'T12:00:00').toLocaleDateStr
 
 export default async function mesas(ctx) {
   let dia = hoyEC(), datos = null;
+  const puedeAdmin = ctx.esAdmin() || ctx.puede('finanzas');
   const zona = h('div'), selector = h('div', { class: 'selector-mes' });
-  const raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, 'Mesas'), h('button', { class: 'btn chico', type: 'button', onClick: () => formulario() }, 'Reservar mesa')), selector, zona);
+  const raiz = h('main', { class: 'pagina' }, h('header', { class: 'cab' }, h('h1', null, 'Mesas'), h('div', { class: 'cab-acc' }, puedeAdmin ? h('button', { class: 'btn chico fantasma', type: 'button', onClick: administrar }, 'Administrar mesas') : null, h('button', { class: 'btn chico', type: 'button', onClick: () => formulario() }, 'Reservar mesa'))), selector, zona);
 
   function pintarSelector() {
     const f = h('input', { class: 'entrada', type: 'date', 'aria-label': 'Día', style: 'max-width:170px' }); f.value = dia; f.addEventListener('change', () => { if (f.value) { dia = f.value; cargar(); } });
@@ -56,6 +57,22 @@ export default async function mesas(ctx) {
     catch (x) { toast(x.message, 'error'); }
   }
 
+
+  /* Administrar mesas: agregar, renombrar, cambiar de zona o desactivar. Una mesa nueva trae su propio QR. */
+  async function administrar() {
+    let lista; try { lista = await rpc('mesas_admin_listar'); } catch (x) { toast(x.message, 'error'); return; }
+    const v = hoja({ titulo: 'Mesas del local', cuerpo: [h('p', { class: 'm' }, 'Las mesas desactivadas no aparecen en Pedido ni se pueden reservar. Cada mesa tiene su QR en Más → Códigos QR.'),
+      h('div', { class: 'lista' }, lista.map((m) => h('button', { class: 'fila fila-enlace' + (m.activa ? '' : ' anulado'), type: 'button', onClick: () => { v.cerrar(); editarMesa(m); } }, h('div', { class: 'cuerpo' }, h('b', null, m.nombre), h('span', { class: 'm' }, m.zona + (m.activa ? '' : ' · desactivada'))))))],
+      pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: () => { c(); editarMesa(null); } }, 'Agregar mesa'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cerrar')] });
+  }
+  function editarMesa(m) {
+    const nom = h('input', { class: 'entrada', id: 'ms-n', value: m ? m.nombre : '', autocomplete: 'off' }), zon = h('input', { class: 'entrada', id: 'ms-z', value: m ? m.zona : 'Salón', list: 'ms-zonas', autocomplete: 'off' }), err = h('p', { class: 'err', role: 'alert' });
+    const lz = h('datalist', { id: 'ms-zonas' }, ['Salón', 'Terraza', 'Jardín'].map((z) => h('option', { value: z }))); let activa = m ? m.activa : true;
+    const act = m ? h('label', { class: 'fila', style: 'min-height:56px' }, h('div', { class: 'cuerpo' }, h('b', null, 'Mesa en uso'), h('span', { class: 'm' }, 'Apágala si la quitas del local.')), h('input', { type: 'checkbox', checked: activa, onChange: (e) => { activa = e.target.checked; } })) : null;
+    hoja({ titulo: m ? 'Editar ' + m.nombre : 'Agregar mesa', cuerpo: [h('div', { class: 'campo' }, h('label', { for: 'ms-n' }, 'Nombre'), nom), h('div', { class: 'campo' }, h('label', { for: 'ms-z' }, 'Zona'), zon, lz), act, err],
+      pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { err.textContent = ''; try { await rpc('mesa_guardar', { p: { id: m ? m.id : null, nombre: nom.value, zona: zon.value, activa } }); c(); toast(m ? 'Mesa guardada' : 'Mesa agregada · imprime su QR en Códigos QR', 'ok'); ctx.refrescarResumen(); cargar(); } catch (x) { err.textContent = x.message; } }) }, 'Guardar'), h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cancelar')] });
+  }
+
   /* Formulario: las mesas ocupadas en esa franja aparecen apagadas (según las reservas del día elegido). */
   async function formulario(r) {
     let del = r ? { reservas: datos && datos.reservas && r.fecha === dia ? datos.reservas : [] } : { reservas: datos ? datos.reservas : [] }, dur = (datos && datos.duracion) || 120, lista = (datos && datos.mesas) || [];
@@ -67,13 +84,14 @@ export default async function mesas(ctx) {
     const ocupada = (id) => { if (!hr.value) return false; return (del.reservas || []).some((x) => (x.estado === 'Reservada' || x.estado === 'Llegó') && x.mesas.includes(id) && (!r || x.id !== r.id) && Math.abs(minutos(x.hora) - minutos(hr.value)) < dur); };
     function pintar() { chips.replaceChildren(...lista.map((m) => { const oc = ocupada(m.id); return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(sel.has(m.id)), disabled: oc && !sel.has(m.id), title: oc ? 'Reservada en esa franja' : null, onClick: () => { if (sel.has(m.id)) sel.delete(m.id); else sel.add(m.id); pintar(); } }, m.nombre + (oc ? ' · ocupada' : '')); })); }
     async function recargar() { if (!f.value) return; try { del = await rpc('mesas_dia', { p_fecha: f.value }); dur = del.duracion; [...sel].forEach((id) => { if (ocupada(id)) sel.delete(id); }); pintar(); } catch (x) { toast(x.message, 'error'); } }
+    function todas() { lista.forEach((m) => { if (!ocupada(m.id)) sel.add(m.id); }); pintar(); }
     f.addEventListener('change', recargar); hr.addEventListener('change', () => { [...sel].forEach((id) => { if (ocupada(id)) sel.delete(id); }); pintar(); });
     pintar();
     hoja({ titulo: r ? 'Editar reserva' : 'Reservar mesa', cuerpo: [
       h('div', { class: 'campo' }, h('label', { for: 'rm-n' }, 'Nombre'), nombre), h('div', { class: 'campo' }, h('label', { for: 'rm-t' }, 'Teléfono (opcional)'), tel),
       h('div', { class: 'fila-2' }, h('div', { class: 'campo' }, h('label', { for: 'rm-f' }, 'Día'), f), h('div', { class: 'campo' }, h('label', { for: 'rm-h' }, 'Hora'), hr)),
       h('div', { class: 'campo' }, h('label', { for: 'rm-p' }, 'Personas'), pers),
-      h('div', { class: 'campo' }, h('span', { class: 'etq' }, 'Mesas'), chips, h('p', { class: 'm' }, 'Para un grupo grande, junta varias mesas. Cada reserva ocupa la mesa ' + Math.round(dur / 60 * 10) / 10 + ' h.')),
+      h('div', { class: 'campo' }, h('span', { class: 'etq' }, 'Mesas'), chips, h('button', { class: 'btn chico fantasma', type: 'button', onClick: todas }, 'Juntar todas las mesas libres'), h('p', { class: 'm' }, 'Para un grupo grande, junta varias mesas. Cada reserva ocupa la mesa ' + Math.round(dur / 60 * 10) / 10 + ' h.')),
       h('div', { class: 'campo' }, h('label', { for: 'rm-no' }, 'Nota (opcional)'), notas), err],
     pie: (c) => [h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => {
       err.textContent = '';
