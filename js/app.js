@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '4.1 · 9 dic · Comidas del paquete';
+const VERSION = '4.2 · 9 dic · Bases de caja';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 

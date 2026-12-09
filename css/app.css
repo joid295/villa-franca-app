@@ -1080,3 +1080,4 @@ body[data-area="mas"] .pestanas a { padding-inline: 6px !important; gap: 4px; fo
 /* §31 Comidas del paquete */
 .comida { display: grid; gap: var(--e2); margin-bottom: var(--e3); } .comida .acciones { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .plato-sel { display: grid; gap: var(--e2); padding-block: var(--e2); border-bottom: 1px solid var(--linea); } .cant { display: flex; align-items: center; gap: var(--e2); flex: none; } .cant b { min-width: 1.5em; text-align: center; }
+.base-asignada { display: grid; gap: var(--e2); margin-bottom: var(--e4); border-color: var(--farol); }
