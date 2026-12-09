@@ -1171,3 +1171,28 @@ dialog.hoja.forzada .hoja-cab .icono-btn { display: none; }
 .hist-alerta { color: var(--farol); font-weight: 600; font-size: var(--t-s); }
 
 .cc-mark { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; flex: none; } .cc-mark.ok { background: var(--ok-velo, rgba(47,122,80,.25)); color: var(--ok); } .cc-mark.falta { background: var(--farol-velo); color: var(--farol); }
+
+/* §38 Cola "Qué hago ahora" */
+.cola-ahora { margin-top: var(--e4); }
+.cola-ahora .divisor { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e3); }
+.accion.ahora-1 { min-height: 92px; padding: var(--e4); border-left-width: 8px; background: var(--superficie-2); box-shadow: 0 6px 22px rgba(0,0,0,.28); }
+.accion.ahora-1 .cuerpo .t { font: 700 var(--t-l) var(--display); } .accion.ahora-1 .n { font-size: var(--t-2xl, 2rem); min-width: 52px; }
+.accion.sin-flecha::after { content: none; } .accion.sin-flecha .btn { flex: none; }
+
+/* §39 Recorrido de la estadía (ficha) */
+.recorrido { display: flex; gap: 0; list-style: none; margin: var(--e3) 0 0; padding: 0; }
+.recorrido li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; font-size: var(--t-s); color: var(--tenue); text-align: center; }
+.recorrido li::before { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 2px; background: var(--linea); z-index: 0; } .recorrido li:first-child::before { content: none; }
+.recorrido li i { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 .8rem var(--display); font-style: normal; background: var(--superficie-2); border: 2px solid var(--linea); }
+.recorrido li.hecho { color: var(--texto); } .recorrido li.hecho i { background: var(--ok); border-color: var(--ok); color: #0b1410; } .recorrido li.hecho::before { background: var(--ok); }
+.recorrido li.sigue { color: var(--texto); font-weight: 600; } .recorrido li.sigue i { border-color: var(--farol); color: var(--farol); }
+.mas-op { margin-top: var(--e3); }
+
+/* §40 Panorama del dueño */
+.pan-heroe { display: flex; flex-direction: column; gap: 4px; padding: var(--e5) var(--e4); border-radius: var(--r-l); background: linear-gradient(160deg, var(--superficie-2), var(--superficie)); border: 1px solid var(--linea); margin-bottom: var(--e4); }
+.pan-heroe b { font: 700 clamp(2.2rem, 9vw, 3.2rem) var(--display); color: var(--ok); } .pan-heroe.alerta b { color: var(--error); }
+.pan-barras { display: grid; gap: var(--e2); margin-bottom: var(--e3); } .pan-barra { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: var(--e3); align-items: center; font-size: var(--t-s); }
+.pan-pista { height: 12px; background: var(--superficie-2); border-radius: 99px; overflow: hidden; } .pan-pista i { display: block; height: 100%; border-radius: 99px; background: var(--ok); transition: width .5s cubic-bezier(.2,.7,.2,1); }
+.pan-pista i.g { background: var(--farol); } .pan-pista i.p { background: var(--tenue); opacity: .6; }
+@media (max-width: 480px) { .pan-barra { grid-template-columns: 1fr auto; } .pan-barra .pan-pista { grid-column: 1 / -1; order: 3; } }
+@media (prefers-reduced-motion: reduce) { .pan-pista i { transition: none; } }

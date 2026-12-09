@@ -91,18 +91,24 @@ export default async function hoy(ctx) {
     const nPend = pend + listas + (r.porVerificar || 0) + (r.fijos ? Number(r.fijos.vencidos || 0) : 0) + (r.clientes ? Number(r.clientes.pedidos || 0) + Number(r.clientes.llamadas || 0) : 0) + opN;
     frase_estado.textContent = acc.length ? (nPend === 1 ? '1 cosa espera tu atención' : nPend + ' cosas esperan tu atención') : 'Todo en orden por ahora';
     const sec = [];
-    if (acc.length) sec.push(h('section', null, h('div', { class: 'divisor' }, h('h2', null, 'Requiere acción')), acc.slice(0, 3), acc.length > 3 ? h('details', { class: 'plegable mas-acc' }, h('summary', null, 'Ver ' + (acc.length - 3) + (acc.length - 3 === 1 ? ' más' : ' más')), acc.slice(3)) : null));
-    else if (ctx.puede('vender') || ctx.puede('preparar_cocina')) sec.push(h('div', { class: 'todo-bien', style: 'margin-top:16px' }, h('b', null, 'Nada pendiente'), h('span', { class: 'm' }, 'Cuando entre un pedido o un pago, aparecerá aquí.')));
     if (r.cuentas) sec.push(h('a', { class: 'tarjeta tarjeta-enlace', href: '#/cuentas', style: 'margin-top:16px' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, 'Por cobrar'), h('span', { class: 'm' }, r.cuentas.abiertas + (r.cuentas.abiertas === 1 ? ' cuenta abierta' : ' cuentas abiertas'))), h('p', { class: 'grande', style: 'margin-top:8px' }, dinero(r.cuentas.porCobrar))));
     pintarHeroe(r);
+    /* Llegadas, salidas y limpieza entran a la misma cola que los avisos: una sola lista, ordenada por urgencia. */
     if (r.llegadasHoy) {
       const ir = (x) => () => { try { sessionStorage.setItem('vf_abrir', x.id); } catch (e) { /* ignorar */ } };
-      const filaR = (x, accion) => h('a', { class: 'fila fila-enlace', href: '#/reservas', onClick: ir(x) }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, x.nombre), h('div', { class: 's' }, (x.alpinas || 'Sin alpina') + ' · ' + x.hora)), h('span', { class: 'etiqueta ' + (accion === 'Check-in' ? 'farol' : accion === 'Check-out' ? 'farol' : 'ok') }, accion));
-      const lleg = r.llegadasHoy, sal = r.salidasLista || [], lim = r.limpieza || [];
-      sec.push(h('div', { class: 'tarjeta movimiento' }, h('div', { class: 'cab-tarjeta' }, h('h2', null, 'Movimiento de hoy'), h('span', { class: 'm' }, lleg.length + (lleg.length === 1 ? ' llegada' : ' llegadas') + ' · ' + (r.salidasHoy || 0) + (r.salidasHoy === 1 ? ' salida' : ' salidas'))),
-        lleg.length || sal.length || lim.length ? h('div', { class: 'lista plana' }, lleg.map((x) => filaR(x, x.estado === 'En casa' ? 'En casa' : 'Check-in')), sal.map((x) => filaR(x, 'Check-out')),
-          lim.map((a) => h('div', { class: 'fila' }, h('div', { class: 'cuerpo' }, h('div', { class: 't' }, a.nombre), h('div', { class: 's' }, 'Por limpiar')), h('button', { class: 'btn chico sec', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { await rpc('alpina_estado', { p: { alpina: a.id, estado: 'Disponible' } }); toast(a.nombre + ' lista para recibir huéspedes', 'ok'); await ctx.refrescarResumen(); } catch (er) { toast(er.message, 'error'); } }) }, 'Ya está lista'))))
-          : h('p', { class: 'm', style: 'margin-top:6px' }, 'Sin llegadas ni salidas hoy.'))); }
+      const fila = (x, cl, glifo, tit, sub) => h('a', { class: 'accion ' + cl, href: '#/reservas', 'data-p': glifo === 'sale' ? 3 : 4, onClick: ir(x) }, h('span', { class: 'n' }, glifo === 'sale' ? '←' : glifo === 'casa' ? '·' : '→'), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, tit), h('div', { class: 's' }, sub)));
+      (r.salidasLista || []).forEach((x) => acc.push(fila(x, 'alta', 'sale', 'Check-out · ' + x.nombre, (x.alpinas || 'Sin alpina') + ' · sale ' + x.hora)));
+      r.llegadasHoy.filter((x) => x.estado !== 'En casa').forEach((x) => acc.push(fila(x, '', 'llega', 'Check-in · ' + x.nombre, (x.alpinas || 'Sin alpina') + ' · llega ' + x.hora)));
+      (r.limpieza || []).forEach((a) => acc.push(h('div', { class: 'accion sin-flecha', 'data-p': 5 }, h('span', { class: 'n' }, '✦'), h('div', { class: 'cuerpo' }, h('div', { class: 't' }, a.nombre + ' por limpiar'), h('div', { class: 's' }, 'Márcala cuando esté lista')),
+        h('button', { class: 'btn chico sec', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { await rpc('alpina_estado', { p: { alpina: a.id, estado: 'Disponible' } }); toast(a.nombre + ' lista para recibir huéspedes', 'ok'); await ctx.refrescarResumen(); } catch (er) { toast(er.message, 'error'); } }) }, 'Ya está lista'))));
+    }
+    const PRIO = { '#/avisos': 1, '#/cuentas': 2, '#/cocina': modo === 'cocina' ? 1 : 2, '#/caja': 3, '#/verificar': 4, '#/mantenimiento': 6, '#/stock': 7, '#/pagosfijos': 7, '#/objetos': 9 };
+    const prio = (el) => Number(el.dataset.p || PRIO[el.getAttribute('href')] || 8);
+    acc.sort((x, y) => prio(x) - prio(y));
+    const nTot = acc.length; frase_estado.textContent = nTot ? (nTot === 1 ? '1 cosa espera tu atención' : nTot + ' cosas esperan tu atención') : 'Todo en orden por ahora';
+    if (acc.length) { const [primero, ...resto] = acc; primero.classList.add('ahora-1');
+      sec.unshift(h('section', { class: 'cola-ahora' }, h('div', { class: 'divisor' }, h('h2', null, 'Qué hago ahora'), h('span', { class: 'm' }, 'En orden de urgencia')), primero, resto.slice(0, 3), resto.length > 3 ? h('details', { class: 'plegable mas-acc' }, h('summary', null, 'Ver ' + (resto.length - 3) + ' más'), resto.slice(3)) : null)); }
+    else if (ctx.puede('vender') || ctx.puede('preparar_cocina') || ctx.puede('hospedaje')) sec.unshift(h('div', { class: 'todo-bien', style: 'margin-top:16px' }, h('b', null, 'Nada pendiente'), h('span', { class: 'm' }, 'Cuando entre un pedido, un pago o una llegada, aparecerá aquí.')));
     llenar(cuerpo, sec);
   }
   const alResumen = (e) => pintar(e.detail);

@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError, cambiarPin } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar, hoja } from './ui.js';
 
-const VERSION = '5.7 · 9 dic · Turno primero, historial y cierre guiado';
+const VERSION = '5.8 · 9 dic · Cola de acciones, ficha de estadía, Gastos y Panorama';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -40,6 +40,10 @@ const AREAS = [
     { ruta: '/limpieza', texto: 'Limpieza', icono: 'hospedaje', ver: alojar, raiz: /^\/limpieza$/, aviso: (r) => r && r.limpieza && r.limpieza.length },
     { sec: true, ruta: '/eventos', texto: 'Eventos', icono: 'reservas', ver: () => puede('hospedaje') || puede('finanzas'), raiz: /^\/eventos$/ },
     { sec: true, ruta: '/faltantes', texto: 'Faltantes', icono: 'hospedaje', ver: alojar, raiz: /^\/faltantes$/ }] },
+  { id: 'gastos', texto: 'Gastos', padre: 'dinero', oculta: true, ver: () => puede('finanzas') || puede('inventario') || puede('mermas'), tabs: [
+    { ruta: '/pagosfijos', texto: 'Pagos fijos', ver: () => puede('finanzas'), raiz: /^\/pagosfijos$/, aviso: (r) => r && r.fijos && r.fijos.vencidos },
+    { ruta: '/compras', texto: 'Compras', ver: () => puede('inventario'), raiz: /^\/compras$/ },
+    { ruta: '/mermas', texto: 'Mermas', ver: () => puede('mermas'), raiz: /^\/mermas$/ }] },
   { id: 'dinero', texto: 'Dinero', icono: 'dinero', ver: () => verDinero(), tabs: [
     { ruta: '/dinero', texto: 'Resumen', ver: verDinero, raiz: /^\/dinero$/ },
     { ruta: '/caja', texto: 'Caja', ver: cajero, raiz: /^\/caja$/ },
@@ -47,10 +51,11 @@ const AREAS = [
     { ruta: '/porcobrar', texto: 'Por cobrar', ver: () => puede('verificar_pagos'), raiz: /^\/porcobrar$/ },
     { ruta: '/verificar', texto: 'Por verificar', ver: () => puede('verificar_pagos'), raiz: /^\/verificar$/, aviso: (r) => r && r.porVerificar },
     { sec: true, ruta: '/personal', texto: 'Personal', ver: () => puede('finanzas'), raiz: /^\/personal$/ },
-    { sec: true, ruta: '/pagosfijos', texto: 'Pagos fijos', ver: () => puede('finanzas'), raiz: /^\/pagosfijos$/, aviso: (r) => r && r.fijos && r.fijos.vencidos }] },
+    { sec: true, ruta: '/pagosfijos', texto: 'Gastos', ver: () => puede('finanzas'), raiz: /^\/(pagosfijos|compras|mermas)$/, aviso: (r) => r && r.fijos && r.fijos.vencidos }] },
   { id: 'mas', texto: 'Más', icono: 'mas', ver: () => true, tabs: [{ ruta: '/mas', texto: 'Más', ver: () => true, raiz: /^\/mas$/ }] },
   /* Grupos que cuelgan de "Más": no tienen botón propio en el menú, pero muestran sus pestañas y un camino de vuelta. */
   { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin() || puede('reportes'), tabs: [
+    { ruta: '/panorama', texto: 'Panorama', ver: () => puede('reportes') || puede('finanzas'), raiz: /^\/panorama$/ },
     { ruta: '/reportes', texto: 'Reportes', ver: () => puede('reportes') || puede('finanzas'), raiz: /^\/reportes$/ },
     { ruta: '/carta', texto: 'Carta', ver: esAdmin, raiz: /^\/carta$/ },
     { ruta: '/codigos', texto: 'Códigos QR', ver: esAdmin, raiz: /^\/codigos$/ }] },
@@ -93,6 +98,7 @@ const RUTAS = [
   [/^\/clientes$/, './views/clientes.js', () => puede('ficha_cliente')],
   [/^\/mensajes$/, './views/mensajes.js', () => puede('mensajes')],
   [/^\/resenas$/, './views/resenas.js', () => puede('resenas')],
+  [/^\/panorama$/, './views/panorama.js', () => puede('reportes') || puede('finanzas')],
   [/^\/reportes$/, './views/reportes.js', () => puede('reportes') || puede('finanzas')],
   [/^\/faltantes$/, './views/revision.js', () => puede('hospedaje')],
   [/^\/eventos$/, './views/eventos.js', () => puede('hospedaje') || puede('finanzas')],
@@ -166,7 +172,7 @@ function pintarPestanas(pagina, ruta) {
   if (act && cab && cab.children.length === 1 && cab.textContent.trim() === act.texto) cab.classList.add('solo-lector'); /* el título ya lo dice la pestaña activa */
   const prim = vis.filter((t) => !t.sec || t === act), segs = vis.filter((t) => t.sec && t !== act);
   if (cab) cab.classList.add('con-pestanas');
-  pagina.prepend(h('nav', { class: 'pestanas', 'aria-label': a.texto }, a.padre ? h('a', { class: 'atras-grupo', href: '#/' + a.padre }, icono('atras'), 'Más') : null, segs.length ? null : null, prim.map((t) => { const n = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) ? 'page' : null }, t.texto, n > 0 ? h('b', null, n > 9 ? '9+' : n) : null); }), segs.length ? h('button', { class: 'pestana-mas', type: 'button', 'aria-haspopup': 'dialog', onClick: () => hoja({ titulo: a.texto, cuerpo: [h('div', { class: 'lista' }, segs.map((t) => h('a', { class: 'fila fila-enlace', href: '#' + t.ruta, onClick: () => document.querySelector('dialog.hoja')?.close() }, h('div', { class: 'cuerpo' }, h('b', null, t.texto)), (t.aviso && Number(t.aviso(r) || 0) > 0) ? h('b', { class: 'punto-m' }, Number(t.aviso(r)) > 9 ? '9+' : Number(t.aviso(r))) : null)))], pie: (c) => [h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cerrar')] }) }, 'Más', segs.some((t) => t.aviso && Number(t.aviso(r) || 0) > 0) ? h('b', null, '·') : null) : null));
+  pagina.prepend(h('nav', { class: 'pestanas', 'aria-label': a.texto }, a.padre ? (() => { const pa = AREAS.find((x) => x.id === a.padre), ok = !pa || pa.ver(); return h('a', { class: 'atras-grupo', href: ok ? '#/' + a.padre : '#/stock' }, icono('atras'), ok ? (pa ? pa.texto : 'Más') : 'Inventario'); })() : null, segs.length ? null : null, prim.map((t) => { const n = t.aviso ? Number(t.aviso(r) || 0) : 0; return h('a', { href: '#' + t.ruta, 'aria-current': t.raiz.test(ruta) ? 'page' : null }, t.texto, n > 0 ? h('b', null, n > 9 ? '9+' : n) : null); }), segs.length ? h('button', { class: 'pestana-mas', type: 'button', 'aria-haspopup': 'dialog', onClick: () => hoja({ titulo: a.texto, cuerpo: [h('div', { class: 'lista' }, segs.map((t) => h('a', { class: 'fila fila-enlace', href: '#' + t.ruta, onClick: () => document.querySelector('dialog.hoja')?.close() }, h('div', { class: 'cuerpo' }, h('b', null, t.texto)), (t.aviso && Number(t.aviso(r) || 0) > 0) ? h('b', { class: 'punto-m' }, Number(t.aviso(r)) > 9 ? '9+' : Number(t.aviso(r))) : null)))], pie: (c) => [h('button', { class: 'btn bloque fantasma', type: 'button', onClick: () => c() }, 'Cerrar')] }) }, 'Más', segs.some((t) => t.aviso && Number(t.aviso(r) || 0) > 0) ? h('b', null, '·') : null) : null));
 }
 
 async function refrescarResumen() {

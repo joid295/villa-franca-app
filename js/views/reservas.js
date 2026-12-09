@@ -87,24 +87,33 @@ export default async function reservas(ctx) {
   }
   let cerrarHoja = () => {};
 
+  /* Recorrido de la estadía: dónde va y qué sigue. Es lo primero que se ve al abrir la ficha. */
+  function pasosEstadia(r, falta) {
+    const casa = r.estado === 'En casa', fin = r.estado === 'Finalizada';
+    const pasos = [['Anticipo', falta <= 0.005 || casa || fin], ['Check-in', casa || fin], ['En casa', fin], ['Check-out', fin]];
+    const sig = pasos.findIndex((x) => !x[1]);
+    return h('ol', { class: 'recorrido', 'aria-label': 'Recorrido de la estadía' }, pasos.map((x, i) => h('li', { class: x[1] ? 'hecho' : i === sig ? 'sigue' : '' }, h('i', null, x[1] ? '✓' : String(i + 1)), h('span', null, x[0]))));
+  }
   function detalle(r) {
     const falta = Math.max(0, Number(r.anticipoRequerido) - Number(r.pagado));
     const puedeReprog = (r.estado === 'Pendiente de anticipo' || r.estado === 'Confirmada') && (r.reprogramaciones || 0) < 2 && hoy <= ecFecha(r.llegada);
     hoja({ titulo: r.cliente, cuerpo: (cerrar) => [
       h('p', null, h('span', { class: 'etiqueta ' + (r.estado === 'Confirmada' ? 'ok' : r.estado === 'En casa' ? 'ok' : 'farol') }, r.estado)),
+      pasosEstadia(r, falta),
       h('div', { class: 'lista datos', style: 'margin-top:12px' },
         fila('Llegada', corto(ecFecha(r.llegada)) + ' · ' + hora(r.llegada)), fila('Salida', corto(ecFecha(r.salida)) + ' · ' + hora(r.salida) + ' (' + r.noches + (r.noches === 1 ? ' noche)' : ' noches)')),
-        ...r.alpinas.map((a) => fila(a.nombre, a.paquete + ' · ' + a.adultos + ' ad.' + (a.ninos ? ', ' + a.ninos + ' niños' : '') + (a.bebes ? ', ' + a.bebes + ' bebés' : ''), true)),
+        ...(r.alpinas || []).map((a) => fila(a.nombre, a.paquete + ' · ' + a.adultos + ' ad.' + (a.ninos ? ', ' + a.ninos + ' niños' : '') + (a.bebes ? ', ' + a.bebes + ' bebés' : ''), true)),
         fila('Total', dinero(r.total)), fila('Pagado', dinero(r.pagado)), fila('Anticipo requerido', dinero(r.anticipoRequerido), true)),
       r.notas ? h('p', { class: 'm', style: 'margin-top:12px' }, r.notas) : null,
       r.telefono ? h('a', { class: 'btn sec bloque', style: 'margin-top:12px', href: 'https://wa.me/593' + r.telefono.replace(/\D/g, '').replace(/^0/, ''), target: '_blank', rel: 'noopener' }, 'Escribir por WhatsApp') : null],
       pie: (cerrar) => [
         r.estado === 'Pendiente de anticipo' || r.estado === 'Confirmada' ? h('button', { class: 'btn bloque', type: 'button', onClick: (e) => conBoton(e.currentTarget, async () => { try { const x = await rpc('checkin_reserva', { p: { reserva: r.id } }); cerrar(); ctx.refrescarResumen(); cargar(); entradaHecha(r, x); } catch (er) { toast(er.message, 'error'); } }) }, 'Hacer check-in') : null,
-        falta > 0 && r.estado !== 'En casa' ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); cobrarAnticipo(r, falta); } }, 'Cobrar anticipo ' + dinero(falta)) : null,
+        falta > 0 && r.estado !== 'En casa' && r.estado !== 'Finalizada' ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); cobrarAnticipo(r, falta); } }, 'Cobrar anticipo ' + dinero(falta)) : null,
         r.estado === 'En casa' ? h('div', { class: 'estadia-caja', 'data-reserva': r.id }, cargando(1)) : null,
+        r.estado === 'Finalizada' ? null : h('details', { class: 'plegable mas-op' }, h('summary', null, 'Más opciones'),
         puedeReprog ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); reprogramar(r); } }, 'Reprogramar' + (2 - (r.reprogramaciones || 0) === 1 ? ' (última vez)' : '')) : null,
         r.estado === 'Pendiente de anticipo' || r.estado === 'Confirmada' ? h('button', { class: 'btn sec bloque', type: 'button', onClick: () => { cerrar(); usarCredito(r); } }, 'Usar crédito del cliente') : null,
-        r.estado !== 'En casa' ? h('button', { class: 'btn peligro bloque', type: 'button', onClick: async () => { const m = await pedirTexto({ titulo: 'Cancelar reserva de ' + r.cliente, etiqueta: 'Motivo', rapidas: ['El cliente canceló', 'No pagó el anticipo'], ok: 'Cancelar reserva' }); if (!m) return; try { await rpc('cambiar_estado_reserva', { p_id: r.id, p_estado: 'Cancelada', p_motivo: m }); cerrar(); toast(Number(r.anticipoPagado) > 0 ? 'Reserva cancelada · el anticipo quedó como crédito por un mes' : 'Reserva cancelada', 'ok'); cargar(); cargarCreditos(); } catch (e) { toast(e.message, 'error'); } } }, 'Cancelar reserva') : null] });
+        r.estado !== 'En casa' ? h('button', { class: 'btn peligro bloque', type: 'button', onClick: async () => { const m = await pedirTexto({ titulo: 'Cancelar reserva de ' + r.cliente, etiqueta: 'Motivo', rapidas: ['El cliente canceló', 'No pagó el anticipo'], ok: 'Cancelar reserva' }); if (!m) return; try { await rpc('cambiar_estado_reserva', { p_id: r.id, p_estado: 'Cancelada', p_motivo: m }); cerrar(); toast(Number(r.anticipoPagado) > 0 ? 'Reserva cancelada · el anticipo quedó como crédito por un mes' : 'Reserva cancelada', 'ok'); cargar(); cargarCreditos(); } catch (e) { toast(e.message, 'error'); } } }, 'Cancelar reserva') : null)] });
     if (r.estado === 'En casa') estadiaEnHoja(r);
     function fila(a, b, ancha) { return h('div', { class: 'fila' + (ancha ? ' ancha' : ''), style: 'min-height:48px' }, h('div', { class: 'cuerpo' }, h('div', { class: 's' }, a), h('div', { class: 't' }, b))); }
   }
