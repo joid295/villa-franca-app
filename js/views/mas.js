@@ -4,6 +4,11 @@ import { h, inicial, hoja, toast, conBoton, icono } from '../ui.js';
 import { cambiarPin } from '../api.js';
 
 const GRUPOS = (ctx) => [
+  { titulo: 'Operación', tono: 'a2', items: [
+    { ruta: '/turno', icono: 'bitacora', titulo: 'Turno', desc: 'Apertura, cierre y novedades del día', ver: ctx.puede('bitacora') },
+    { ruta: '/mantenimiento', icono: 'modulos', titulo: 'Mantenimiento', desc: 'Problemas por arreglar y revisiones periódicas', ver: ctx.puede('mantenimiento') || ctx.puede('reportar_problema') || ctx.puede('resolver_mantenimiento') },
+    { ruta: '/objetos', icono: 'llave', titulo: 'Objetos olvidados', desc: 'Lo que dejan los huéspedes, hasta entregarlo', ver: ctx.puede('bitacora') },
+    { ruta: '/emergencias', icono: 'permisos', titulo: 'Emergencias', desc: 'Teléfonos, qué hacer paso a paso e incidentes', ver: ctx.puede('bitacora') }] },
   { titulo: 'Negocio', tono: 'a1', items: [
     { ruta: '/stock', icono: 'cuentas', titulo: 'Inventario y compras', desc: 'Stock, compras, mermas y costos de la carta', ver: ctx.puede('inventario') || ctx.puede('mermas') },
     { ruta: '/carta', icono: 'carta', titulo: 'Carta y precios', desc: 'Disponibilidad y precios de cada producto', ver: ctx.esAdmin() },

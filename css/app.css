@@ -1031,5 +1031,13 @@ body[data-area="qr"] { --acento: #e8b44a; } body[data-area="qr"] #app, body[data
 .aviso-fila { display: flex; flex-direction: column; gap: 2px; padding: var(--e3) var(--e4); border-radius: 16px; background: rgba(232, 180, 74, .12); border-left: 4px solid var(--oro); } .aviso-fila.mal { background: rgba(240, 138, 28, .14); border-left-color: var(--farol); }
 .check { display: flex; align-items: center; gap: 10px; min-height: var(--toque); } .check input { width: 22px; height: 22px; accent-color: var(--farol); }
 body[data-area="inventario"] { --acento: #8fcf9a; }
-body[data-area="inventario"] .pestanas a { padding-inline: 7px !important; gap: 4px; } body[data-area="inventario"] .pestanas { gap: 2px; }
+body[data-area="mas"] .pestanas a { padding-inline: 6px !important; gap: 4px; font-size: .82rem !important; letter-spacing: 0 !important; } body[data-area="mas"] .pestanas { gap: 3px !important; }
 .hoja-cuerpo .titulo-seccion, dialog .titulo-seccion { margin-top: var(--e5); }
+
+/* §26 Operación: lista de chequeo, protocolos desplegables. */
+.chequeo { width: 100%; text-align: left; font: inherit; color: inherit; appearance: none; background: transparent; border: 0; cursor: pointer; } .chequeo + .chequeo { border-top: 1px solid var(--linea); }
+.caja-check { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 2px solid var(--linea-fuerte); display: grid; place-items: center; font-weight: 900; color: var(--fondo); transition: background var(--rapido, 120ms), border-color var(--rapido, 120ms); }
+.chequeo.hecho .caja-check { background: var(--menta, #5ed49a); border-color: var(--menta, #5ed49a); } .chequeo.hecho .cuerpo b { color: var(--suave); text-decoration: line-through; text-decoration-thickness: 1px; }
+.acordeon { background: var(--superficie); border-radius: 18px; margin-top: 10px; padding: 0 var(--e4); } .acordeon summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; cursor: pointer; } .acordeon summary::-webkit-details-marker { display: none; } .acordeon[open] { padding-bottom: var(--e4); }
+.pasos { margin: 0 0 var(--e3); padding-left: 1.4em; display: flex; flex-direction: column; gap: 10px; } .pasos li::marker { font-weight: 800; color: var(--oro); }
+.paso-edit { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted var(--suave); text-underline-offset: 4px; cursor: pointer; }

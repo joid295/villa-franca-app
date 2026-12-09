@@ -3,7 +3,7 @@
 import { sesionGuardada, salir, rpc, ApiError } from './api.js';
 import { h, icono, toast, cargando, errorCaja, animarCifras, vibrar } from './ui.js';
 
-const VERSION = '3.0 · 8 dic · Inventario, compras, mermas y costos';
+const VERSION = '3.1 · 8 dic · Turno, mantenimiento, emergencias y objetos';
 const $app = document.getElementById('app');
 const estado = { perfil: null, limpiar: [], resumen: null, ruta: '', marca: 0, aviso: '' };
 
@@ -48,6 +48,11 @@ const AREAS = [
   { id: 'negocio', texto: 'Negocio', padre: 'mas', oculta: true, ver: () => esAdmin(), tabs: [
     { ruta: '/carta', texto: 'Carta', ver: esAdmin, raiz: /^\/carta$/ },
     { ruta: '/codigos', texto: 'Códigos QR', ver: esAdmin, raiz: /^\/codigos$/ }] },
+  { id: 'operacion', texto: 'Operación', padre: 'mas', oculta: true, ver: () => puede('bitacora'), tabs: [
+    { ruta: '/turno', texto: 'Turno', ver: () => puede('bitacora'), raiz: /^\/turno$/ },
+    { ruta: '/mantenimiento', texto: 'Arreglos', ver: () => puede('mantenimiento') || puede('reportar_problema') || puede('resolver_mantenimiento'), raiz: /^\/mantenimiento$/, aviso: (r) => r && r.mant && (Number(r.mant.urgentes) + Number(r.mant.vencidos)) },
+    { ruta: '/objetos', texto: 'Objetos', ver: () => puede('bitacora'), raiz: /^\/objetos$/, aviso: (r) => r && r.objetos },
+    { ruta: '/emergencias', texto: 'Emergencias', ver: () => puede('bitacora'), raiz: /^\/emergencias$/ }] },
   { id: 'inventario', texto: 'Inventario', padre: 'mas', oculta: true, ver: () => puede('inventario') || puede('mermas'), tabs: [
     { ruta: '/stock', texto: 'Stock', ver: () => puede('inventario'), raiz: /^\/stock$/ },
     { ruta: '/compras', texto: 'Compras', ver: () => puede('inventario'), raiz: /^\/compras$/ },
@@ -72,6 +77,10 @@ const RUTAS = [
   [/^\/cuenta\/(.+)$/, './views/cuenta.js', () => puede('vender')],
   [/^\/avisos$/, './views/avisos.js', () => puede('vender')],
   [/^\/codigos$/, './views/codigos.js', esAdmin],
+  [/^\/turno$/, './views/turno.js', () => puede('bitacora')],
+  [/^\/mantenimiento$/, './views/mantenimiento.js', () => puede('mantenimiento') || puede('reportar_problema') || puede('resolver_mantenimiento')],
+  [/^\/objetos$/, './views/objetos.js', () => puede('bitacora')],
+  [/^\/emergencias$/, './views/emergencias.js', () => puede('bitacora')],
   [/^\/stock$/, './views/inventario.js', () => puede('inventario')],
   [/^\/compras$/, './views/compras.js', () => puede('inventario')],
   [/^\/mermas$/, './views/mermas.js', () => puede('mermas')],
